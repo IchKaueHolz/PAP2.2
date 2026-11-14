@@ -1,0 +1,427 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{csvsimple-l3}
+\usepackage{longtable}
+
+\input{../../jupyterpackages.tex}
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{ 
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title={#1},
+    fonttitle=\bfseries,
+}
+
+\newcommand{\versuch}{Versuch 245}
+\newcommand{\titel}{Induktion}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\partner}{Sinan Uysal, Scott Riley}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{4. November 2026}
+\newcommand{\betreuer}{Anne Damker}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Partner:} & \partner\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+    Für die sprachliche Formulierung dieses Protokolls wurde in der Einleitung~\ref{sec:Einleitung} und bei den Grundlagen~\ref{sec:Grundlagen} KI-gestützte Textgenerierung verwendet.
+\end{tcolorbox}
+
+\clearpage
+
+% ==============================================================================
+% 1. EINLEITUNG
+% ==============================================================================
+\section{Einleitung}\label{sec:Einleitung}
+
+Ändert sich der magnetische Fluss $\Phi$, der eine Leiterschleife durchsetzt, zeitlich, so wird nach dem Faradayschen Induktionsgesetz eine elektrische Spannung induziert. Dieser Effekt bildet die Grundlage für Generatoren und Transformatoren sowie für induktive Magnetfeldmessungen.
+
+Ziel des Versuchs~245 ist es, das Induktionsgesetz anhand einer Flachspule im homogenen Magnetfeld eines Helmholtz-Spulenpaares zu überprüfen. Untersucht werden die Induktionsspannung einer rotierenden Flachspule als Funktion von Drehfrequenz und Spulenstrom (Aufgabe~I), die Winkel- und Frequenzabhängigkeit eines Lufttransformators einschließlich der Bestimmung der Spuleninduktivität $L$ (Aufgabe~II) sowie die Messung des Erdmagnetfeldes und des Inklinationswinkels $\alpha$ (Aufgabe~III).
+
+% ==============================================================================
+% 2. GRUNDLAGEN UND THEORIE
+% ==============================================================================
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+\subsection{Faradaysches Induktionsgesetz und Helmholtzspule}
+
+Für den magnetischen Fluss $\Phi = \int \vec{B}\cdot\mathrm{d}\vec{A} = B A \cos\alpha$ durch eine Flachspule mit $N_{\text{ind}}$ Windungen und der Fläche $A_{\text{ind}}$ gilt nach dem Faradayschen Induktionsgesetz \cite{PAPskript}:
+\begin{equation}
+    U_{\text{ind}}(t) = -N_{\text{ind}}\,\frac{\mathrm{d}\Phi}{\mathrm{d}t} = -N_{\text{ind}}\,\frac{\mathrm{d}}{\mathrm{d}t}\bigl(B \cdot A_{\text{ind}} \cdot \cos\alpha\bigr) \,,
+    \label{eq:faraday}
+\end{equation}
+wobei das Minuszeichen die Lenzsche Regel ausdrückt. Zur Erzeugung eines homogenen Magnetfeldes dient ein Helmholtz-Spulenpaar aus zwei koaxialen Spulen (je $N_{\text{H}}$ Windungen, Radius $R_{\text{H}}$) im Abstand $a = R_{\text{H}}$. Im Zentrum gilt für die magnetische Flussdichte bei einem Strom $I$ \cite{PAPskript}:
+\begin{equation}
+    B(I) = \left(\frac{4}{5}\right)^{\!3/2} \frac{\mu_0 N_{\text{H}} I}{R_{\text{H}}} \coloneqq k_{\text{H}} \cdot I \,.
+    \label{eq:helmholtz_b}
+\end{equation}
+
+\subsection{Rotierende Flachspule und Lufttransformator}
+
+Rotiert die Flachspule mit konstanter Frequenz $f$ ($\omega = 2\pi f$, $\alpha(t) = \omega t$) im zeitlich konstanten Feld $B$, so wird eine Wechselspannung $U_{\text{ind}}(t) = U_m \sin(\omega t)$ induziert. Für die Scheitelspannung $U_m$ bzw. die Spitze-Spitze-Spannung $U_{ss} = 2\,U_m$ gilt:
+\begin{equation}
+    U_m = 2\pi N_{\text{ind}} A_{\text{ind}} B f = 2\pi N_{\text{ind}} A_{\text{ind}} k_{\text{H}} I f \,, \qquad U_{ss} = 2\,U_m \,.
+    \label{eq:um_rot}
+\end{equation}
+Wird die Helmholtzspule hingegen mit Wechselstrom $I(t) = I_m \cos(\Omega t)$ ($\Omega = 2\pi f$) betrieben, während die Flachspule unter dem festen Winkel $\alpha$ ruht (Lufttransformator), so beträgt die induzierte Scheitelspannung \cite{PAPskript}:
+\begin{equation}
+    U_m(\alpha, f) = 2\pi f N_{\text{ind}} A_{\text{ind}} k_{\text{H}} I_m |\cos\alpha| \,.
+    \label{eq:lufttrafo_um}
+\end{equation}
+Der Scheinwiderstand (Impedanz) $Z(f)$ der Helmholtzspule setzt sich aus dem ohmschen Widerstand $R_{\text{ges}}$ und dem induktiven Blindwiderstand $X_L = 2\pi f L$ zusammen:
+\begin{equation}
+    Z(f) = \frac{U_{\text{helm}}}{I_{\text{helm}}(f)} = \sqrt{R_{\text{ges}}^2 + (2\pi f L)^2} \xrightarrow{2\pi f L \gg R_{\text{ges}}} 2\pi L \cdot f \,.
+    \label{eq:impedanz}
+\end{equation}
+Für das Spannungsverhältnis bei $\alpha = \SI{0}{\degree}$ folgt daraus eine Hochpass-Charakteristik:
+\begin{equation}
+    \frac{U_{\text{ind}}(f)}{U_{\text{helm}}(f)} = \frac{V_\infty}{\sqrt{1 + (f_g / f)^2}} \quad \text{mit} \quad f_g = \frac{R_{\text{ges}}}{2\pi L} \,.
+    \label{eq:trafo_hochpass}
+\end{equation}
+
+\subsection{Erdmagnetfeld und Literaturwerte}
+
+Das Erdmagnetfeld $\vec{B}_{\text{Erde}}$ tritt unter dem Inklinationswinkel $\alpha$ gegen die Horizontale ein und zerfällt in die Horizontalkomponente $B_H$ und die Vertikalkomponente $B_V$:
+\begin{equation}
+    B_H = B_{\text{Erde}} \cos\alpha \,, \qquad B_V = B_{\text{Erde}} \sin\alpha \,, \qquad \tan\alpha = \frac{B_V}{B_H} \,.
+    \label{eq:erdmagnetfeld}
+\end{equation}
+
+\begin{table}[H]
+    \centering
+    \caption{Geräteparameter und Literaturwerte für Heidelberg \cite{PAPskript}.}
+    \label{tab:geraeteparameter}
+    \small
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{System} & \textbf{Größe} & \textbf{Wert} \\
+        \midrule
+        Helmholtzspule & Windungszahl / Radius & $N_{\text{H}} = 124$, $R_{\text{H}} = \SI{147.5}{\milli\meter}$ \\
+        & Spulenkonstante / Widerstand & $k_{\text{H}} = \SI{0.7559}{\milli\tesla\per\ampere}$, $R_{\text{Spule}} = \SI{2.6}{\ohm}$ \\
+        \midrule
+        Induktionsspule & Windungszahl / Fläche & $N_{\text{ind}} = 4000$, $A_{\text{ind}} = \SI{41.7}{\centi\meter\squared}$ \\
+        & Effektive Kopplungsfläche & $2\pi N_{\text{ind}} A_{\text{ind}} = \SI{104.80}{\meter\squared}$ \\
+        \midrule
+        Erdmagnetfeld & Totalintensität / Horizontal & $B_{\text{Erde,lit}} \approx \SI{48.5}{\micro\tesla}$, $B_{H,\text{lit}} \approx \SI{19.8}{\micro\tesla}$ \\
+        (Heidelberg) & Vertikal / Inklination \cite{Inklination} & $B_{V,\text{lit}} \approx \SI{44.3}{\micro\tesla}$, $\alpha_{\text{lit}} \approx \SI{66.0}{\degree}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==============================================================================
+% 3. MESSPROTOKOLL
+% ==============================================================================
+\section{Messprotokoll}\label{sec:Messprotokoll}
+
+\subsection{Durchführung}
+
+\begin{enumerate}
+    \item \textbf{Aufgabe 1 (Vorversuch):} Ein Stabmagnet wurde in eine Spule hinein- und herausbewegt bzw. die Spule über den ruhenden Magneten geschoben. Die Spannungsamplitude stieg mit der Geschwindigkeit, das Vorzeichen kehrte sich mit der Bewegungsrichtung um; zwischen bewegtem Magnet und bewegter Spule bestand kein Unterschied (Relativbewegung).
+    \item \textbf{Aufgabe 2 (Rotierende Flachspule):} Im Gleichfeld der Helmholtzspule wurde $U_{ss}(f)$ bei $I = \SI{4.0 +- 0.1}{\ampere}$ (Tabelle~\ref{tab:mess_31}) sowie $U_{ss}(I)$ bei $f = \SI{9.9 +- 0.3}{\hertz}$ (Tabelle~\ref{tab:mess_32}) gemessen.
+    \item \textbf{Aufgabe 3 (Lufttransformator):} Im Wechselstrombetrieb wurde bei $\Omega = \SI{106.3 +- 0.5}{\hertz}$ die Winkelabhängigkeit $U_{ss}(\alpha)$ (Tabelle~\ref{tab:mess_33}) und bei $\alpha = \SI{0}{\degree}$, $U_{\text{helm}} = \SI{0.40}{\volt}$ die Frequenzabhängigkeit von $U_{ss}$ und $I_{\text{helm}}$ zwischen $\SI{21.1}{\hertz}$ und $\SI{2011}{\hertz}$ aufgenommen (Tabelle~\ref{tab:mess_34}). Bei zusätzlicher langsamer Drehung der Flachspule zeigte sich auf dem Oszilloskop eine Schwebung (Amplitudenmodulation).
+    \item \textbf{Aufgabe 4 (Erdmagnetfeld):} Mit horizontaler Ost-West-Drehachse und vorgeschaltetem Tiefpassfilter wurde bei $f = \SI{20.12 +- 0.30}{\hertz}$ die Induktionsspannung ohne Kompensation ($U_{\text{ohne}} = \SI{112 +- 3}{\milli\volt}$) sowie bei vertikaler Feldkompensation im Spannungsminimum ($U_{\text{mit}} = \SI{36.8 +- 5.0}{\milli\volt}$) gemessen.
+\end{enumerate}
+
+\pdfabbildung{Schematischer Messaufbau zu Versuch 245 (Messprotokoll S.~1).}{fig:messaufbau}
+\pdftabelle{Messwerte zu Aufgabe 2.1: $U_{ss}(f)$ bei $I = \SI{4.0}{\ampere}$ (Messprotokoll S.~2).}{tab:mess_31}
+\pdftabelle{Messwerte zu Aufgabe 2.2: $U_{ss}(I)$ bei $f = \SI{9.9}{\hertz}$ (Messprotokoll S.~3).}{tab:mess_32}
+\pdftabelle{Messwerte zu Aufgabe 3.1: Winkelabhängigkeit $U_{ss}(\alpha)$ (Messprotokoll S.~3).}{tab:mess_33}
+\pdftabelle{Messwerte zu Aufgabe 3.2: Frequenzabhängigkeit bei $U_{\text{helm}} = \SI{0.40}{\volt}$ (Messprotokoll S.~4).}{tab:mess_34}
+
+\includepdf[
+    pages=-,
+    width=\textwidth,
+    height=0.92\textheight,
+    keepaspectratio,
+    pagecommand={\thispagestyle{scrheadings}},
+]{../Messprotokoll 245.pdf}
+
+\clearpage
+
+% ==============================================================================
+% 4. AUSWERTUNG
+% ==============================================================================
+\section{Auswertung}\label{sec:Auswertung}
+
+\subsection{Aufgabe I: Überprüfung des Induktionsgesetzes}\label{sec:Aufgabe1}
+
+Am Oszilloskop wurde die Spitze-Spitze-Spannung $U_{ss} = 2\,U_m$ gemessen. Nach Gleichung~\eqref{eq:um_rot} gilt für die Steigungen $m_{ss}$ der Ursprungsgeraden $U_{ss}(f) = m_{ss,f}\cdot f$ bzw. $U_{ss}(I) = m_{ss,I}\cdot I$:
+\begin{equation}
+    B = \frac{m_{ss,f}}{4\pi N_{\text{ind}} A_{\text{ind}}} \,, \qquad \Delta B = \frac{\Delta m_{ss,f}}{4\pi N_{\text{ind}} A_{\text{ind}}} \,.
+\end{equation}
+Für $I = \SI{4.0 +- 0.1}{\ampere}$ liefert Gleichung~\eqref{eq:helmholtz_b} das theoretische Magnetfeld $B_{\text{theo}} = \SI{3.02 +- 0.08}{\milli\tesla}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/aufgabe1_induktionsgesetz.pdf}
+    \caption{Induktionsspannung $U_{ss}$ als Funktion (a) der Drehfrequenz $f$ bei $I = \SI{4.0}{\ampere}$ und (b) des Spulenstroms $I$ bei $f = \SI{9.9}{\hertz}$.}
+    \label{fig:aufgabe1}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Messreihe $U_{ss}(f)$ bei $I = \SI{4.0 +- 0.1}{\ampere}$:} Der Fit liefert $m_{ss,0} = \SI{0.61 +- 0.01}{\volt\per\hertz}$ ($m_{m,0} = \SI{0.31 +- 0.01}{\volt\per\hertz}$), woraus $B_{\text{exp}} = \SI{2.92 +- 0.06}{\milli\tesla}$ folgt. Dies stimmt mit $z = \num{1.1}\,\sigma$ sehr gut mit $B_{\text{theo}} = \SI{3.02 +- 0.08}{\milli\tesla}$ überein.
+    Der freie lineare Fit (nicht durch Urpsung) liefert $m_{ss} = \SI{0.76 +- 0.03}{\volt\per\hertz}$, was zu einer größeren Abweichung führt. Jedoch ist es Sinnvoll die 0 in den Fit einzubeziehen, da es zu Verlusten durch Reibung der Schleifkontakte kommt und somit die Induktionsspannung fälschlicht kleiner gemsssen wird.
+    \item \textbf{Messreihe $U_{ss}(I)$ bei $f = \SI{9.9 +- 0.3}{\hertz}$:} Der Ursprungsfit ergibt $m_{ss,0} = \SI{1.50 +- 0.01}{\volt\per\ampere}$ (freier Fit: $m_{ss} = \SI{1.42 +- 0.03}{\volt\per\ampere}$). Er liegt mit $z = \num{1.4}\,\sigma$ nahe am Theoriewert $m_{ss,\text{th}} = 4\pi N_{\text{ind}} A_{\text{ind}} f k_{\text{H}} = \SI{1.57 +- 0.05}{\volt\per\ampere}$. 
+\end{itemize}
+
+\begin{resultbox}[Ergebnis Aufgabe I]
+    \small
+    \begin{tabular}{@{}lll@{}}
+        \textbf{Feld ($I=\SI{4.0}{\ampere}$):} & $B_{\text{exp}} = \SI{2.92 +- 0.06}{\milli\tesla}$ & (Theorie: $\SI{3.02 +- 0.08}{\milli\tesla}$, $\num{1.1}\,\sigma$) \\[0.4ex]
+        \textbf{Steigung $U_{ss}(I)$:} & $m_{ss,0} = \SI{1.50 +- 0.01}{\volt\per\ampere}$ & (Theorie: $\SI{1.57 +- 0.05}{\volt\per\ampere}$, $\num{1.4}\,\sigma$)
+    \end{tabular}
+\end{resultbox}
+
+% ==============================================================================
+% 4.2 AUFGABE II: LUFTTRANSFORMATOR
+% ==============================================================================
+\subsection{Aufgabe II: Lufttransformator und Induktivität}\label{sec:Aufgabe2}
+
+\subsubsection{Winkelabhängigkeit (Aufgabe II.1)}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{img/aufgabe2_winkel.pdf}
+    \caption{Winkelabhängigkeit der Induktionsspannung $U_{ss}(\alpha)$ bei $\Omega = \SI{106.3}{\hertz}$.}
+    \label{fig:aufgabe2_winkel}
+\end{figure}
+
+Die Anpassung von $U_{ss}(\alpha) = |U_0 \cos(\alpha - \alpha_0)|$ an die Messwerte bei $\Omega = \SI{106.3}{\hertz}$ (Abbildung~\ref{fig:aufgabe2_winkel}) bestätigt den theoretischen Verlauf von $\lvert \cos(\alpha) \rvert$ aus Gleichung~\eqref{eq:lufttrafo_um} mit einer Amplitude von $U_0 = \SI{3.01 +- 0.02}{\volt}$ ($U_{0,m} = \SI{1.51 +- 0.01}{\volt}$) und einem Winkelversatz $\alpha_0 = \SI{-2.1 +- 0.5}{\degree}$ (innerhalb der ableseunsicherheit $\Delta\alpha = \SI{5}{\degree}$).
+
+
+\subsubsection{Frequenzabhängigkeit und Scheinwiderstand (Aufgabe II.2 \& II.3)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/aufgabe2_frequenz_impedanz.pdf}
+    \caption{(a) Spannungsverhältnis $U_{ss}/U_{\text{helm}}(f)$ und (b) Scheinwiderstand $Z(f) = U_{\text{helm}}/I_{\text{helm}}$ der Helmholtzspule.}
+    \label{fig:aufgabe2_freq}
+\end{figure}
+
+Aus dem Verlauf des Scheinwiderstands $Z(f)$ in Abbildung~\ref{fig:aufgabe2_freq}(b) ergibt sich die Induktivität $L$ der Helmholtzspule:
+\begin{itemize}
+    \item \textbf{Impedanzfit $Z(f) = \sqrt{R_{\text{ges}}^2 + (2\pi f L)^2}$:} $L = \SI{18.74 +- 0.05}{\milli\henry}$ und $R_{\text{ges}} = \SI{8.19 +- 0.04}{\ohm}$ (höher als $R_{\text{Spule}} = \SI{2.6}{\ohm}$ durch Generator-Innenwiderstand und Zuleitungen).
+    \item \textbf{Linearer Fit $Z(f) = 2\pi L f + b$ für $f \ge \SI{197}{\hertz}$:} Aus der Steigung $m_Z = \SI{0.1225 +- 0.0006}{\ohm\per\hertz}$ folgt $L_{\text{lin}} = m_Z / (2\pi) = \SI{19.50 +- 0.09}{\milli\henry}$.
+\end{itemize}
+
+
+Wird die Spannung an der Helmholtzspule konstant bei $U_{\text{helm}} = \SI{0.40}{\volt}$ gehalten, so nimmt der Spulenstrom $I_{\text{helm}}$ mit wachsender Frequenz $f$ stark ab (von $\SI{47.6}{\milli\ampere}$ bei $\SI{21.1}{\hertz}$ auf $\SI{1.65}{\milli\ampere}$ bei $\SI{2011}{\hertz}$). Dies liegt an der \emph{Selbstinduktion} der Helmholtzspule: Der induktive Blindwiderstand $ 2\pi f L$ steigt linear mit $f$ an, sodass der Scheinwiderstand $Z(f) = \sqrt{R_{\text{ges}}^2 + (2\pi f L)^2}$ wächst und den Strom mit $I_{\text{helm}} = U_{\text{helm}}/Z(f) \propto 1/f$ begrenzt.
+
+Da gleichzeitig die Induktionsspannung in der Flachspule proportional zu $f \cdot I_{\text{helm}}(f)$ ist, kürzt sich die Frequenzabhängigkeit für hohe Frequenzen ($f \gg f_g$) heraus, und das Übertragungsverhältnis $U_{ss}/U_{\text{helm}}$ geht nach Gleichung~\eqref{eq:trafo_hochpass} gegen ein konstantes  Plateau $V_\infty = \num{2.09 +- 0.02}$ bei einer Grenzfrequenz von $f_g = \SI{67.6 +- 3.0}{\hertz}$ (Abbildung~\ref{fig:aufgabe2_freq}a).
+
+
+\begin{resultbox}[Ergebnis Aufgabe II]
+    \small
+    \begin{tabular}{@{}lll@{}}
+        \textbf{Winkelabhängigkeit:} & $U_0 = \SI{3.01 +- 0.02}{\volt}$, & $\alpha_0 = \SI{-2.1 +- 0.5}{\degree}$ \\[0.4ex]
+        \textbf{Hochpass $U_{ss}/U_{\text{helm}}$:} & $V_\infty = \num{2.09 +- 0.02}$, & $f_g = \SI{67.6 +- 3.0}{\hertz}$ \\[0.4ex]
+        \textbf{Induktivität (Impedanzfit):} & $L = \SI{18.74 +- 0.05}{\milli\henry}$, & $R_{\text{ges}} = \SI{8.19 +- 0.04}{\ohm}$ \\[0.4ex]
+        \textbf{Induktivität (Linearfit):} & $L_{\text{lin}} = \SI{19.50 +- 0.09}{\milli\henry}$ & ($f \ge \SI{197}{\hertz}$)
+    \end{tabular}
+\end{resultbox}
+
+% ==============================================================================
+% 4.3 AUFGABE III: ERDMAGNETFELD
+% ==============================================================================
+\subsection{Aufgabe III: Erdmagnetfeld und Inklinationswinkel}\label{sec:Aufgabe3}
+
+\textbf{Minimierung des Rauschens:} Da die Schleifkontakte der rotierenden Spule hochfrequente Störspitzen erzeugen, wird ein $RC$-Tiefpassfilter vorgeschaltet, der das hochfrequente Kontaktrauschen unterdrückt und das Signal ($f = \SI{20.12 +- 0.30}{\hertz}$) passieren lässt.\footnotemark
+\footnotetext{Danke Lieblingstutorin, wir hätten es fast vergessen}
+
+\medskip
+\textbf{Feldkomponenten und Inklination:} Mit $B = U_m / (2\pi N_{\text{ind}} A_{\text{ind}} f)$ und Gaußscher Fehlerfortpflanzung folgt aus $U_{\text{ohne}} = \SI{112 +- 3}{\milli\volt}$ (ohne Kompensation) und $U_{\text{mit}} = \SI{36.8 +- 5.0}{\milli\volt}$ (mit vertikaler Kompensation):
+\begin{itemize}
+    \item \textbf{Totalintensität $B_{\text{Erde}}$ und Horizontalkomponente $B_H$:}
+    Mit $U_m = U_{\text{mess}}$ erhält man $B_{\text{Erde}} = \SI{26.56 +- 0.81}{\micro\tesla}$ ergeben sich $B_{\text{Erde}} = \SI{53.1 +- 1.6}{\micro\tesla}$ ($z = \num{2.8}\,\sigma$ zu $\SI{48.5}{\micro\tesla}$) und $B_H = \SI{17.5 +- 2.4}{\micro\tesla}$ ($z = \num{1.0}\,\sigma$ zu $\SI{19.8}{\micro\tesla}$).
+
+
+    \item \textbf{Vertikalkomponente $B_V = k_{\text{H}} I_{\text{komp}}$:}
+     Mit $I_{\text{komp}} = \SI{0.15 +- 0.05}{\ampere}$ und liefert $B_V = \SI{113 +- 38}{\micro\tesla}$ ($z = \num{1.8}\,\sigma$ zum Literaturwert $\SI{44.3}{\micro\tesla}$, bedingt durch die grobe $\SI{0.05}{\ampere}$-Auflösung des Netzgeräts als auch die durch das Rauschen erschwerte, nur ungenaue Bestimmung des Minimums.
+
+    \item \textbf{Inklinationswinkel $\alpha$:}
+    Über das Verhältnis $\cos\alpha = B_H / B_{\text{Erde}} = U_{\text{mit}} / U_{\text{ohne}}$ kürzen sich die Vorfaktoren heraus:
+    \begin{equation}
+        \alpha = \arccos\!\left(\frac{U_{\text{mit}}}{U_{\text{ohne}}}\right) = \SI{70.8 +- 2.8}{\degree} \quad (\text{Literatur: } \SI{66.0}{\degree},\ \text{Abw.: } \num{1.7}\,\sigma) \,.
+    \end{equation}
+    Aus $\arctan(B_V / B_H)$ folgt $\alpha = \SI{81.2 +- 3.1}{\degree}$ für $\SI{0.15}{\ampere}$.
+\end{itemize}
+
+\begin{resultbox}[Ergebnis Aufgabe III: Erdmagnetfeld in Heidelberg]
+    \begin{center}
+        \small
+        \begin{tabular}{@{}llll@{}}
+            \toprule
+            \textbf{Messgröße} & \textbf{Experiment} & \textbf{Literaturwert} & \textbf{Abweichung} \\
+            \midrule
+            \textbf{Totalintensität:} & $B_{\text{Erde}} = \SI{53.1 +- 1.6}{\micro\tesla}$ & $\SI{48.5}{\micro\tesla}$ & $\num{2.8}\,\sigma$ \\[0.4ex]
+            \textbf{Horizontalfeld:} & $B_H = \SI{17.5 +- 2.4}{\micro\tesla}$ & $\SI{19.8}{\micro\tesla}$ & $\num{1.0}\,\sigma$ \\[0.4ex]
+            \textbf{Vertikalfeld:} & $B_V = \SI{113 +- 38}{\micro\tesla}$ & $\SI{44.3}{\micro\tesla}$ & $\num{1.8}\,\sigma$ \\[0.4ex]
+            \textbf{Inklination ($\arccos$):} & $\alpha = \SI{70.8 +- 2.8}{\degree}$ & $\SI{66.0}{\degree}$ & $\num{1.7}\,\sigma$ \\[0.4ex]
+            \textbf{Inklination ($\arctan$):} & $\alpha = \SI{81.2 +- 3.1}{\degree}$ & $\SI{66.0}{\degree}$ & $\num{4.9}\,\sigma$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{resultbox}
+
+% ==============================================================================
+% 5. DISKUSSION UND FAZIT
+% ==============================================================================
+\section{Diskussion und Fazit}\label{sec:Diskussion}
+
+Im vorliegenden Versuch wurde das Faradaysche Induktionsgesetz in drei komplementären Anordnungen untersucht. Tabelle~\ref{tab:ergebnisse} fasst alle experimentell bestimmten Größen und deren Vergleich mit den Theorie- bzw. Literaturwerten zusammen.
+
+\subsection{Rotierende Flachspule im Gleichfeld (Aufgabe I)}
+
+Die Messreihen bestätigen den nach Gleichung~\eqref{eq:um_rot} erwarteten linearen Zusammenhang der induzierten Spannung sowohl mit der Drehfrequenz $f$ als auch mit dem Spulenstrom $I$. Aus der Ursprungsgeraden $U_{ss}(f)$ bei $I = \SI{4.0 +- 0.1}{\ampere}$ ergibt sich die magnetische Flussdichte im Zentrum der Helmholtzspule zu $B_{\text{exp}} = \SI{2.92 +- 0.06}{\milli\tesla}$, was innerhalb von $\num{1.1}\,\sigma$ mit dem theoretischen Wert $B_{\text{theo}} = \SI{3.02 +- 0.08}{\milli\tesla}$ übereinstimmt. Ebenso liegt die Steigung $m_{ss,0} = \SI{1.50 +- 0.01}{\volt\per\ampere}$ der Strommessreihe bei $f = \SI{9.9 +- 0.3}{\hertz}$ mit einer Abweichung von $\num{1.4}\,\sigma$ sehr nahe am theoretischen Erwartungswert $\SI{1.57 +- 0.05}{\volt\per\ampere}$.
+
+Dass beide experimentellen Werte systematisch um rund $3\text{--}\SI{4}{\percent}$ unterhalb des idealen Theoriewertes für das Spulenzentrum liegen, ist physikalisch plausibel: Die Formel~\eqref{eq:helmholtz_b} gilt exakt nur auf dem Mittelpunkt der Symmetrieachse, während die Induktionsspule eine endliche Fläche von $A_{\text{ind}} = \SI{41.7}{\centi\meter\squared}$ besitzt und in Randbereichen ein leicht schwächeres Feld hat.
+
+Interessant anzumerken ist, dass die freie lineare Fits Abweichungen zu den Ursprungsgeraden zeigen. An $U_{ss}(f)$ eine leicht höhere Steigung ($\SI{0.76 +- 0.03}{\volt\per\hertz}$) bei negativem Ordinatenabschnitt ($\SI{-1.40 +- 0.25}{\volt}$), da bei niedrigen Drehfrequenzen der geschwindigkeitsabhängige Übergangswiderstand der Schleifkontakte zu Spannungsverlusten führt. Bei der Abhängigkeit von Spannung und Strom $U_{ss}(I)$ könnte sich der geringe positive Achsenabschnitt von $b_{ss} = \SI{0.25 +- 0.08}{\volt}$ durch das zusätzliche Erdmagnetfeld erklären, da wir ja nie wirklich $B = 0$ bekommen können.
+
+
+\subsection{Lufttransformator und Induktivitätsbestimmung (Aufgabe II)}
+
+Im Wechselstrombetrieb konnte zunächst die Abhängigkeit des magnetischen Flusses $\Phi \propto \cos\alpha$ verifiziert werden. Die Anpassung lieferte einen minimalen Phasenoffset von $\alpha_0 = \SI{-2.1 +- 0.5}{\degree}$, der deutlich innerhalb der Ableseunsicherheit der Winkelskala ($\Delta\alpha = \SI{5}{\degree}$) liegt. Die Nullstellung war nichtt genau einstellbar, wodurch der Fehler durchaus plausibel ist.
+
+Bei konstanter Spannung $U_{\text{helm}} = \SI{0.40}{\volt}$ zeigte sich ein starker Abfall des Spulenstroms $I_{\text{helm}}$ mit steigender Frequenz $f$. Ursache hierfür ist die Selbstinduktion der Helmholtzspule: Nach der Lenzschen Regel wirkt die in der Primärspule selbstinduzierte Gegenspannung der Stromänderung entgegen, sodass der induktive Blindwiderstand $X_L = 2\pi f L$ linear mit $f$ anwächst und den Strom für $f \gg f_g$ mit $I_{\text{helm}} \propto 1/f$ \emph{bremst}. Da die Nebenspannung gleichzeitig proportional zu $f \cdot I_{\text{helm}}$ ist, kompensieren sich beide Effekte bei hohen Frequenzen, und das Übertragungsverhältnis $U_{ss}/U_{\text{helm}}$ in ein konstantes Plateau $V_\infty = \num{2.09 +- 0.02}$ über.
+
+Die Bestimmung der Induktivität $L$ aus dem Scheinwiderstand $Z(f) = U_{\text{helm}}/I_{\text{helm}}$ ergab im exakten Impedanzfit $L = \SI{18.74 +- 0.05}{\milli\henry}$ und im asymptotischen Linearfit ($f \ge \SI{197}{\hertz}$) $L_{\text{lin}} = \SI{19.50 +- 0.09}{\milli\henry}$. Die Abweichung zwischen beiden Auswertemethoden resultiert daraus, dass im linearen Modell der ohmsche Widerstand vernachlässigt wird und bei hohen Frequenzen bereits auch schon Kabel eine eigene Impedanz zeigen. Der aus dem Impedanzfit bestimmte Gesamtwiderstand $R_{\text{ges}} = \SI{8.19 +- 0.04}{\ohm}$ übersteigt den reinen Spulenwiderstand ($R_{\text{Spule}} = \SI{2.6}{\ohm}$), da im Primärkreis auch der Innenwiderstand des Signalgenerators, des Messgeräts sowie die Zuleitungs- und Kontaktwiderstände mitgemessen werden.
+
+\subsection{Erdmagnetfeld und Inklinationswinkel (Aufgabe III)}
+
+Da die im schwachen Erdmagnetfeld ($\approx \SI{50}{\micro\tesla}$) induzierten Spannungen im Millivoltbereich liegen, wurde ein Tiefpass vorgeschaltet. ($B_{\text{Erde}} = \SI{53.1 +- 1.6}{\micro\tesla}$, $B_{H} = \SI{17.5 +- 2.4}{\micro\tesla}$) eine gute Übereinstimmung erzielt wird ($z = \num{1.0}\,\sigma$ für $B_H$).
+Mögliche Abweichung können durch Tiefpass, oder den Transformator des Netzteils - wie wir bei unseren liebsten Laborpartnern gesehen haben - entstehen.
+
+Mit $I_{\text{komp}} = \SI{0.15 +- 0.05}{\ampere}$ ergibt sich $B_V = \SI{113 +- 38}{\micro\tesla}$ ($z = \num{1.8}\,\sigma$ zum Literaturwert $\SI{44.3}{\micro\tesla}$). Da die digitale Stromanzeige des verwendeten Netzgeräts nur eine grobe Auflösung von $\SI{0.05}{\ampere}$ (entsprechend $\Delta B_V \approx \SI{38}{\micro\tesla}$) besitzt, ist dieser Wert mit einer großen Unsicherheit behaftet (der theoretische Kompensationsstrom läge bei $\SI{0.059}{\ampere}$).
+
+Für den Inklinationswinkel $\alpha$ ist daher die Bestimmung aus den beiden Induktionsspannungen gemäß $\alpha = \arccos(U_{\text{mit}}/U_{\text{ohne}})$ deutlich präziser: Da sich im Quotienten sowohl die unbekannte Filterdämpfung des Tiefpasses als auch alle Spulenkonstanten exakt herauskürzen, erhält man $\alpha = \SI{70.8 +- 2.8}{\degree}$, was innerhalb von $\num{1.7}\,\sigma$ gut mit dem Heidelberger Literaturwert von $\alpha_{\text{lit}} \approx \SI{66.0}{\degree}$ übereinstimmt.
+
+\begin{table}[H]
+    \centering
+    \caption{Zusammenfassung der Messergebnisse im Vergleich zu Theorie- und Literaturwerten.}
+    \label{tab:ergebnisse}
+    \small
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Aufgabe / Größe} & \textbf{Messwert} & \textbf{Referenz} & \textbf{Abw.} \\
+        \midrule
+        I: Helmholtz-Feld $B(\SI{4.0}{\ampere})$ & $\SI{2.92 +- 0.06}{\milli\tesla}$ & $\SI{3.02 +- 0.08}{\milli\tesla}$ & $\num{1.1}\,\sigma$ \\
+        I: Steigung $m_{ss,0}$ aus $U_{ss}(I)$ & $\SI{1.50 +- 0.01}{\volt\per\ampere}$ & $\SI{1.57 +- 0.05}{\volt\per\ampere}$ & $\num{1.4}\,\sigma$ \\
+        \midrule
+        II: Winkelamplitude $U_0$ & $\SI{3.01 +- 0.02}{\volt}$ & -- & -- \\
+        II: Winkeloffset $\alpha_0$ & $\SI{-2.1 +- 0.5}{\degree}$ & $\SI{0 +- 5}{\degree}$ & $\num{0.4}\,\sigma$ \\
+        II: Hochpass $V_\infty$ / $f_g$ & $\num{2.09 +- 0.02}$ / $\SI{67.6 +- 3.0}{\hertz}$ & -- & -- \\
+        II: Induktivität $L$ (Impedanzfit) & $\SI{18.74 +- 0.05}{\milli\henry}$ & -- & -- \\
+        II: Induktivität $L_{\text{lin}}$ (Linearfit) & $\SI{19.50 +- 0.09}{\milli\henry}$ & -- & -- \\
+        \midrule
+        III: Totalintensität $B_{\text{Erde}}$ & $\SI{53.1 +- 1.6}{\micro\tesla}$ & $\approx \SI{48.5}{\micro\tesla}$ & $\num{2.8}\,\sigma$ \\
+        III: Horizontalfeld $B_H$ & $\SI{17.5 +- 2.4}{\micro\tesla}$ & $\approx \SI{19.8}{\micro\tesla}$ & $\num{1.0}\,\sigma$ \\
+        III: Vertikalfeld $B_V$ ($\SI{0.15}{\ampere}$) & $\SI{113 +- 38}{\micro\tesla}$ & $\approx \SI{44.3}{\micro\tesla}$ & $\num{1.8}\,\sigma$ \\
+        III: Inklination $\alpha$ ($\arccos$) & $\SI{70.8 +- 2.8}{\degree}$ & $\approx \SI{66.0}{\degree}$ & $\num{1.7}\,\sigma$ \\
+        III: Inklination $\alpha$ ($\arctan$) & $\SI{81.2 +- 3.1}{\degree}$ & $\approx \SI{66.0}{\degree}$ & $\num{4.9}\,\sigma$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+\listoffigures
+
+\listoftables
+
+\begin{thebibliography}{5}
+    \bibitem{PAPskript} Dr. J. Wagner, \emph{Physikalisches Anfängerpraktikum -- Praktikum IIb, Versuch 245: Induktion}, Universität Heidelberg, Stand 10/2026.
+    \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
+    \bibitem{Inklination} https://www.magnetic-declination.com/Germany/Heidelberg/624255.html
+\end{thebibliography}
+
+\appendix
+
+\section{Anhang: Code}
+
+\include{code/V245.tex}
+
+\end{document}
