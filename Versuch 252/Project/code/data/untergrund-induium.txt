@@ -1,0 +1,9 @@
+Parameter:
+Anzahl Messungen: 48
+Torzeit in Sekunden: 100
+Zeit in Sekunden,  Anzahl gemessener Zerfälle
+0.0, 0.0
+10.0, 2.0
+20.0, 5.0
+30.0, 4.0
+40.0, 3.0

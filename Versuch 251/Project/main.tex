@@ -1,0 +1,764 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{csvsimple-l3}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage[version=4]{mhchem}
+\usepackage{tikz}
+
+%\input{../../jupyterpackages.tex}
+
+% jupyter nbconvert --to latex 'Path'
+% enferne usepackages und begin{document} und end{document}
+% \include in main.tex mit \include{Path}
+
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{ 
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title=#1,
+    fonttitle=\bfseries,
+    %drop shadow
+}
+
+
+\newcommand{\versuch}{Versuch 251}
+\newcommand{\titel}{Statistik des Radioaktiven Zerfalls}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{17. Oktober 2026}
+\newcommand{\betreuer}{Lewin Dißelmeyer}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+
+
+
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+    Für die sprachliche Formulierung und didaktische Aufbereitung dieses Protokolls wurde im Abschnitt \ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet. Sämtliche physikalischen Zusammenhänge, mathematischen Herleitungen, Datenanalysen und Interpretationen wurden eigenständig erarbeitet, überprüft und verantwortet.
+\end{tcolorbox}
+
+\clearpage
+
+% ==============================================================================
+% 1. EINLEITUNG
+% ==============================================================================
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+Der radioaktive Zerfall instabiler Atomkerne stellt eines der fundamentalen Phänomene der modernen Quanten- und Kernphysik dar. Im Gegensatz zu deterministischen Prozessen der klassischen Mechanik handelt es sich beim spontanen Kernzerfall um einen genuin stochastischen Vorgang: Für einen einzelnen instabilen Kern lässt sich prinzipiell kein exakter Zerfallszeitpunkt vorhersagen. Es existiert lediglich eine zeitlich konstante Zerfallswahrscheinlichkeit pro Zeiteinheit, die ausschließlich durch die innere Struktur des jeweiligen Nuklids und die Gesetze der quantenmechanischen Übergangswahrscheinlichkeiten bestimmt wird.
+
+Bei der experimentellen Erfassung von Kernzerfällen mit geeigneten Detektoren -- wie dem im vorliegenden Versuch verwendeten Geiger-Müller-Zählrohr -- schlägt sich dieser stochastische Charakter unmittelbar in den gemessenen Zählraten nieder. Zählt man die in festen Zeitintervallen registrierten Zerfallsereignisse wiederholt aus, so streuen die Messwerte selbst bei ideal konstant gehaltener Detektorgeometrie und konstanter Quellaktivität um einen theoretischen Mittelwert. Die quantitative Beschreibung dieser Fluktuationen bildet das Fundament der Zählstatistik.
+
+Aus theoretischer Sicht lässt sich die Zählstatistik als Abfolge unabhängiger Bernoulli-Experimente auffassen, die exakt durch die \emph{Binomialverteilung} modelliert wird. Da die Anzahl der vorhandenen radioaktiven Kerne makroskopisch groß ($n \gg 10^{15}$), die Zerfallswahrscheinlichkeit eines einzelnen Kerns im Messintervall jedoch extrem klein ist ($p \ll 1$), geht die Binomialverteilung für kleine mittlere Zählraten exzellent in die \emph{Poisson-Verteilung} über (Gesetz der seltenen Ereignisse). Für hinreichend große mittlere Zählraten wiederum nähert sich die Poisson-Verteilung gemäß dem zentralen Grenzwertsatz der Statistik einer symmetrischen \emph{Gauß-Verteilung} (Normalverteilung) an.
+
+Im Rahmen des vorliegenden Versuchs 251 werden diese grundlegenden Gesetzmäßigkeiten anhand der Zählraten des Nuklids \ce{^{60}Co} experimentell und rechnerisch überprüft. Die wesentlichen Zielsetzungen gliedern sich wie folgt:
+\begin{enumerate}
+    \item \textbf{Detektorcharakterisierung (Aufgabe 1):} Aufnahme der Zählrohr-Kennlinie zur Bestimmung der Einsatzspannung $U_E$, Festlegung des Arbeitspunkts $U_0$ auf dem Plateau und quantitative Ermittlung der relativen Plateausteigung.
+    \item \textbf{Untergrund- und Signifikanzmessung (Aufgabe 2):} Registrierung der Zählraten mit und ohne radioaktives Präparat, Bestimmung der Umgebungsstrahlung (Nulleffekt) sowie Überprüfung der Signifikanz der Nettozählrate anhand des statistischen $3\sigma$-Kriteriums.
+    \item \textbf{Zählstatistik kleiner Zählraten (Aufgabe 3):} Registrierung von $N = 2000$ Einzelmessungen bei kurzer Torzeit ($\tau_T = \SI{0.5}{\second}$) und niedriger mittlerer Ereigniszahl ($\mu \approx 2\dots 4$), Vergleich der Häufigkeitsverteilung mit der theoretischen Poisson- und Gauß-Verteilung sowie Beurteilung der Anpassungsgüte über das $\chi^2$-Kriterium.
+    \item \textbf{Zählstatistik großer Zählraten (Aufgabe 4):} Registrierung von $N = 5000$ Einzelmessungen bei hoher Zählrate ($\mu \approx 30\dots 40$), Prüfung des Übergangs zur Gauß-Verteilung, Verifikation der theoretischen Halbwertsbreite (FWHM) und empirische Überprüfung der statistischen Konfidenzintervalle ($1\sigma$-, $2\sigma$- und $3\sigma$-Bereiche).
+\end{enumerate}
+
+
+\subsection{Radioaktiver Zerfall und Zerfallsgesetz}
+
+Atomkerne sind genau dann stabil, wenn die anziehende starke Kernkraft zwischen den Nukleonen die elektrostatische Coulomb-Abstoßung zwischen den Protonen überwiegt und das Verhältnis von Neutronen- zu Protonenzahl $N/Z$ innerhalb des sogenannten Stabilitätstals der Nuklidkarte liegt. Weist ein Kern einen Überschuss an Neutronen, Protonen oder nuklearer Bindungsenergie auf, so zerfällt er spontan unter Aussendung ionisierender Strahlung ($\alpha$-, $\beta$- oder $\gamma$-Strahlung) in einen energetisch günstigeren Zustand.
+
+Für den spontanen Zerfall eines Ensembles identischer instabiler Kerne gilt das fundamentale Postulat, dass alle Kerne zu jedem Zeitpunkt ununterscheidbar und statistisch unabhängig voneinander sind. Das bedeutet, dass die Wahrscheinlichkeit $\mathrm{d}w$, dass ein bestimmter Kern innerhalb eines infinitesimalen Zeitintervalls $\mathrm{d}t$ zerfällt, zeitlich konstant und völlig unabhängig von der Vorgeschichte des Kerns ist:
+\begin{equation}
+    \mathrm{d}w = \lambda \, \mathrm{d}t,
+    \label{eq:zerfallswahrscheinlichkeit}
+\end{equation}
+wobei die Proportionalitätskonstante $\lambda$ als \emph{Zerfallskonstante} bezeichnet wird. Für ein Makroensemble von $N(t)$ zum Zeitpunkt $t$ vorhandenen unzerfallenen Kernen ergibt sich die differentielle Abnahme $\mathrm{d}N$ durch Multiplikation mit der Kernanzahl:
+\begin{equation}
+    \mathrm{d}N(t) = -N(t) \, \mathrm{d}w = -\lambda N(t) \, \mathrm{d}t.
+    \label{eq:dgl_zerfall}
+\end{equation}
+Integration dieser gewöhnlichen Differentialgleichung erster Ordnung mit der Anfangsbedingung $N(0) = N_0$ liefert das klassische \emph{radioaktive Zerfallsgesetz}:
+\begin{equation}
+    N(t) = N_0 \, \mathrm{e}^{-\lambda t}.
+    \label{eq:zerfallsgesetz}
+\end{equation}
+Aus der Zerfallskonstante $\lambda$ lassen sich zwei zentrale Zeitskalen ableiten:
+\begin{itemize}
+    \item Die \textbf{Halbwertszeit $T_{1/2}$}: Die Zeitspanne, nach der die Hälfte der ursprünglich vorhandenen Kerne zerfallen ist ($N(T_{1/2}) = N_0 / 2$):
+    \begin{equation}
+        T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0.69315}{\lambda}.
+        \label{eq:halbwertszeit}
+    \end{equation}
+    \item Die \textbf{mittlere Lebensdauer $\tau_L$}: Der Erwartungswert für die Lebensdauer eines einzelnen Kerns bis zu seinem Zerfall:
+    \begin{equation}
+        \tau_L = \langle t \rangle = \frac{1}{N_0}\int_0^\infty t \left(-\frac{\mathrm{d}N}{\mathrm{d}t}\right) \mathrm{d}t = \lambda \int_0^\infty t \, \mathrm{e}^{-\lambda t} \, \mathrm{d}t = \frac{1}{\lambda}.
+        \label{eq:lebensdauer}
+    \end{equation}
+\end{itemize}
+
+Die \emph{Aktivität} $A(t)$ einer radioaktiven Quelle beschreibt die Zahl der Zerfälle pro Zeiteinheit und ist definiert als:
+\begin{equation}
+    A(t) = -\frac{\mathrm{d}N}{\mathrm{d}t} = \lambda N(t) = \lambda N_0 \, \mathrm{e}^{-\lambda t} = A_0 \, \mathrm{e}^{-\lambda t}.
+    \label{eq:aktivitaet}
+\end{equation}
+Die SI-Einheit der Aktivität ist das Becquerel ($\SI{1}{\becquerel} = \SI{1}{\second^{-1}}$).
+
+\subsubsection{Zerfallsschema von Cobalt-60 (\texorpdfstring{\ce{^{60}Co}}{Co-60})}
+
+Im Versuch wird als Strahlenquelle das Nuklid Cobalt-60 (\ce{^{60}Co}) verwendet. Das Isotop \ce{^{60}Co} besitzt 27 Protonen und 33 Neutronen und weist einen Kernspin von $J^P = 5^+$ auf. Aufgrund seines Neutronenüberschusses ist der Kern instabil und wandelt sich über einen $\beta^-$-Zerfall mit einer Halbwertszeit von $T_{1/2} = \SI{5.2714}{\text{a}}$ in ein angeregtes Niveau des stabilen Tochterkerns Nickel-60 (\ce{^{60}Ni}) um \cite{PAPskript}.
+
+Beim $\beta^-$-Zerfall wandelt sich im Kern ein Neutron über die schwache Wechselwirkung unter Aussendung eines Elektrons $\mathrm{e}^-$ und eines Elektron-Antineutrinos $\bar{\nu}_\mathrm{e}$ in ein Proton um:
+\begin{equation}
+    \mathrm{n} \longrightarrow \mathrm{p} + \mathrm{e}^- + \bar{\nu}_\mathrm{e}.
+\end{equation}
+Da die freiwerdende Zerfallsenergie $Q_\beta$ als kinetische Energie kontinuierlich zwischen Elektron und Antineutrino aufgeteilt wird, zeigt die emittierte $\beta$-Strahlung ein kontinuierliches Energiespektrum mit einer scharfen oberen Grenzenergie $E_{\beta,\text{max}}$. 
+
+Zu einem Anteil von $99.88\,\%$ führt der $\beta^-$-Zerfall von \ce{^{60}Co} ($5^+$) auf das angeregte $4^+$-Niveau von \ce{^{60}Ni} bei einer Anregungsenergie von $\SI{2.506}{\mega\electronvolt}$. Die maximale kinetische Energie der emittierten $\beta^-$-Teilchen beträgt dabei:
+\begin{equation}
+    E_{\beta^-,\text{max}} = \SI{0.318}{\mega\electronvolt}.
+\end{equation}
+Aus diesem $4^+$-Zustand regt sich der Nickelkern über eine extrem schnelle Kaskade ($\tau_L < \SI{1}{\pico\second}$) von zwei elektromagnetischen Dipol- bzw. Quadrupolübergängen in den $0^+$-Grundzustand ab:
+\begin{equation}
+    4^+ \xrightarrow{\gamma_1 \;(\SI{1.173}{\mega\electronvolt})} 2^+ \xrightarrow{\gamma_2 \;(\SI{1.333}{\mega\electronvolt})} 0^+ \quad (\text{Grundzustand \ce{^{60}Ni}}).
+\end{equation}
+Das emittierte Strahlungsfeld eines \ce{^{60}Co}-Präparats besteht folglich aus kontinuierlicher $\beta^-$-Strahlung ($E \le \SI{318}{\kilo\electronvolt}$) sowie zwei monoenergetischen $\gamma$-Quantenlinien bei $\SI{1.173}{\mega\electronvolt}$ und $\SI{1.333}{\mega\electronvolt}$.
+
+\subsection{Statistische Verteilungen in der Zählstatistik}
+
+Betrachtet man eine Probe mit $n$ radioaktiven Atomkernen, so ist die Wahrscheinlichkeit $p$, dass ein beliebig herausgegriffener Kern innerhalb eines Zeitintervalls $\Delta t$ zerfällt, gemäß Gl.~\eqref{eq:zerfallsgesetz} gegeben durch:
+\begin{equation}
+    p(\Delta t) = 1 - \frac{N(\Delta t)}{N_0} = 1 - \mathrm{e}^{-\lambda \Delta t}.
+    \label{eq:einzelwahrscheinlichkeit}
+\end{equation}
+Sofern das Messintervall $\Delta t$ klein gegenüber der Halbwertszeit ist ($\Delta t \ll T_{1/2}$, für \ce{^{60}Co} gilt $\Delta t \le \SI{1}{\second} \ll \SI{5.27}{\text{a}}$), lässt sich die Exponentialfunktion durch eine Taylor-Entwicklung erster Ordnung approximieren:
+\begin{equation}
+    p \approx \lambda \, \Delta t \ll 1.
+    \label{eq:p_approx}
+\end{equation}
+Die Wahrscheinlichkeit, dass der Kern im Intervall $\Delta t$ \emph{nicht} zerfällt, ist entsprechend $q = 1 - p \approx 1$.
+
+\subsubsection{Binomialverteilung}
+
+Da die Zerfälle der $n$ vorhandenen Kerne völlig unabhängig voneinander erfolgen, stellt die Zählung der in $\Delta t$ zerfallenden Kerne die klassische Realisierung einer Bernoulli-Kette der Länge $n$ mit der Erfolgswahrscheinlichkeit $p$ dar. Die Wahrscheinlichkeit $B(k; n, p)$, dass von den $n$ Kernen genau $k$ Kerne zerfallen ($0 \le k \le n$), gehorcht exakt der \emph{Binomialverteilung}:
+\begin{equation}
+    B(k; n, p) = \binom{n}{k} p^k (1-p)^{n-k} = \frac{n!}{k!(n-k)!} \, p^k (1-p)^{n-k}.
+    \label{eq:binomialverteilung}
+\end{equation}
+Die Erwartungswerte für den Mittelwert $\mu = \langle k \rangle$ und die Varianz $\sigma^2$ der Binomialverteilung lauten:
+\begin{equation}
+    \mu = \langle k \rangle = \sum_{k=0}^n k \, B(k; n, p) = n p,
+    \label{eq:binom_mu}
+\end{equation}
+\begin{equation}
+    \sigma^2 = \langle (k - \mu)^2 \rangle = n p (1 - p).
+    \label{eq:binom_var}
+\end{equation}
+
+\subsubsection{Poisson-Verteilung (Gesetz der seltenen Ereignisse)}
+
+In kernphysikalischen Experimenten ist die Zahl der Kerne $n$ von makroskopischer Größenordnung (typischerweise $n \approx 10^{16}\dots 10^{20}$), während die Einzelwahrscheinlichkeit $p$ verschwindend klein ist ($p \approx 10^{-9}\dots 10^{-12}$). Das Produkt $\mu = n p$ -- der Erwartungswert der im Zeitintervall $\Delta t$ registrierten Ereignisse -- bleibt dabei jedoch eine endliche, messbare Konstante ($\mu = \text{const.}$).
+
+Unter dem Grenzübergang $n \to \infty$ und $p \to 0$ mit festem Produkt $\mu = n p$ konvergiert die Binomialverteilung gegen die \emph{Poisson-Verteilung}:
+\begin{align}
+    \lim_{\substack{n \to \infty \\ p = \mu/n}} B(k; n, p) &= \lim_{n \to \infty} \frac{n(n-1)\dots(n-k+1)}{k!} \left(\frac{\mu}{n}\right)^k \left(1 - \frac{\mu}{n}\right)^{n-k} \nonumber \\
+    &= \frac{\mu^k}{k!} \lim_{n \to \infty} \underbrace{\left[\frac{n}{n}\frac{n-1}{n}\dots\frac{n-k+1}{n}\right]}_{\to 1} \cdot \underbrace{\left(1 - \frac{\mu}{n}\right)^n}_{\to \mathrm{e}^{-\mu}} \cdot \underbrace{\left(1 - \frac{\mu}{n}\right)^{-k}}_{\to 1}.
+\end{align}
+Damit ergibt sich die Wahrscheinlichkeitsfunktion der \emph{Poisson-Verteilung} $P(k; \mu)$:
+\begin{equation}
+    P(k; \mu) = \frac{\mu^k}{k!} \, \mathrm{e}^{-\mu} \quad (k \in \mathbb{N}_0).
+    \label{eq:poisson_verteilung}
+\end{equation}
+
+Zentrale mathematische Eigenschaften der Poisson-Verteilung sind:
+\begin{enumerate}
+    \item \textbf{Normierung:} 
+    \begin{equation}
+        \sum_{k=0}^\infty P(k; \mu) = \mathrm{e}^{-\mu} \sum_{k=0}^\infty \frac{\mu^k}{k!} = \mathrm{e}^{-\mu} \mathrm{e}^\mu = 1.
+    \end{equation}
+    \item \textbf{Erwartungswert:}
+    \begin{equation}
+        \langle k \rangle = \sum_{k=0}^\infty k \frac{\mu^k}{k!} \mathrm{e}^{-\mu} = \mu \, \mathrm{e}^{-\mu} \sum_{k=1}^\infty \frac{\mu^{k-1}}{(k-1)!} = \mu \, \mathrm{e}^{-\mu} \mathrm{e}^\mu = \mu.
+        \label{eq:poisson_mean}
+    \end{equation}
+    \item \textbf{Varianz und Standardabweichung:} 
+    Da $p \to 0$ geht, vereinfacht sich Gl.~\eqref{eq:binom_var} unmittelbar zu:
+    \begin{equation}
+        \sigma^2 = \lim_{p \to 0} n p (1 - p) = \mu \implies \sigma = \sqrt{\mu}.
+        \label{eq:poisson_var}
+    \end{equation}
+    Ein herausragendes Merkmal der Poisson-Verteilung ist somit, dass ihre Varianz exakt gleich ihrem Mittelwert ist ($\sigma^2 = \mu$).
+    \item \textbf{Asymmetrie und Schiefe (Skewness):}
+    Die Schiefe $\gamma_1$ eines Wahrscheinlichkeitsmaßes ist definiert durch das dritte zentrale Moment normiert auf $\sigma^3$:
+    \begin{equation}
+        \gamma_1 = \frac{\langle (k - \mu)^3 \rangle}{\sigma^3} = \frac{\mu}{\mu^{3/2}} = \frac{1}{\sqrt{\mu}}.
+        \label{eq:poisson_schiefe}
+    \end{equation}
+    Für kleine Mittelwerte ($\mu \lesssim 5$) ist die Poisson-Verteilung stark rechtsschief (asymmetrisch). Ist $\mu < 1$, so liegt das Maximum (der Modus) stets beim Zählwert $k = 0$. Erst für anwachsende $\mu$ verschwindet die Schiefe ($\gamma_1 \to 0$) und die Verteilung wird zunehmend symmetrisch um den Mittelwert $\mu$.
+\end{enumerate}
+
+\subsubsection{Gauß-Verteilung (Normalverteilung als asymptotischer Grenzfall)}
+
+Für große mittlere Ereigniszahlen ($\mu \gg 1$, in der experimentellen Praxis ab ca. $\mu \gtrsim 20\dots 30$) geht die diskrete Poisson-Verteilung infolge des zentralen Grenzwertsatzes asymptotisch in die kontinuierliche \emph{Gauß-Verteilung} (Normalverteilung) über \cite{PAPskript}.
+
+Diese Näherung lässt sich analytisch über die Stirling-Formel für die Fakultät $k! \approx \sqrt{2\pi k}\,(k/\mathrm{e})^k$ und eine Taylor-Entwicklung des Logarithmus $\ln P(k; \mu)$ um das Maximum bei $k = \mu$ herleiten:
+\begin{equation}
+    \ln P(k; \mu) \approx -\frac{1}{2}\ln(2\pi \mu) - \frac{(k - \mu)^2}{2\mu}.
+\end{equation}
+Durch Exponentiation erhält man die Wahrscheinlichkeitsdichte der Gauß-Verteilung $G(k; \mu, \sigma)$ mit $\sigma = \sqrt{\mu}$:
+\begin{equation}
+    G(k; \mu, \sigma) = \frac{1}{\sqrt{2\pi}\sigma} \exp\left( -\frac{(k - \mu)^2}{2\sigma^2} \right).
+    \label{eq:gauss_verteilung}
+\end{equation}
+
+Die Gauß-Verteilung besitzt folgende grundlegende Eigenschaften:
+\begin{itemize}
+    \item \textbf{Symmetrie:} Die Verteilung ist vollkommen spiegelsymmetrisch um den Mittelwert $k = \mu$. Insbesondere fallen Mittelwert, Median und Modus exakt zusammen.
+    \item \textbf{Halbwertsbreite (Full Width at Half Maximum, FWHM):}
+    Die Breite des Verteilungsgipfels bei halber Maximalhöhe $\Gamma_{1/2} = \text{FWHM}$ errechnet sich über die Bedingung $G(\mu \pm \Delta k_{1/2}) = \frac{1}{2} G(\mu)$:
+    \begin{equation}
+        \exp\left( -\frac{\Delta k_{1/2}^2}{2\sigma^2} \right) = \frac{1}{2} \iff \Delta k_{1/2} = \sigma \sqrt{2\ln 2}.
+    \end{equation}
+    Damit ergibt sich für die volle Halbwertsbreite:
+    \begin{equation}
+        \text{FWHM} = 2 \Delta k_{1/2} = 2\sqrt{2\ln 2} \, \sigma \approx 2.3548 \, \sigma \approx 2.3548 \, \sqrt{\mu}.
+        \label{eq:fwhm_definition}
+    \end{equation}
+    \item \textbf{Konfidenzintervalle:}
+    Die Wahrscheinlichkeit, dass eine Zufallsvariable $k$ innerhalb symmetrischer Intervalle $[\mu - z\sigma, \mu + z\sigma]$ liegt, ist über das Fehlerintegral $\Phi(z)$ gegeben:
+    \begin{align}
+        P(\mu - 1\sigma \le k \le \mu + 1\sigma) &= \frac{1}{\sqrt{2\pi}} \int_{-1}^{1} \mathrm{e}^{-t^2/2} \, \mathrm{d}t \approx 68.27\,\%, \label{eq:1sigma} \\
+        P(\mu - 2\sigma \le k \le \mu + 2\sigma) &= \frac{1}{\sqrt{2\pi}} \int_{-2}^{2} \mathrm{e}^{-t^2/2} \, \mathrm{d}t \approx 95.45\,\%, \label{eq:2sigma} \\
+        P(\mu - 3\sigma \le k \le \mu + 3\sigma) &= \frac{1}{\sqrt{2\pi}} \int_{-3}^{3} \mathrm{e}^{-t^2/2} \, \mathrm{d}t \approx 99.73\,\%. \label{eq:3sigma}
+    \end{align}
+\end{itemize}
+
+\subsection{Messunsicherheiten, Differenzmessung und Signifikanzkriterium}
+
+\subsubsection{Statistische Unsicherheit einer Zählung}
+
+Führt man eine Einzelmessung über ein festes Zeitintervall $t$ durch und registriert dabei $k$ Impulse, so ist der beste Schätzwert für den wahren Erwartungswert $\mu$ die gemessene Ereigniszahl selbst: $\hat{\mu} = k$. Gemäß den Eigenschaften der Poisson-Statistik (Gl.~\eqref{eq:poisson_var}) beträgt die absolute statistische Standardunsicherheit:
+\begin{equation}
+    \sigma_k = \sqrt{k}.
+    \label{eq:sigma_k}
+\end{equation}
+Das Messergebnis für die Zählrate $n = k/t$ lautet folglich:
+\begin{equation}
+    n = \frac{k}{t} \pm \frac{\sqrt{k}}{t}.
+    \label{eq:zaehlrate_unsicherheit}
+\end{equation}
+Für die \emph{relative statistische Unsicherheit} folgt daraus:
+\begin{equation}
+    \frac{\sigma_k}{k} = \frac{\sqrt{k}}{k} = \frac{1}{\sqrt{k}}.
+    \label{eq:rel_unsicherheit}
+\end{equation}
+Hieraus wird unmittelbar ersichtlich, dass zur Verringerung der relativen statistischen Messunsicherheit auf unter $\SI{1}{\percent}$ eine Mindestanzahl von $k \ge 10\,000$ Ereignissen akkumuliert werden muss.
+
+\subsubsection{Differenzmessung zur Bestimmung der Nettozählrate}
+
+In realen Experimenten registriert ein Detektor nicht nur die Strahlung des Präparats, sondern zusätzlich stets einen Umgebungsuntergrund (Nulleffekt $n_0$), hervorgerufen durch kosmische Höhenstrahlung und natürliche Radioaktivität im Labormaterial.
+
+Um die wahre \emph{Nettozählrate} $n_{\text{netto}}$ des Präparats zu isolieren, wird eine Differenzmessung durchgeführt:
+\begin{enumerate}
+    \item Messung der \textbf{Bruttozählrate} $n_{\text{ges}}$ (Präparat + Untergrund): In der Messzeit $t_{\text{ges}}$ werden $k_{\text{ges}}$ Impulse gezählt:
+    \begin{equation}
+        n_{\text{ges}} = \frac{k_{\text{ges}}}{t_{\text{ges}}}, \quad \sigma_{n_{\text{ges}}} = \frac{\sqrt{k_{\text{ges}}}}{t_{\text{ges}}}.
+    \end{equation}
+    \item Messung des \textbf{Nulleffekts} $n_0$ (reiner Untergrund ohne Präparat): In der Messzeit $t_0$ werden $k_0$ Impulse gezählt:
+    \begin{equation}
+        n_0 = \frac{k_0}{t_0}, \quad \sigma_{n_0} = \frac{\sqrt{k_0}}{t_0}.
+    \end{equation}
+\end{enumerate}
+Die Nettozählrate ergibt sich als lineare Differenz:
+\begin{equation}
+    n_{\text{netto}} = n_{\text{ges}} - n_0.
+    \label{eq:netto_rate}
+\end{equation}
+Unter Anwendung des Gaußschen Fehlerfortpflanzungsgesetzes für unkorrelierte Messgrößen folgt für die Unsicherheit $\sigma_{n_{\text{netto}}}$:
+\begin{equation}
+    \sigma_{n_{\text{netto}}} = \sqrt{\sigma_{n_{\text{ges}}}^2 + \sigma_{n_0}^2} = \sqrt{\frac{k_{\text{ges}}}{t_{\text{ges}}^2} + \frac{k_0}{t_0^2}}.
+    \label{eq:sigma_netto}
+\end{equation}
+Werden beide Messungen über exakt die gleiche Zeitspanne durchgeführt ($t_{\text{ges}} = t_0 = t$), so vereinfacht sich der Fehler zu:
+\begin{equation}
+    \sigma_{n_{\text{netto}}} = \frac{\sqrt{k_{\text{ges}} + k_0}}{t}.
+\end{equation}
+Man beachte, dass sich bei Differenzen von Zählwerten die absoluten Varianzen addieren, wodurch der relative Fehler der Differenz $\sigma_{n_{\text{netto}}}/n_{\text{netto}}$ spürbar ansteigt, insbesondere wenn die Nettozählrate in der Größenordnung des Untergrunds liegt.
+
+\subsubsection{Statistischer Signifikanztest (\texorpdfstring{$3\sigma$}{3-Sigma}-Kriterium)}
+
+Um zu entscheiden, ob ein schwaches Signal tatsächlich von einer radioaktiven Quelle herrührt oder lediglich eine statistische Zufallsfluktuation des Nulleffekts darstellt, wird ein statistischer Hypothesentest formuliert:
+\begin{itemize}
+    \item \textbf{Nullhypothese $H_0$:} Es ist kein echtes Signal vorhanden ($n_{\text{ges}} = n_0$); die beobachtete Differenz $\Delta n = n_{\text{ges}} - n_0$ beruht rein auf stochastischen Fluktuationen des Untergrunds.
+    \item \textbf{Alternativhypothese $H_1$:} Es liegt ein signifikantes Quellensignal vor ($n_{\text{ges}} > n_0$).
+\end{itemize}
+Nach wissenschaftlicher Konvention gilt ein Signal dann als statistisch signifikant nachgewiesen, wenn die gemessene Nettozählrate mindestens das Dreifache der zugehörigen kombinierten Standardunsicherheit beträgt (\textbf{$3\sigma$-Kriterium}):
+\begin{equation}
+    n_{\text{netto}} \ge 3 \, \sigma_{n_{\text{netto}}}.
+    \label{eq:3sigma_kriterium}
+\end{equation}
+Unter Gültigkeit der Nullhypothese $H_0$ (wobei die Schwankungen näherungsweise einer Normalverteilung folgen) beträgt die Wahrscheinlichkeit, dass eine rein zufällige Fluktuation um mindestens $+3\sigma$ nach oben ausschlägt:
+\begin{equation}
+    p = 1 - \Phi(3) = \frac{1}{\sqrt{2\pi}} \int_3^\infty \mathrm{e}^{-t^2/2} \, \mathrm{d}t \approx 0.00135 = 0.135\,\%.
+\end{equation}
+Die Irrtumswahrscheinlichkeit liegt somit bei lediglich $0.135\,\%$ (entsprechend einer statistischen Konfidenz von $99.865\,\%$ einseitig bzw. $99.73\,\%$ zweiseitig), womit die Nullhypothese beim Überschreiten der $3\sigma$-Schwelle mit hoher Verlässlichkeit verworfen werden kann.
+
+\subsection{Anpassungsgüte und \texorpdfstring{$\chi^2$}{Chi-Quadrat}-Hypothesentest}
+
+Um quantitativ zu beurteilen, wie präzise ein experimentell aufgenommenes Häufigkeitsdiagramm einer theoretischen Verteilung (Poisson- oder Gauß-Verteilung) folgt, wird der \emph{Pearson-$\chi^2$-Test} verwendet \cite{PAPskript}.
+
+Hierzu werden die registrierten Einzelmesswerte in $m$ diskrete Klassen (Bins) eingeteilt. Sei $O_i$ die beobachtete absolute Häufigkeit im Bin $i$ ($i = 1, \dots, m$) und $E_i = N \cdot P(k_i)$ die gemäß der theoretischen Modellverteilung erwartete Ereigniszahl bei einem Gesamtstichprobenumfang von $N = \sum_{i=1}^m O_i$.
+
+Die Prüfgröße $\chi^2$ ist definiert als die gewichtete Summe der quadratischen Residuen:
+\begin{equation}
+    \chi^2 = \sum_{i=1}^m \frac{(O_i - E_i)^2}{\sigma_i^2}.
+    \label{eq:chi2_allgemein}
+\end{equation}
+Da die Klassenbesetzungszahlen $O_i$ selbst der Poisson-Statistik unterliegen, gilt für ihre theoretische Varianz $\sigma_i^2 = \operatorname{Var}(O_i) = E_i$. Setzt man diesen Zusammenhang ein, erhält man die standardisierte Pearson-$\chi^2$-Summe:
+\begin{equation}
+    \chi^2 = \sum_{i=1}^m \frac{(O_i - E_i)^2}{E_i}.
+    \label{eq:chi2_pearson}
+\end{equation}
+
+Zur Beurteilung wird das \emph{reduzierte $\chi^2$} ($\chi^2_{\text{red}}$) herangezogen:
+\begin{equation}
+    \chi^2_{\text{red}} = \frac{\chi^2}{f},
+    \label{eq:chi2_red}
+\end{equation}
+wobei $f$ die Anzahl der statistischen Freiheitsgrade darstellt. Hat das Histogramm $m$ Bins und wurden aus den Messdaten $p_{\text{fit}}$ freie Modellparameter (z.\,B. der Mittelwert $\mu$ und die Gesamtzahl $N$) angepasst bzw. geschätzt, so beträgt die Anzahl der Freiheitsgrade:
+\begin{equation}
+    f = m - 1 - p_{\text{fit}}.
+    \label{eq:freiheitsgrade}
+\end{equation}
+
+Die Güte der Anpassung lässt sich wie folgt interpretieren:
+\begin{itemize}
+    \item $\chi^2_{\text{red}} \approx 1$: Optimale Übereinstimmung zwischen Theorie und Experiment; die beobachteten Abweichungen entsprechen exakt den zu erwartenden statistischen Zufallsfluktuationen.
+    \item $\chi^2_{\text{red}} \gg 1$: Schlechte Anpassung; die Modellannahme muss verworfen werden oder es liegen unberücksichtigte systematische Fehler bzw. äußere Störungen vor.
+    \item $\chi^2_{\text{red}} \ll 1$: Die Messpunkte stimmen unnatürlich eng mit dem Modell überein, was auf eine Überschätzung der Messfehler hinweist.
+\end{itemize}
+
+\textbf{Anwendungsvoraussetzung (Cochran-Kriterium):} Die asymptotische $\chi^2$-Verteilung der Prüfgröße setzt voraus, dass die Binbesetzungen näherungsweise normalverteilt sind. Dies erfordert, dass in jedem Bin mindestens $E_i \ge 5$ (idealerweise $E_i \ge 10$) Ereignisse erwartet werden. Randklassen mit $E_i < 5$ müssen vor der Berechnung von $\chi^2$ mit benachbarten Bins zusammengelegt (gepoolt) werden, wobei sich die Anzahl der Freiheitsgrade $f$ entsprechend der reduzierten Binzahl vermindert.
+
+\subsection{Aufbau und Funktionsweise des Geiger-Müller-Zählrohrs}
+
+\subsubsection{Geometrischer Aufbau und Gasfüllung}
+
+Das Geiger-Müller-Zählrohr (auch Auslösezählrohr genannt) ist ein hochempfindlicher gasgefüllter Detektor zur Registrierung einzelner ionisierender Teilchen und Photonen \cite{PAPskript}.
+
+Der schematische Aufbau besteht aus einem zylindrischen Metallrohr (oder einem innen metallisierten Glaskolben) mit Radius $r_a$, das als \emph{Kathode} dient. Entlang der Zylinderachse ist ein extrem dünner Draht aus Wolfram oder Edelstahl mit Radius $r_i \approx \SI{0.05}{\milli\meter}$ gespannt, der die \emph{Anode} bildet. An der Stirnseite des Rohrs befindet sich ein sehr dünnes Eintrittsfenster (typischerweise aus Glimmer oder Hostaphan mit einer Flächenmasse von ca. $\SI{1.5}{\milli\gram\per\centi\meter\squared}$ bis $\SI{2.5}{\milli\gram\per\centi\meter\squared}$), welches selbst niederenergetischen $\beta^-$-Teilchen den Eintritt in das Zählvolumen ermöglicht.
+
+Das Rohr ist mit einem Gasgemisch unter reduziertem Druck ($p \approx \SI{100}{\hecto\pascal} \approx \SI{0.1}{\text{bar}}$) gefüllt. Als Zählgas dient vorwiegend ein Edelgas wie Argon oder Neon, dem ein geringer Anteil (ca. $1\dots 10\,\%$) eines \emph{Löschgases} (z.\,B. Halogengase wie Brom $\ce{Br2}$ oder Chlorgas $\ce{Cl2}$, alternativ Alkoholdampf wie Ethanol) beigemischt ist.
+
+Aufgrund der zylindersymmetrischen Elektrodenanordnung bildet sich beim Anlegen einer positiven Hochspannung $U$ an die Anode ein stark inhomogenes elektrisches Radialfeld aus:
+\begin{equation}
+    E(r) = \frac{U}{r \, \ln(r_a / r_i)}.
+    \label{eq:e_feld_zylinder}
+\end{equation}
+In unmittelbarer Nähe des dünnen Anodendrahtes ($r \approx r_i$) erreicht die elektrische Feldstärke extreme Werte von über $E \ge \SI{1e6}{\volt\per\meter}$.
+
+\subsubsection{Spannungsbereiche von Gas-Ionisationsdetektoren}
+
+Das Verhalten eines Gasdetektors hängt empfindlich von der angelegten Betriebsspannung $U$ ab. Man unterscheidet sechs charakteristische Spannungsbereiche:
+\begin{enumerate}
+    \item \textbf{Rekombinationsbereich ($U < U_1$):} Das elektrische Feld ist zu schwach; die primär erzeugten Elektron-Ion-Paare rekombinieren größtenteils, bevor sie die Elektroden erreichen.
+    \item \textbf{Ionisationskammerbereich ($U_1 \le U < U_2$):} Sättigungsbereich. Nahezu alle Primärionen werden abgesaugt, ohne dass Stoßionisation auftritt. Die Impulshöhe ist proportional zur primär deponierten Energie, jedoch extrem klein (keine Gasverstärkung).
+    \item \textbf{Proportionalbereich ($U_2 \le U < U_3$):} Nahe dem Draht reicht die Feldstärke für Stoßionisation aus. Es entstehen lokale Townsend-Lawinen. Die Gasverstärkung liegt bei $V \approx 10^3\dots 10^5$. Die registrierte Ladungsmenge ist streng proportional zur Energie des Primärteilchens ($Q \propto E$).
+    \item \textbf{Bereich beschränkter Proportionalität ($U_3 \le U < U_E$):} Die dichte Raumladung der positiven Ionen beginnt das lokale elektrische Feld abzuschwächen; der Proportionalitätszusammenhang zwischen Impulshöhe und Primärenergie geht schrittweise verloren.
+    \item \textbf{Geiger-Müller-Bereich / Auslösebereich ($U_E \le U \le U_{\text{max}}$):} Die Gasverstärkung erreicht $V \approx 10^8\dots 10^{10}$. Bei der Rekombination angeregter Argon-Atome emittierte UV-Photonen lösen über den Photoeffekt im gesamten Zählrohrvolumen sekundäre Photoelektronen aus. Es bildet sich eine Lawinenentladung entlang des gesamten Anodendrahts aus. Die resultierende Impulshöhe ist vollständig \emph{unabhängig} von der Primärenergie und Teilchenart -- das Zählrohr liefert ein standardisiertes elektrisches Signal und fungiert als reiner Teilchenzähler.
+    \item \textbf{Dauerentladung ($U > U_{\text{max}}$):} Die Entladung erlischt nicht mehr selbstständig; es zündet ein kontinuierlicher Lichtbogen, der den Detektor irreversibel beschädigen kann.
+\end{enumerate}
+
+\subsubsection{Zählrohrcharakteristik und Plateau}
+
+Trägt man die bei konstanter Bestrahlung registrierte Zählrate $n$ gegen die angelegte Hochspannung $U$ auf, erhält man die charakteristische \emph{Zählrohr-Kennlinie} (siehe Abb.~\ref{fig:zaehlrohr_kennlinie_schema}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.0, >=stealth]
+        % Achsen
+        \draw[->, thick] (0,0) -- (10.5,0) node[right] {Spannung $U$};
+        \draw[->, thick] (0,0) -- (0,5.5) node[above] {Zählrate $n$};
+        
+        % Kurve
+        \draw[thick, red!80!black] (0,0) -- (2.5,0) 
+            .. controls (2.8,0.2) and (3.0,1.5) .. (3.5,3.5)
+            -- (8.0,4.0)
+            .. controls (8.5,4.2) and (8.8,4.8) .. (9.2,5.3);
+            
+        % Hilfslinien und Markierungen
+        \draw[dashed, gray] (2.7,0) -- (2.7,0.5) node[above left, black] {$U_{\text{An}}$};
+        \draw[dashed, blue!70!black] (3.5,0) node[below] {$U_E$} -- (3.5,3.5);
+        \draw[dashed, blue!70!black] (8.0,0) node[below] {$U_{\text{max}}$} -- (8.0,4.0);
+        
+        % Arbeitspunkt
+        \filldraw[blue!80!black] (5.2,3.7) circle (2pt) node[above left] {Arbeitspunkt $U_0$};
+        \draw[dashed, blue!80!black] (5.2,0) node[below] {$U_0$} -- (5.2,3.7);
+        
+        % Beschriftungen
+        \draw[<->, thick] (3.5,1.5) -- (8.0,1.5) node[midway, fill=white] {Plateau $\Delta U$};
+        \node[align=center] at (1.5,1.5) {Steiler\\Anstieg};
+        \node[align=center] at (9.2,2.5) {Dauer-\\entladung};
+    \end{tikzpicture}
+    \caption{Schematischer Verlauf der Zählrohrcharakteristik mit Einsatzspannung $U_E$, Plateaubereich $\Delta U$, optimalem Arbeitspunkt $U_0$ und beginnender Dauerentladung oberhalb $U_{\text{max}}$.}
+    \label{fig:zaehlrohr_kennlinie_schema}
+\end{figure}
+
+Die Kurve weist folgende signifikante Abschnitte auf:
+\begin{itemize}
+    \item \textbf{Ansprechspannung $U_{\text{An}}$ und Einsatzspannung $U_E$:} Unterhalb von $U_{\text{An}}$ sind die Impulse zu klein für die Diskriminatorschwelle der Elektronik. Bei $U_E$ setzt die Geiger-Entladung schlagartig ein; die Zählrate steigt steil an.
+    \item \textbf{Plateaubereich ($U_E \le U \le U_{\text{max}}$):} In diesem Intervall (typische Breite $\Delta U \approx \SI{100}{\volt}\dots \SI{200}{\volt}$) registriert das Zählrohr praktisch alle eintretenden ionisierenden Teilchen. Die Zählrate hängt hier nur noch minimal von der Betriebsspannung ab. Der optimale \textbf{Arbeitspunkt $U_0$} wird zweckmäßig im ersten Drittel bis zur Mitte des Plateaus gewählt (typisch $U_0 \approx U_E + \SI{50}{\volt}\dots \SI{100}{\volt}$), um maximalen Sicherheitsabstand zur zerstörerischen Dauerentladung zu gewährleisten.
+    \item \textbf{Relative Plateausteigung $m_{\text{rel}}$:} In der Praxis verläuft das Plateau nicht völlig horizontal, sondern weist eine geringe positive Steigung auf. Zur Quantifizierung dient die auf den Arbeitspunkt $U_0$ bezogene relative Steigung:
+    \begin{equation}
+        m_{\text{rel}} = \frac{n(U_2) - n(U_1)}{n(U_0) \cdot (U_2 - U_1)} \cdot 100\,\% \quad \left[\frac{\%}{\SI{100}{\volt}}\right].
+        \label{eq:plateausteigung}
+    \end{equation}
+    Die Ursachen für eine von Null verschiedene Plateausteigung sind:
+    \begin{enumerate}
+        \item Feldverzerrungen an den Enden des Anodendrahts: Mit steigender Spannung dehnt sich das effektive sensitive Zählvolumen geringfügig in die Randzonen aus.
+        \item Unvollständige Entladungslöschung: Mit wachsender kinetischer Energie der Ionen steigt die Wahrscheinlichkeit, dass vereinzelte Sekundärelektronen an der Kathode ausgelöst werden und unechte Folgeimpulse (Nachpulse) erzeugen.
+    \end{enumerate}
+    Für hochwertige Labor-Zählrohre liegt die Plateausteigung typischerweise unterhalb von $m_{\text{rel}} \le \SI{5}{\percent} / \SI{100}{\volt}$.
+\end{itemize}
+
+\subsubsection{Löschmechanismus und Totzeitkorrektur}
+
+Während des Lawinendurchbruchs driften die leichten Elektronen innerhalb von Nanosekunden zur Anode ab, während die massiven, trägen positiven Edelgasionen ($\ce{Ar+}$) als dichte Raumladungswolke um den Draht verbleiben. Dieser Ionenschlauch schirmt das elektrische Feld an der Anode ab, sodass die Feldstärke unter die kritische Durchbruchgrenze absinkt und die Entladung erlischt.
+
+Die positiven Ionen driften anschließend langsam zur Kathode (Driftzeit ca. $100\dots \SI{200}{\micro\second}$). Treffen $\ce{Ar+}$-Ionen auf die metallische Kathodenwand, so wird bei ihrer Neutralisation die Ionisationsenergie frei ($E_{\text{ion}}(\ce{Ar}) \approx \SI{15.8}{\electronvolt}$). Da diese deutlich größer ist als die elektronische Austrittsarbeit des Kathodenmetalls ($W_A \approx \SI{4.5}{\electronvolt}$), würden zusätzliche Sekundärelektronen aus der Wand herausgeschlagen, die sofort eine neue, unechte Entladung zünden würden.
+
+\textbf{Wirkung des Löschgases:} Die beigemischten Halogen- oder Alkoholmoleküle besitzen ein niedrigeres Ionisationspotential als Argon (z.\,B. $E_{\text{ion}}(\ce{Br2}) \approx \SI{10.5}{\electronvolt}$). Durch häufige Stoßprozesse während des Drifts übertragen die Argon-Ionen ihre Ladung vollständig auf die Löschgasmoleküle ($\ce{Ar+} + \ce{Br2} \to \ce{Ar} + \ce{Br2+}$). An der Kathode neutralisieren sich somit ausschließlich Löschgas-Moleküle. Die freiwerdende Energie führt jedoch nicht zur Sekundärelektronenemission, sondern wird strahlungslos durch \emph{Dissoziation} des Moleküls absorbiert ($\ce{Br2+} + \mathrm{e}^- \to \ce{Br} + \ce{Br}$). Bei Halogen-Zählrohren rekombinieren die atomaren Halogene nachfolgend wieder zu Molekülen ($\ce{Br} + \ce{Br} \to \ce{Br2}$), wodurch Halogenzählrohre praktisch unbegrenzt haltbar sind.
+
+\textbf{Totzeit und Erholungszeit:}
+Während der Bewegung des Raumladungsschlauchs ist das Zählrohr für nachfolgende Teilchen unempfindlich:
+\begin{itemize}
+    \item \textbf{Totzeit $\tau_{\text{tot}}$:} Die Zeitspanne direkt nach der Entladung, in der das Feld an der Anode so stark geschwächt ist, dass neu eintretende Teilchen überhaupt keinen Impuls erzeugen können ($\tau_{\text{tot}} \approx 100\dots \SI{200}{\micro\second}$).
+    \item \textbf{Erholungszeit $\tau_{\text{erh}}$:} Die anschließende Phase, in der wieder Impulse registriert werden, deren Amplitude jedoch noch nicht ihre volle Höhe erreicht hat.
+\end{itemize}
+
+Befindet sich der Detektor während der Gesamt-Totzeit $\tau_{\text{tot}}$ im unempfindlichen Zustand, so registriert er bei einer echten Zählrate $n_{\text{wahr}}$ pro Zeiteinheit nur eine gemessene Zählrate $n_{\text{gem}}$. Da der Detektor pro Sekunde für die Dauer $n_{\text{gem}} \tau_{\text{tot}}$ blockiert ist, lautet die sogenannte \emph{Totzeitformel}:
+\begin{equation}
+    n_{\text{gem}} = n_{\text{wahr}} \, (1 - n_{\text{gem}} \tau_{\text{tot}}) \implies n_{\text{wahr}} = \frac{n_{\text{gem}}}{1 - n_{\text{gem}} \tau_{\text{tot}}}.
+    \label{eq:totzeitkorrektur}
+\end{equation}
+Im vorliegenden Praktikumsversuch werden moderate Zählraten von $n_{\text{gem}} \le \SI{100}{\second^{-1}}$ verwendet. Bei einer typischen Totzeit von $\tau_{\text{tot}} \approx \SI{100}{\micro\second}$ beträgt der relative Zählverlust:
+\begin{equation}
+    n_{\text{gem}} \tau_{\text{tot}} \approx \SI{100}{\second^{-1}} \cdot \SI{100e-6}{\second} = 10^{-2} = \SI{1}{\percent}.
+\end{equation}
+Totzeitkorrekturen sind daher bei diesen Raten vernachlässigbar klein gegenüber den statistischen Schwankungen.
+
+\subsection{Literaturwerte und Nuklidparameter}
+
+\begin{table}[H]
+    \centering
+    \caption{Kernphysikalische Zerfallsdaten für Cobalt-60.}
+    \label{tab:literaturwerte_v251}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llll}
+        \toprule
+        \textbf{Parameter} & \textbf{Symbol} & \textbf{Literaturwert} & \textbf{Quelle} \\
+        \midrule
+        Halbwertszeit von \ce{^{60}Co} & $T_{1/2}$ & $\SI{5.2714(5)}{\text{a}} \approx \SI{1.664e8}{\second}$ & Lit.~\cite{internetchemie} \\
+        Zerfallskonstante & $\lambda$ & $\SI{4.166e-9}{\second^{-1}}$ & Gl.~\eqref{eq:halbwertszeit} \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+   
+\section{Messprotokoll}
+
+\subsection{Durchführung}
+
+\paragraph{Aufgabe 1: Messung der Zählrohrcharakteristik}
+Durch Aufnahme der Zählrohrspannung wird der Plateubereich abgemessen. Die optimale Zählrohrspannung $U_0$ wird auf die Hälfte des Plateau. 
+
+\paragraph{Aufgabe 2: Untersuchung der Plateansteigung}
+Durch zwei Messwerte $U_0$ und $U_0 + 100\,{V}$ wird die Steigung des Plateaus ermittelt. 
+
+\paragraph{Aufgabe 3: Verifizierung der Statistischen Natur}
+Nun wird die durch eine Langzeitmessung (2000 Messungen, Torzeit 0.5\,s) ein statistisches Histogramm erzeugt. 
+
+\paragraph{Aufgabe 4: Vergleich zwischen Poisson- und Gausverteilung bei niedrigen Zählraten}
+Nun ein eine niedrigere Zählrate verwendet, um zu prüfen, ob bei niedrigeren Mittelwerten, das Histogramm sich eher einer Poission Verteilung annähert. Dafür wird die Zählrate von 150 auf 40 Klicks/Sekunde reduziert. (5000 Messungen, Torzeit 0.1\,s)
+
+\includepdf[
+    pages=-,
+    width=\textwidth,
+    height=0.95\textheight,
+    keepaspectratio,
+    pagecommand={\thispagestyle{scrheadings}},
+    pagecommand*={\thispagestyle{scrheadings}\subsection{Versuchsaufbau und Aufgaben}}
+]{../Messprotokoll 251.pdf}
+
+
+
+\section{Auswertung}
+
+\subsection{Aufgabe I: Feststellung der Zählrohrcharakteristik}
+
+Mit den gemessenen Werten lässt sich die Charakteristik des Zählrohrs Feststellen:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{img/1_01.png}
+    \caption{Zählrohrcharakteristik für Verschiedene Spannungen}
+    \label{fig:zaehlrohrcharakteristik}
+\end{figure}
+
+Es lässt sich das Plateau zwischen 465 und 590 Volt erkennen. Die optimale Zählrohrspannung $U_0$ wird auf die Mitte des Plateaus gesetzt, also auf 525 Volt. Wie erwartet ist der Ansteig bei der Einsatzspannung $U_E$ von 440 Volt sehr steil, da hier die Ionisationen noch nicht vollständig erfasst werden. Sobald die Spannung jedoch über 465 Volt liegt, ist der Anstieg sehr flach, da nun alle Ionisationen erfasst werden.
+
+\subsection{Aufgabe II: Untersuchung der Plateausteigung}
+
+Die gemessenen Ereigniszahlen $N$ bei den beiden Zählrohrspannungen $U_0 = \SI{525}{\volt}$ und $U_0 + \SI{100}{\volt} = \SI{625}{\volt}$ für die jeweiligen Messzeiten $t = \SI{60}{\second}$ und $t = \SI{180}{\second}$ sowie die dazugehörigen statistischen Poisson-Unsicherheiten $\sigma_N = \sqrt{N}$ sind in Tabelle~\ref{tab:messung_plateau} zusammengefasst.
+
+\begin{table}[H]
+    \centering
+    \caption{Ereignisse in Abhängigkeit der Messzeit je angelegter Spannung (gemäß handschriftlichem Messprotokoll Tab.~2.2).}
+    \label{tab:messung_plateau}
+    \begin{tabular}{cccc}
+        \toprule
+        \textbf{Spannung} $[\si{\volt}]$ & \textbf{Ereigniszahl} $N$ & \textbf{Zeitbasis} $[\si{\second}]$ & \textbf{Fehler} $\sqrt{N}$ \\
+        \midrule
+        \multirow{2}{*}{$525 \pm 10$} & \num{7319}  & 60  & 100 \\
+                                      & \num{22442} & 180 & 150 \\
+        \midrule
+        \multirow{2}{*}{$625 \pm 10$} & \num{7490}  & 60  & 100 \\
+                                      & \num{22596} & 180 & 160 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Berechnung des Plateauanstiegs und Fehlerfortpflanzung:}
+Mit Hilfe einer Umformung der Formel \eqref{eq:plateausteigung} wird der relative Plateauanstieg $m$ bezogen auf ein Spannungsintervall von $\Delta U = \SI{100}{\volt}$ berechnet:
+\begin{equation}
+    m = \frac{n(U_0 + \SI{100}{\volt}) - n(U_0)}{n(U_0)} = \frac{n(U_0 + \SI{100}{\volt})}{n(U_0)} - 1
+    \label{eq:plateausteigung_berechnung}
+\end{equation}
+Die gaußsche Fehlerfortpflanzung unter Berücksichtigung der unabhängigen Unsicherheiten $\Delta n(U)$ der Zählraten liefert für den Fehler $\Delta m$:
+\begin{equation}
+    \Delta m = \sqrt{\left(\frac{\Delta n(U_0 + \SI{100}{\volt})}{n(U_0)}\right)^2 + \left(\frac{n(U_0 + \SI{100}{\volt})}{n^2(U_0)} \, \Delta n(U_0)\right)^2}
+    \label{eq:plateausteigung_fehler}
+\end{equation}
+
+Die aus diesen Beziehungen berechneten Werte für den Plateauanstieg sind in Tabelle~\ref{tab:ergebnis_plateausteigung} zusammengestellt.
+
+\begin{table}[H]
+    \centering
+    \caption{Plateauanstieg abhängig von der Messzeit (gemäß handschriftlichem Messprotokoll Tab.~2.3).}
+    \label{tab:ergebnis_plateausteigung}
+    \begin{tabular}{ccc}
+        \toprule
+        \textbf{Zeitbasis} $[\si{\second}]$ & $m\,[\si{\percent}]$ & $\Delta m\,[\si{\percent}]$ \\
+        \midrule
+        60  & 2.34 & 2.0 \\
+        180 & 0.69 & 1.0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{a) Statistische Signifikanz der gemessenen Anstiege:}
+Um zu beurteilen, ob der gemessene Plateauanstieg statistisch signifikant von Null verschieden ist, wird die Nettozunahme der Zählrate $\Delta n = n(U_0 + \SI{100}{\volt}) - n(U_0)$ mit dem $3\sigma$-Kriterium gemäß Gl.~\eqref{eq:3sigma_kriterium} verglichen. Für die beiden Messzeiten ergibt sich:
+\begin{itemize}
+    \item \textbf{Messzeit $t = \SI{60}{\second}$:}
+    \begin{align}
+        n(U_0) &= \frac{\num{7319}}{\SI{60}{\second}} \approx \SI{121.98}{\second^{-1}}, \quad n(U_0+\SI{100}{\volt}) = \frac{\num{7490}}{\SI{60}{\second}} \approx \SI{124.83}{\second^{-1}}, \\
+        \Delta n &= \SI{2.85}{\second^{-1}}, \quad \sigma_{\Delta n} = \frac{\sqrt{\num{7490} + \num{7319}}}{\SI{60}{\second}} \approx \SI{2.03}{\second^{-1}}.
+    \end{align}
+    Das Verhältnis beträgt $\frac{\Delta n}{\sigma_{\Delta n}} \approx \frac{2.85}{2.03} \approx 1.40 < 3$.
+    
+    \item \textbf{Messzeit $t = \SI{180}{\second}$:}
+    \begin{align}
+        n(U_0) &= \frac{\num{22442}}{\SI{180}{\second}} \approx \SI{124.68}{\second^{-1}}, \quad n(U_0+\SI{100}{\volt}) = \frac{\num{22596}}{\SI{180}{\second}} \approx \SI{125.53}{\second^{-1}}, \\
+        \Delta n &= \SI{0.86}{\second^{-1}}, \quad \sigma_{\Delta n} = \frac{\sqrt{\num{22596} + \num{22442}}}{\SI{180}{\second}} \approx \SI{1.18}{\second^{-1}}.
+    \end{align}
+    Das Verhältnis beträgt $\frac{\Delta n}{\sigma_{\Delta n}} \approx \frac{0.86}{1.18} \approx 0.73 < 3$.
+\end{itemize}
+Für beide Zeitintervale ist $\Delta n < 3\,\sigma_{\Delta n}$. Die gemessenen Anstiege sind unsignifkant. Die beobachteten Zählratendifferenzen sind im Rahmen der Messunsicherheiten vollkommen mit rein stochastischen Zufallsschwankungen erklärbar.
+
+\paragraph{b) Erforderliche Messzeit für eine Genauigkeit von $\SI{1}{\percent}$:}
+
+Soll der absolute Fehler der relativen Steigung pro $\SI{100}{\volt}$ maximal $\sigma_{m_{\text{rel}}} = 0.01$ betragen, lässt sich die Fehlerformel unter Ausnutzung von $n(U_0 + \SI{100}{\volt}) \approx n(U_0) \approx n$ vereinfachen\footnote{Ich weiss nicht wie ich es sonst lösen soll}:
+\begin{equation}
+    \sigma_{m_{\text{rel}}} \approx \sqrt{\frac{\sigma_n^2}{n^2} + \frac{n^2 \sigma_n^2}{n^4}} = \sqrt{\frac{2\,\sigma_n^2}{n^2}} = \sqrt{\frac{2 \left(\sqrt{N}/t\right)^2}{(N/t)^2}} = \sqrt{\frac{2}{N}} = \sqrt{\frac{2}{n \cdot t}}.
+    \label{eq:messzeit_abs}
+\end{equation}
+Auflösen nach der Messzeit $t$ für $\sigma_{m_{\text{rel}}} \le 0.01$ liefert:
+\begin{equation}
+    \sqrt{\frac{2}{n \cdot t}} \le 0.01 \iff \frac{2}{n \cdot t} \le 10^{-4} \iff n \cdot t \ge 20\,000.
+\end{equation}
+Pro Messpunkt müssen demnach mindestens $N \ge 20\,000$ Ereignisse gemessen werden. Mit einer Zählrate von $n \approx \SI{125}{\second^{-1}}$ folgt für die erforderliche Messzeit je Spannung:
+\begin{equation}
+    t \ge \frac{\num{20000}}{\SI{125}{\second^{-1}}} = \SI{160}{\second} \approx \SI{2.7}{\minute}.
+\end{equation}
+Dieses Ergebnis erklärt unmittelbar die im Versuchsprotokoll gewählte Messdauer von $t = \SI{180}{\second} \rightarrow N \approx \num{22500} > 20\,000$, mit der eine  Genauigkeit von $\sigma_{m_{\text{rel}}} \approx \SI{1.0}{\percent}$ erfolgreich ermittelt wurde.
+
+\paragraph{c) Prozentuale Variation der Zählrate bei einem Vertrauensniveau von ca. \SI{68}{\percent} (1$\sigma$) und ca. \SI{95}{\percent} (2$\sigma$):}
+Die prozentuale Variation der Zählrate bei einer Erhöhung der Zählrohrspannung um $\Delta U = \SI{100}{\volt}$ entspricht gerade dem relativen Plateauanstieg $m$.
+
+\begin{itemize}
+    \item Ein Vertrauensniveau von \textbf{ca. \SI{68}{\percent}} ($68.27\,\%$) entspricht dem einfachen Streubereich:
+    \begin{equation}
+        I_{68\,\%} = [\, m - 1\cdot \sigma_m, \; m + 1\cdot \sigma_m \,].
+    \end{equation}
+    \item Ein Vertrauensniveau von \textbf{ca. \SI{95}{\percent}} ($95.45\,\%$, bzw. $1.96\,\sigma_m$ für exakt $95.0\,\%$) entspricht dem zweifachen Streubereich:
+    \begin{equation}
+        I_{95\,\%} = [\, m - 2\cdot \sigma_m, \; m + 2\cdot \sigma_m \,].
+    \end{equation}
+\end{itemize}
+
+Setzt man die Ergebnisse aus Tabelle~\ref{tab:ergebnis_plateausteigung} ein, ergeben sich für die beiden Messzeiten folgende mögliche Variationsbereiche:
+\begin{enumerate}
+    \item \textbf{Messzeit $t = \SI{180}{\second}$ (höhere statistische Präzision):}
+    Mit dem Messwert $m = \SI{0.69}{\percent}$ und der Unsicherheit $\sigma_m = \SI{1.00}{\percent}$ folgt:
+    \begin{itemize}
+        \item \textbf{ca. \SI{68}{\percent} ($1\sigma$):}
+        \begin{equation}
+            m \pm 1\,\sigma_m = \SI{0.69}{\percent} \pm \SI{1.00}{\percent} \implies [-\SI{0.31}{\percent}, \; +\SI{1.69}{\percent}].
+        \end{equation}
+        Die Zählrate variiert bei einer Spannungserhöhung um $\SI{100}{\volt}$ mit einer Wahrscheinlichkeit von $\SI{68}{\percent}$ um höchstens $-\SI{0.31}{\percent}$ bis $+\SI{1.69}{\percent}$.
+        \item \textbf{ca. \SI{95}{\percent} ($2\sigma$):}
+        \begin{equation}
+            m \pm 2\,\sigma_m = \SI{0.69}{\percent} \pm \SI{2.00}{\percent} \implies [-\SI{1.31}{\percent}, \; +\SI{2.69}{\percent}].
+        \end{equation}
+        Mit $\SI{95}{\percent}$ Konfidenz liegt die Variation im Bereich zwischen $-\SI{1.31}{\percent}$ und $+\SI{2.69}{\percent}$, die maximale Zunahme überschreitet somit ca. $+\SI{2.7}{\percent}$ nicht.
+    \end{itemize}
+    
+    \item \textbf{Messzeit $t = \SI{60}{\second}$:}
+    Mit $m = \SI{2.34}{\percent}$ und $\sigma_m = \SI{2.0}{\percent}$ folgt analog:
+    \begin{itemize}
+        \item \textbf{ca. \SI{68}{\percent} ($1\sigma$):}
+        \begin{equation}
+            m \pm 1\,\sigma_m = \SI{2.34}{\percent} \pm \SI{2.0}{\percent} \implies [+\SI{0.34}{\percent}, \; +\SI{4.34}{\percent}].
+        \end{equation}
+        \item \textbf{ca. \SI{95}{\percent} ($2\sigma$):}
+        \begin{equation}
+            m \pm 2\,\sigma_m = \SI{2.34}{\percent} \pm \SI{4.0}{\percent} \implies [-\SI{1.66}{\percent}, \; +\SI{6.34}{\percent}].
+        \end{equation}
+    \end{itemize}
+\end{enumerate}s.  
+
+
+
+\subsection{Aufgabe: III: Verifizierung der statistischen Natur des radioaktiven Zerfalls}
+
+
+
+
+\section{Diskussion}
+
+
+\paragraph{Interpretation der Plateausteigung:}
+Beide ermittelten Werte liegen deutlich unterhalb des typischen Qualitätsgrenzwerts von $\SI{5}{\percent}/\SI{100}{\volt}$ für Zählrohre guter Güte. Bei der längeren Messzeit von $t = \SI{180}{\second}$ sinkt die relative statistische Messunsicherheit aufgrund der höheren Ereigniszahl ($N > 22\,000$) auf die Hälfte ($\sigma_{m_{\text{rel}}} \approx \SI{1.0}{\percent}$). Die resultierende Steigung von $m_{\text{rel}} = (0.69 \pm 1.00)\,\%$ pro $\SI{100}{\volt}$ ist im Rahmen der einfachen Standardabweichung verträglich mit $0$, was die ausgeprägte Flachheit des Plateaus und die hohe Stabilität des gewählten Arbeitspunkts $U_0 = \SI{525}{\volt}$ experimentell belegt.
+\clearpage
+
+\listoffigures
+
+
+\listoftables
+
+\begin{thebibliography}{9}
+    \bibitem{PAPskript} Dr. J. Wagner, \emph{Physikalisches Anfängerpraktikum -- Praktikum IIb, Versuch 251: Statistik des radioaktiven Zerfalls}, Universität Heidelberg, Stand 10/2026.
+    \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
+    \bibitem{internetchemie} internetchemie -- Co 60 \href{https://www.internetchemie.info/isotop.php?Kern=Co-60}{https://www.internetchemie.info/isotop.php?Kern=Co-60}
+\end{thebibliography}
+
+
+
+
+\begin{comment}
+
+\begin{table}[H]
+    \centering
+    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
+    \label{tab:parameter_messung_28}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Größe} & \textbf{Wert} \\
+        \midrule
+        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\end{comment}
+
+
+\end{document}
