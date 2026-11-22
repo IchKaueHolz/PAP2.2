@@ -1,0 +1,317 @@
+
+    
+    \hypertarget{auswertung-251}{%
+\section*{Auswertung 251}\label{auswertung-251}}
+
+\hypertarget{aufgabe-1-import-und-darstellung-der-messung}{%
+\subsection*{Aufgabe 1: Import und Darstellung der
+Messung}\label{aufgabe-1-import-und-darstellung-der-messung}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{126}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{matplotlib}\PY{n+nn}{.}\PY{n+nn}{pyplot}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{plt}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{numpy}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{np}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{pandas}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{pd}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{optimize}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{curve\PYZus{}fit}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{142}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{c+c1}{\PYZsh{}Zaehlrohrspannung:}
+\PY{n}{U}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mi}{440}\PY{p}{,}\PY{l+m+mi}{465}\PY{p}{,}\PY{l+m+mi}{490}\PY{p}{,}\PY{l+m+mi}{515}\PY{p}{,}\PY{l+m+mi}{540}\PY{p}{,}\PY{l+m+mi}{565}\PY{p}{,}\PY{l+m+mi}{590}\PY{p}{]}\PY{p}{)}
+\PY{n}{U\PYZus{}err} \PY{o}{=} \PY{l+m+mi}{10}
+\PY{c+c1}{\PYZsh{}gezaehlte Ereignisse}
+\PY{n}{N}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mi}{1596}\PY{p}{,}\PY{l+m+mi}{2922}\PY{p}{,}\PY{l+m+mi}{3029}\PY{p}{,}\PY{l+m+mi}{3050}\PY{p}{,}\PY{l+m+mi}{3135}\PY{p}{,}\PY{l+m+mi}{3208}\PY{p}{,}\PY{l+m+mi}{3147}\PY{p}{]}\PY{p}{)}
+\PY{n}{Fehler\PYZus{}N}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{N}\PY{p}{)}
+
+\PY{n}{df} \PY{o}{=} \PY{n}{pd}\PY{o}{.}\PY{n}{DataFrame}\PY{p}{(}\PY{p}{\PYZob{}}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{U [V]}\PY{l+s+s1}{\PYZsq{}}\PY{p}{:} \PY{n}{U}\PY{p}{,} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Fehler U [V]}\PY{l+s+s1}{\PYZsq{}}\PY{p}{:} \PY{n}{U\PYZus{}err}\PY{p}{,} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{N}\PY{l+s+s1}{\PYZsq{}}\PY{p}{:} \PY{n}{N}\PY{p}{,} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Fehler N}\PY{l+s+s1}{\PYZsq{}}\PY{p}{:} \PY{n}{Fehler\PYZus{}N}\PY{p}{\PYZcb{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{n}{df}\PY{p}{)}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{linear}\PY{p}{(}\PY{n}{x}\PY{p}{,}\PY{n}{a}\PY{p}{,}\PY{n}{b}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{a}\PY{o}{*}\PY{n}{x}\PY{o}{+}\PY{n}{b}
+
+\PY{n}{popt}\PY{p}{,} \PY{n}{pcov}\PY{o}{=}\PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{linear}\PY{p}{,} \PY{n}{U}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{:}\PY{p}{]}\PY{p}{,} \PY{n}{N}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{:}\PY{p}{]}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{U}\PY{p}{,} \PY{n}{N}\PY{p}{,} \PY{n}{Fehler\PYZus{}N}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{.}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{xlabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Spannung [V]}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{ylabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Ereignissse}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{title}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Zählrohrcharakteristik}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{grid}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{U}\PY{p}{,} \PY{n}{linear}\PY{p}{(}\PY{n}{U}\PY{p}{,}\PY{o}{*}\PY{n}{popt}\PY{p}{)}\PY{p}{,}\PY{n}{color} \PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{green}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+   U [V]  Fehler U [V]     N   Fehler N
+0    440            10  1596  39.949969
+1    465            10  2922  54.055527
+2    490            10  3029  55.036352
+3    515            10  3050  55.226805
+4    540            10  3135  55.991071
+5    565            10  3208  56.639209
+6    590            10  3147  56.098128
+    \end{Verbatim}
+
+            \begin{tcolorbox}[breakable, size=fbox, boxrule=.5pt, pad at break*=1mm, opacityfill=0]
+\prompt{Out}{outcolor}{142}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+[<matplotlib.lines.Line2D at 0x152463250>]
+\end{Verbatim}
+\end{tcolorbox}
+        
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V251_files/V251_2_2.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \hypertarget{aufgabe-2-untersuchung-des-plateauanstiegs}{%
+\subsection*{Aufgabe 2: Untersuchung des
+Plateauanstiegs}\label{aufgabe-2-untersuchung-des-plateauanstiegs}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{ }{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+
+\end{Verbatim}
+\end{tcolorbox}
+
+    \hypertarget{aufgabe-3}{%
+\subsection*{Aufgabe 3}\label{aufgabe-3}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{132}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{a3df} \PY{o}{=} \PY{n}{pd}\PY{o}{.}\PY{n}{read\PYZus{}csv}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messung 1.csv}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{header}\PY{o}{=}\PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{anzahl}\PY{p}{,} \PY{n}{haeufigkeit} \PY{o}{=} \PY{n}{a3df}\PY{o}{.}\PY{n}{iloc}\PY{p}{[}\PY{p}{:}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{n}{a3df}\PY{o}{.}\PY{n}{iloc}\PY{p}{[}\PY{p}{:}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}
+\PY{n}{fehler}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{haeufigkeit}\PY{p}{)}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{gaussian}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{A}\PY{p}{,} \PY{n}{mu}\PY{p}{,} \PY{n}{sig}\PY{p}{)}\PY{p}{:} \PY{c+c1}{\PYZsh{}A: Flaeche der Gaussfunktion}
+    \PY{k}{return} \PY{n}{A}\PY{o}{/}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mi}{2}\PY{o}{*}\PY{n}{np}\PY{o}{.}\PY{n}{pi}\PY{p}{)}\PY{o}{*}\PY{n}{sig}\PY{p}{)}\PY{o}{*}\PY{n}{np}\PY{o}{.}\PY{n}{exp}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{x}\PY{o}{\PYZhy{}}\PY{n}{mu}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{/}\PY{l+m+mi}{2}\PY{o}{/}\PY{n}{sig}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+
+
+\PY{n}{popt}\PY{p}{,} \PY{n}{pcov}\PY{o}{=}\PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{gaussian}\PY{p}{,}\PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{haeufigkeit}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mi}{20}\PY{p}{,}\PY{l+m+mi}{50}\PY{p}{,}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,}\PY{n}{sigma}\PY{o}{=}\PY{n}{fehler}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)} 
+\PY{c+c1}{\PYZsh{} sehr cool zu testen, wie und in welchem Bereich p0 funktioniert}
+
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{special}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{gamma}
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{poisson}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{A\PYZus{}p}\PY{p}{,} \PY{n}{mu\PYZus{}p}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{A\PYZus{}p}\PY{o}{*}\PY{n}{np}\PY{o}{.}\PY{n}{exp}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{n}{mu\PYZus{}p}\PY{p}{)}\PY{o}{*}\PY{n}{mu\PYZus{}p}\PY{o}{*}\PY{o}{*}\PY{n}{x}\PY{o}{/}\PY{n}{gamma}\PY{p}{(}\PY{n}{x}\PY{o}{+}\PY{l+m+mi}{1}\PY{p}{)}
+
+\PY{n}{popt\PYZus{}p}\PY{p}{,} \PY{n}{pcov\PYZus{}p} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{poisson}\PY{p}{,} \PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{haeufigkeit}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mi}{20}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{]}\PY{p}{,} \PY{n}{sigma}\PY{o}{=}\PY{n}{fehler}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+\PY{n}{plt}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{anzahl}\PY{p}{,}\PY{n}{haeufigkeit}\PY{p}{,}\PY{n}{fehler}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{.}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messung}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{xlabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Anzahl der Zerfaelle pro Zeiteinheit 1/s }\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{ylabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Haeufigkeit}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{title}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Statistik des radioaktiven Zerfalls bei hohen Ereigniszahlen}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{x}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mi}{40}\PY{p}{,}\PY{l+m+mi}{95}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{gaussian}\PY{p}{(}\PY{n}{x}\PY{p}{,}\PY{o}{*}\PY{n}{popt}\PY{p}{)}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Gauss}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{poisson}\PY{p}{(}\PY{n}{x}\PY{p}{,}\PY{o}{*}\PY{n}{popt\PYZus{}p}\PY{p}{)}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Poisson}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gaussfit:}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{A=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{, Standardfehler=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{mu=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{, Standardfehler=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{sig=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{, Standardfehler=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Poissonfit:}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{A\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{popt\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{, Standardfehler=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{mu\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{popt\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{, Standardfehler=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+/var/folders/9r/ppvq7f7j3kv69gnk\_v549lcm0000gn/T/ipykernel\_29319/1771378766.py:1
+5: RuntimeWarning: overflow encountered in exp
+  return A\_p*np.exp(-mu\_p)*mu\_p**x/gamma(x+1)
+    \end{Verbatim}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Gaussfit:
+A= 1950.9847451967753 , Standardfehler= 44.60425323147929
+mu= 62.39368473489119 , Standardfehler= 0.17840346870674795
+sig= 7.466446557220633 , Standardfehler= 0.14333017868909217
+Poissonfit:
+A\_p= 1948.5163759720851 , Standardfehler= 44.52369013758145
+mu\_p= 62.4265134655167 , Standardfehler= 0.18047085488492076
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V251_files/V251_6_2.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    chi2 plt
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{133}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{chi2\PYZus{}g}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{n}{gaussian}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,}\PY{o}{*}\PY{n}{popt}\PY{p}{)}
+\PY{o}{\PYZhy{}}\PY{n}{haeufigkeit}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{/}\PY{n}{fehler}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{dof\PYZus{}g}\PY{o}{=}\PY{n+nb}{len}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{)}\PY{o}{\PYZhy{}}\PY{l+m+mi}{3} \PY{c+c1}{\PYZsh{}dof:degrees of freedom, Freiheitsgrad}
+\PY{n}{chi2\PYZus{}red\PYZus{}g}\PY{o}{=}\PY{n}{chi2\PYZus{}g}\PY{o}{/}\PY{n}{dof\PYZus{}g}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}g=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{chi2\PYZus{}g}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}red\PYZus{}g=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{chi2\PYZus{}red\PYZus{}g}\PY{p}{)}
+\PY{c+c1}{\PYZsh{}Poisson:}
+\PY{n}{chi2\PYZus{}p}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{n}{poisson}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{,}\PY{o}{*}\PY{n}{popt\PYZus{}p}\PY{p}{)}
+\PY{o}{\PYZhy{}}\PY{n}{haeufigkeit}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{/}\PY{n}{fehler}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{dof\PYZus{}p}\PY{o}{=}\PY{n+nb}{len}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{l+m+mi}{11}\PY{p}{:}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{]}\PY{p}{)}\PY{o}{\PYZhy{}}\PY{l+m+mi}{2} \PY{c+c1}{\PYZsh{}poisson hat nur 2 Parameter}
+\PY{n}{chi2\PYZus{}red\PYZus{}p}\PY{o}{=}\PY{n}{chi2\PYZus{}p}\PY{o}{/}\PY{n}{dof\PYZus{}p}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{chi2\PYZus{}p}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}red\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{chi2\PYZus{}red\PYZus{}p}\PY{p}{)}
+
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{stats}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{chi2}
+\PY{c+c1}{\PYZsh{}Gauss:}
+\PY{n}{prob\PYZus{}g}\PY{o}{=}\PY{n+nb}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{\PYZhy{}}\PY{n}{chi2}\PY{o}{.}\PY{n}{cdf}\PY{p}{(}\PY{n}{chi2\PYZus{}g}\PY{p}{,}\PY{n}{dof\PYZus{}g}\PY{p}{)}\PY{p}{,}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}
+\PY{c+c1}{\PYZsh{}Poisson:}
+\PY{n}{prob\PYZus{}p}\PY{o}{=}\PY{n+nb}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{\PYZhy{}}\PY{n}{chi2}\PY{o}{.}\PY{n}{cdf}\PY{p}{(}\PY{n}{chi2\PYZus{}p}\PY{p}{,}\PY{n}{dof\PYZus{}p}\PY{p}{)}\PY{p}{,}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Wahrscheinlichkeit Gauss=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{prob\PYZus{}g}\PY{p}{,}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZpc{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Wahrscheinlichkeit Poisson=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{prob\PYZus{}p}\PY{p}{,}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZpc{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+chi2\_g= 39.965468315382246
+chi2\_red\_g= 1.1101518976495068
+chi2\_p= 48.98096895782774
+chi2\_red\_p= 1.3238099718331822
+Wahrscheinlichkeit Gauss= 30.0 \%
+Wahrscheinlichkeit Poisson= 9.0 \%
+    \end{Verbatim}
+
+    \hypertarget{aufgabe-4}{%
+\subsection*{Aufgabe 4}\label{aufgabe-4}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{157}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{a4df} \PY{o}{=} \PY{n}{pd}\PY{o}{.}\PY{n}{read\PYZus{}csv}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messung 2.csv}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)} \PY{c+c1}{\PYZsh{} header=0, damit Zeile 0 (0, 19) nicht verloren geht}
+\PY{n}{anzahl} \PY{o}{=} \PY{n}{a4df}\PY{o}{.}\PY{n}{iloc}\PY{p}{[}\PY{p}{:}\PY{p}{,} \PY{l+m+mi}{0}\PY{p}{]}\PY{o}{.}\PY{n}{values}
+\PY{n}{haeufigkeit} \PY{o}{=} \PY{n}{a4df}\PY{o}{.}\PY{n}{iloc}\PY{p}{[}\PY{p}{:}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{o}{.}\PY{n}{values}
+\PY{n}{fehler} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{haeufigkeit}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Wichtig: Datenpunkte mit Haeufigkeit = 0 ausblenden, da fehler = 0 zu Division durch 0 (1/sigma = inf) in curve\PYZus{}fit fuehrt!}
+\PY{n}{mask} \PY{o}{=} \PY{n}{haeufigkeit} \PY{o}{\PYZgt{}} \PY{l+m+mi}{0}
+\PY{n}{x\PYZus{}fit} \PY{o}{=} \PY{n}{anzahl}\PY{p}{[}\PY{n}{mask}\PY{p}{]}
+\PY{n}{y\PYZus{}fit} \PY{o}{=} \PY{n}{haeufigkeit}\PY{p}{[}\PY{n}{mask}\PY{p}{]}
+\PY{n}{fehler\PYZus{}fit} \PY{o}{=} \PY{n}{fehler}\PY{p}{[}\PY{n}{mask}\PY{p}{]}
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{gaussian}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{A}\PY{p}{,} \PY{n}{mu}\PY{p}{,} \PY{n}{sig}\PY{p}{)}\PY{p}{:} \PY{c+c1}{\PYZsh{} A: Flaeche der Gaussfunktion}
+    \PY{k}{return} \PY{n}{A} \PY{o}{/} \PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mi}{2} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{pi}\PY{p}{)} \PY{o}{*} \PY{n}{sig}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{exp}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{x} \PY{o}{\PYZhy{}} \PY{n}{mu}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2} \PY{o}{/} \PY{p}{(}\PY{l+m+mi}{2} \PY{o}{*} \PY{n}{sig}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}\PY{p}{)}
+
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{special}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{gamma}
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{poisson}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{A\PYZus{}p}\PY{p}{,} \PY{n}{mu\PYZus{}p}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{A\PYZus{}p} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{exp}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{n}{mu\PYZus{}p}\PY{p}{)} \PY{o}{*} \PY{p}{(}\PY{n}{mu\PYZus{}p}\PY{o}{*}\PY{o}{*}\PY{n}{x}\PY{p}{)} \PY{o}{/} \PY{n}{gamma}\PY{p}{(}\PY{n}{x} \PY{o}{+} \PY{l+m+mi}{1}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Startwerte: Gesamtflaeche A approx 5000, Mittelwert mu approx 5, Breite sig approx sqrt(5) approx 2.2}
+\PY{n}{popt}\PY{p}{,} \PY{n}{pcov} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{gaussian}\PY{p}{,} \PY{n}{x\PYZus{}fit}\PY{p}{,} \PY{n}{y\PYZus{}fit}\PY{p}{,} \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mi}{5000}\PY{p}{,} \PY{l+m+mi}{5}\PY{p}{,} \PY{l+m+mf}{2.2}\PY{p}{]}\PY{p}{,} \PY{n}{sigma}\PY{o}{=}\PY{n}{fehler\PYZus{}fit}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)} 
+\PY{n}{popt\PYZus{}p}\PY{p}{,} \PY{n}{pcov\PYZus{}p} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{poisson}\PY{p}{,} \PY{n}{x\PYZus{}fit}\PY{p}{,} \PY{n}{y\PYZus{}fit}\PY{p}{,} \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mi}{5000}\PY{p}{,} \PY{l+m+mi}{5}\PY{p}{]}\PY{p}{,} \PY{n}{sigma}\PY{o}{=}\PY{n}{fehler\PYZus{}fit}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+\PY{n}{plt}\PY{o}{.}\PY{n}{figure}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mi}{9}\PY{p}{,} \PY{l+m+mi}{6}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{anzahl}\PY{p}{,} \PY{n}{haeufigkeit}\PY{p}{,} \PY{n}{fehler}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{.}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messung}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{black}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{xlabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Anzahl der Zerfälle pro Zeiteinheit \PYZdl{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{ylabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Häufigkeit}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{title}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Statistik des radioaktiven Zerfalls bei niedrigen Ereigniszahlen Torzeit 0.1 s}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{x} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{l+m+mi}{10}\PY{p}{,} \PY{l+m+mi}{20}\PY{p}{,} \PY{l+m+mi}{200}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{gaussian}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{o}{*}\PY{n}{popt}\PY{p}{)}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Gauß\PYZhy{}Fit (\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{mu=}\PY{l+s+si}{\PYZob{}}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s1}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s1}{, }\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sigma=}\PY{l+s+si}{\PYZob{}}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s1}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s1}{\PYZdl{})}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{blue}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{poisson}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{o}{*}\PY{n}{popt\PYZus{}p}\PY{p}{)}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Poisson\PYZhy{}Fit (\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{mu\PYZus{}p=}\PY{l+s+si}{\PYZob{}}\PY{n}{popt\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s1}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s1}{\PYZdl{})}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{red}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{grid}\PY{p}{(}\PY{k+kc}{True}\PY{p}{,} \PY{n}{alpha}\PY{o}{=}\PY{l+m+mf}{0.3}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{yscale}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{log}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{ylim}\PY{p}{(}\PY{l+m+mf}{5e\PYZhy{}1}\PY{p}{,} \PY{l+m+mf}{2e3}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{xlim}\PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{16}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gaussfit:}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{A = }\PY{l+s+si}{\PYZob{}}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{mu = }\PY{l+s+si}{\PYZob{}}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{sig = }\PY{l+s+si}{\PYZob{}}\PY{n}{popt}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{)}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Poissonfit:}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{A\PYZus{}p = }\PY{l+s+si}{\PYZob{}}\PY{n}{popt\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{mu\PYZus{}p = }\PY{l+s+si}{\PYZob{}}\PY{n}{popt\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{pcov\PYZus{}p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+<>:29: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+<>:29: SyntaxWarning: invalid escape sequence '\textbackslash{}s'
+<>:30: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+<>:29: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+<>:29: SyntaxWarning: invalid escape sequence '\textbackslash{}s'
+<>:30: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+/var/folders/9r/ppvq7f7j3kv69gnk\_v549lcm0000gn/T/ipykernel\_29319/275507174.py:29
+: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+  plt.plot(x, gaussian(x, *popt), label=f'Gauß-Fit (\$\textbackslash{}mu=\{popt[1]:.2f\},
+\textbackslash{}sigma=\{popt[2]:.2f\}\$)', color='blue')
+/var/folders/9r/ppvq7f7j3kv69gnk\_v549lcm0000gn/T/ipykernel\_29319/275507174.py:29
+: SyntaxWarning: invalid escape sequence '\textbackslash{}s'
+  plt.plot(x, gaussian(x, *popt), label=f'Gauß-Fit (\$\textbackslash{}mu=\{popt[1]:.2f\},
+\textbackslash{}sigma=\{popt[2]:.2f\}\$)', color='blue')
+/var/folders/9r/ppvq7f7j3kv69gnk\_v549lcm0000gn/T/ipykernel\_29319/275507174.py:30
+: SyntaxWarning: invalid escape sequence '\textbackslash{}m'
+  plt.plot(x, poisson(x, *popt\_p), label=f'Poisson-Fit
+(\$\textbackslash{}mu\_p=\{popt\_p[1]:.2f\}\$)', color='red')
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V251_files/V251_10_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \begin{Verbatim}[commandchars=\\\{\}]
+Gaussfit:
+A = 4844.00 +/- 69.75
+mu = 5.0115 +/- 0.0309
+sig = 2.0776 +/- 0.0224
+Poissonfit:
+A\_p = 4977.43 +/- 70.55
+mu\_p = 5.0368 +/- 0.0309
+    \end{Verbatim}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{160}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{chi2\PYZus{}g}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{n}{gaussian}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{,}\PY{o}{*}\PY{n}{popt}\PY{p}{)}
+\PY{o}{\PYZhy{}}\PY{n}{haeufigkeit}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{/}\PY{n}{fehler}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{dof\PYZus{}g}\PY{o}{=}\PY{n+nb}{len}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{)}\PY{o}{\PYZhy{}}\PY{l+m+mi}{3} \PY{c+c1}{\PYZsh{}dof:degrees of freedom, Freiheitsgrad}
+\PY{n}{chi2\PYZus{}red\PYZus{}g}\PY{o}{=}\PY{n}{chi2\PYZus{}g}\PY{o}{/}\PY{n}{dof\PYZus{}g}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}g=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{chi2\PYZus{}g}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}red\PYZus{}g=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{chi2\PYZus{}red\PYZus{}g}\PY{p}{)}
+\PY{c+c1}{\PYZsh{}Poisson:}
+\PY{n}{chi2\PYZus{}p}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{n}{poisson}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{,}\PY{o}{*}\PY{n}{popt\PYZus{}p}\PY{p}{)}
+\PY{o}{\PYZhy{}}\PY{n}{haeufigkeit}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{)}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{/}\PY{n}{fehler}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{dof\PYZus{}p}\PY{o}{=}\PY{n+nb}{len}\PY{p}{(}\PY{n}{anzahl}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{)}\PY{o}{\PYZhy{}}\PY{l+m+mi}{2} \PY{c+c1}{\PYZsh{}poisson hat nur 2 Parameter}
+\PY{n}{chi2\PYZus{}red\PYZus{}p}\PY{o}{=}\PY{n}{chi2\PYZus{}p}\PY{o}{/}\PY{n}{dof\PYZus{}p}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{chi2\PYZus{}p}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{chi2\PYZus{}red\PYZus{}p=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}\PY{n}{chi2\PYZus{}red\PYZus{}p}\PY{p}{)}
+
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{stats}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{chi2}
+\PY{c+c1}{\PYZsh{}Gauss:}
+\PY{n}{prob\PYZus{}g}\PY{o}{=}\PY{n+nb}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{\PYZhy{}}\PY{n}{chi2}\PY{o}{.}\PY{n}{cdf}\PY{p}{(}\PY{n}{chi2\PYZus{}g}\PY{p}{,}\PY{n}{dof\PYZus{}g}\PY{p}{)}\PY{p}{,}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}
+\PY{c+c1}{\PYZsh{}Poisson:}
+\PY{n}{prob\PYZus{}p}\PY{o}{=}\PY{n+nb}{round}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{\PYZhy{}}\PY{n}{chi2}\PY{o}{.}\PY{n}{cdf}\PY{p}{(}\PY{n}{chi2\PYZus{}p}\PY{p}{,}\PY{n}{dof\PYZus{}p}\PY{p}{)}\PY{p}{,}\PY{l+m+mi}{2}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Wahrscheinlichkeit Gauss=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{prob\PYZus{}g}\PY{p}{,}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZpc{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Wahrscheinlichkeit Poisson=}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{prob\PYZus{}p}\PY{p}{,}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZpc{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+chi2\_g= 173.9014066700051
+chi2\_red\_g= 13.377031282308083
+chi2\_p= 22.942226194097515
+chi2\_red\_p= 1.6387304424355367
+Wahrscheinlichkeit Gauss= 0.0 \%
+Wahrscheinlichkeit Poisson= 6.0 \%
+    \end{Verbatim}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{ }{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+
+\end{Verbatim}
+\end{tcolorbox}
+
+
+    % Add a bibliography block to the postdoc
+    
