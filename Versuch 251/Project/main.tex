@@ -31,7 +31,7 @@
 \usepackage[version=4]{mhchem}
 \usepackage{tikz}
 
-%\input{../../jupyterpackages.tex}
+\input{../../jupyterpackages.tex}
 
 % jupyter nbconvert --to latex 'Path'
 % enferne usepackages und begin{document} und end{document}
@@ -287,7 +287,7 @@ Diese Näherung lässt sich analytisch über die Stirling-Formel für die Fakult
 Durch Exponentiation erhält man die Wahrscheinlichkeitsdichte der Gauß-Verteilung $G(k; \mu, \sigma)$ mit $\sigma = \sqrt{\mu}$:
 \begin{equation}
     G(k; \mu, \sigma) = \frac{1}{\sqrt{2\pi}\sigma} \exp\left( -\frac{(k - \mu)^2}{2\sigma^2} \right).
-    \label{eq:gauss_verteilung}
+    \label{eq:Gaußs_verteilung}
 \end{equation}
 
 Die Gauß-Verteilung besitzt folgende grundlegende Eigenschaften:
@@ -557,7 +557,7 @@ Durch zwei Messwerte $U_0$ und $U_0 + 100\,{V}$ wird die Steigung des Plateaus e
 \paragraph{Aufgabe 3: Verifizierung der Statistischen Natur}
 Nun wird die durch eine Langzeitmessung (2000 Messungen, Torzeit 0.5\,s) ein statistisches Histogramm erzeugt. 
 
-\paragraph{Aufgabe 4: Vergleich zwischen Poisson- und Gausverteilung bei niedrigen Zählraten}
+\paragraph{Aufgabe 4: Vergleich zwischen Poisson- und Gaußverteilung bei niedrigen Zählraten}
 Nun ein eine niedrigere Zählrate verwendet, um zu prüfen, ob bei niedrigeren Mittelwerten, das Histogramm sich eher einer Poission Verteilung annähert. Dafür wird die Zählrate von 150 auf 40 Klicks/Sekunde reduziert. (5000 Messungen, Torzeit 0.1\,s)
 
 \includepdf[
@@ -720,14 +720,123 @@ Setzt man die Ergebnisse aus Tabelle~\ref{tab:ergebnis_plateausteigung} ein, erg
 
 \subsection{Aufgabe: III: Verifizierung der statistischen Natur des radioaktiven Zerfalls}
 
+\paragraph{Fitten der Messwerte} Nun werden Die Messwerte der Zählrate bei einer Torzeit von $t = \SI{0.5}{\second}$ und die Häufigkeeit der Zählraten ausgewertet. Die Messwerte werden in einem Histogramm dargestellt und mit einer Gauß- und Poissonverteilung verglichen.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/3_01.png}
+    \caption{Histogramm der Zählraten bei einer Torzeit von $t = \SI{0.5}{\second}$ mit Gauß- und Poissonverteilung.}
+    \label{fig:histogramm_0.5s}
+\end{figure}
+
+Die Funktionen der Gauß- und Poissonverteilung wurden mit den gemessenen Mittelwerten und Standardabweichungen angepasst. 
+
+Die gemessenen Parameter sind in Tabelle~\ref{tab:histogramm_0.5s} zusammengefasst.
+
+\begin{table}[H]
+    \centering
+    \caption{Gemessene Parameter der Zählraten bei einer Torzeit von $t = \SI{0.5}{\second}$.}
+    \label{tab:histogramm_0.5s}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parameter} & \textbf{Gauß} & \textbf{Poisson} \\
+        \midrule
+        Fläche & \num{1951(50)} & \num{1948(50)} \\
+        Mittelwert $\mu$ & \num{62.39(18)} & \num{62.43(18)} \\
+        Standardabweichung $\sigma$ & \num{7.47(15)} & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Es ist zu erkennen, dass die Gauß- und Poissonverteilung sehr gut mit den gemessenen Werten übereinstimmen. Die Zählraten sind somit statistisch verteilt.
+Außerdem ist an den Parametern zu erkennen, dass die Poissonverteilung aufgrund der hohen Zählrate ($\mu \approx (62 > 30)\,\frac{1}{\text{s}}  $) bereits sehr gut durch die Gaußverteilung angenähert wird.
+
+Mithilfe der $\chi^2$-Summe wird die Güte der Anpassung überprüft. Die berechneten $\chi^2$-Werte sind in Tabelle~\ref{tab:chi2_test} zusammengefasst.
+
+\begin{table}[H]
+    \centering
+    \caption{Berechnete $\chi^2$-Werte für die Anpassung der Gauß- und Poissonverteilung an die gemessenen Zählraten bei einer Torzeit von $t = \SI{0.5}{\second}$.}
+    \label{tab:chi2_test}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Verteilung} & $\chi^2$  & Reduzierter $\chi^2$ & Wahrscheinlichkeit\\
+        \midrule
+        Gauß & 40 & 1.11 & 30 \% \\
+        Poisson & 49 & 1.32 & 9.0 \% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Mit einem reduzierten $\chi^2$-Wert von 1.11 und einer Wahrscheinlichkeit von 30 \% ist die Gaußverteilung die bessere Anpassung an die gemessenen Zählraten. Die Poissonverteilung hat einen reduzierten $\chi^2$-Wert von 1.32 und eine Wahrscheinlichkeit von 9 \%, was ebenfalls noch akzeptabel ist.
+
+Je näher der Reduzierte $\chi^2$-Wert an 1 liegt, desto besser ist die Anpassung der Verteilung an die gemessenen Werte.
+
+Je näher die Zählrate an 0 geht, desto besser wird die Poissonverteilung die gemessenen Werte anpassen. Dies wird in Aufgabe IV überprüft.
+
+\subsection{Aufgabe IV: Vergleich zwischen Poisson- und Gaußverteilung bei niedrigen Zählraten}
+
+Bei niedrigeren Zählraten ($\mu \approx 5 \frac{1}{\text{s}}$) ist die Poissonverteilung die bessere Anpassung an die gemessenen Werte. Dies ist in Abbildung~\ref{fig:histogramm_0.1s} zu erkennen.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/4_01.png}
+    \caption{Histogramm der Zählraten bei einer Torzeit von $t = \SI{0.1}{\second}$ mit Gauß- und Poissonverteilung.}
+    \label{fig:histogramm_0.1s}
+\end{figure}   
+
+Die Fit-Parameter sind in Tabelle~\ref{tab:histogramm_0.1s} zusammengefasst.
+\begin{table}[H]
+    \centering
+    \caption{Gemessene Parameter der Zählraten bei einer Torzeit von $t = \SI{0.1}{\second}$.}
+    \label{tab:histogramm_0.1s}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parameter} & \textbf{Gauß} & \textbf{Poisson} \\
+        \midrule
+        Fläche & \num{4844(70)} & \num{4977(70)} \\
+        Mittelwert $\mu$ & \num{5.01(0.03)} & \num{5.04(0.03)} \\
+        Standardabweichung $\sigma$ & \num{2.078(22)} & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Hier ist direkt zu erknnen, wie sich die Assymmetrie der Poissonverteilung bei niedrigen Zählraten bemerkbar macht. Die Gaußverteilung ist symmetrisch um den Mittelwert, während die Poissonverteilung eine Schiefe aufweist. Durch den Niedrigen Erwartnugswert $\mu \approx 5$ passt sich der Poissonfit besser an die gemessenen Werte an. Dies ist auch in den $\chi^2$-Werten zu erkennen, die in Tabelle~\ref{tab:chi2_test_0.1s} zusammengefasst sind.
+
+\begin{table}[H]
+    \centering
+    \caption{Berechnete $\chi^2$-Werte für die Anpassung der Gauß- und Poissonverteilung an die gemessenen Zählraten bei einer Torzeit von $t = \SI{0.1}{\second}$.}
+    \label{tab:chi2_test_0.1s}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Verteilung} & $\chi^2$  & Reduzierter $\chi^2$ & Wahrscheinlichkeit\\
+        \midrule
+        Gauß & 173.9 & 13.37 & 0.0 \% \\
+        Poisson & 22.9 & 1.64 & 6.0 \% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Der Chi-Quadrat-Test zeigt, dass die Poissonverteilung mit einem reduzierten $\chi^2$-Wert von 1.64 und einer Wahrscheinlichkeit von 6 \% die bessere Anpassung an die gemessenen Zählraten ist. Die Gaußverteilung hat einen reduzierten $\chi^2$-Wert von 13.37 und eine Wahrscheinlichkeit von 0 \%, was eine sehr schlechte Anpassung darstellt.
 
 
 
 \section{Diskussion}
-
+\paragraph{Diskussion der Zählrohrcharakteristik:}
+Die gemessene Zählrohrcharakteristik zeigt ein deutliches Plateau zwischen 465 und 590 Volt, was auf eine stabile Zählrate bei diesen Spannungen hinweist. Die optimale Zählrohrspannung $U_0$ wurde auf die Mitte des Plateaus bei 525 Volt gesetzt, was eine gute Wahl für die weiteren Messungen darstellt. Der steile Anstieg bei der Einsatzspannung von 440 Volt bestätigt die Notwendigkeit einer ausreichenden Spannung, um alle Ionisationen zu erfassen. Die Flachheit des Plateaus deutet auf eine gute Qualität des Zählrohrs hin, da die Zählrate in diesem Bereich nur geringfügig variiert.
 
 \paragraph{Interpretation der Plateausteigung:}
-Beide ermittelten Werte liegen deutlich unterhalb des typischen Qualitätsgrenzwerts von $\SI{5}{\percent}/\SI{100}{\volt}$ für Zählrohre guter Güte. Bei der längeren Messzeit von $t = \SI{180}{\second}$ sinkt die relative statistische Messunsicherheit aufgrund der höheren Ereigniszahl ($N > 22\,000$) auf die Hälfte ($\sigma_{m_{\text{rel}}} \approx \SI{1.0}{\percent}$). Die resultierende Steigung von $m_{\text{rel}} = (0.69 \pm 1.00)\,\%$ pro $\SI{100}{\volt}$ ist im Rahmen der einfachen Standardabweichung verträglich mit $0$, was die ausgeprägte Flachheit des Plateaus und die hohe Stabilität des gewählten Arbeitspunkts $U_0 = \SI{525}{\volt}$ experimentell belegt.
+Beide ermittelten Werte liegen deutlich unterhalb des typischen Qualitätsgrenzwerts von $(2.5 - \SI{5}{\percent})/\SI{100}{\volt}$ für Zählrohre guter Güte\cite{nationalStandards}. Bei der längeren Messzeit von $t = \SI{180}{\second}$ sinkt die relative statistische Messunsicherheit aufgrund der höheren Ereigniszahl ($N > 22\,000$) auf die Hälfte ($\sigma_{m_{\text{rel}}} \approx \SI{1.0}{\percent}$). Die resultierende Steigung von $m_{\text{rel}} = (0.69 \pm 1.00)\,\%$ pro $\SI{100}{\volt}$ ist im Rahmen der einfachen Standardabweichung verträglich mit $0$, was die ausgeprägte Flachheit des Plateaus und die hohe Stabilität des gewählten Arbeitspunkts $U_0 = \SI{525}{\volt}$ experimentell belegt.
+
+\paragraph{Statitische Natur bei hohen Zählraten}
+Bei hohen Zählraten ($\mu \approx 62$) ist die Gaußverteilung die bessere Anpassung an die gemessenen Zählraten. Die Poissonverteilung passt sich zwar auch an die gemessenen Werte an, jedoch ist die Wahrscheinlichkeit für eine gute Anpassung mit 9 \% deutlich geringer als bei der Gaußverteilung mit 30 \%. Dies liegt daran, dass bei hohen Zählraten die Poissonverteilung bereits sehr gut durch die Gaußverteilung angenähert wird. Bei genauerer Betrachung um den Mittelwert fällt auf, dass die Häufigkeiten einen kleinen Sprung machen, dies kann anhand der Totzeit des Zählrohrs erklärt werden. Die Totzeit des Zählrohrs beträgt ca. 100-200 $\mu$s, was bei einer Torzeit von 0.5 s zu einer leichten Verzerrung der Häufigkeiten führen kann.
+
+\paragraph{Statitische Natur bei niedrigen Zählraten}
+Bei niedrigen Zählraten ($\mu \approx 5$) ist die Poissonverteilung die bessere Anpassung an die gemessenen Zählraten. Die Gaußverteilung ist symmetrisch um den Mittelwert, während die Poissonverteilung eine Schiefe aufweist. Durch den niedrigen Erwartungswert $\mu \approx 5$ passt sich die Poissonverteilung besser an die gemessenen Werte an. Dies ist auch in den $\chi^2$-Werten zu erkennen, die in Tabelle~\ref{tab:chi2_test_0.1s} zusammengefasst sind. Der Chi-Quadrat-Test zeigt, dass die Poissonverteilung mit einem reduzierten $\chi^2$-Wert von 1.64 und einer Wahrscheinlichkeit von 6 \% die bessere Anpassung an die gemessenen Zählraten ist. Die Gaußverteilung hat einen reduzierten $\chi^2$-Wert von 13.37 und eine Wahrscheinlichkeit von 0 \%, was eine sehr schlechte Anpassung darstellt. Dies bestätigt die theoretische Erwartung, dass bei niedrigen Zählraten die Poissonverteilung die bessere Beschreibung der statistischen Natur des radioaktiven Zerfalls liefert.
+Dass die Fit-Wahrscheinlichkeit nicht noch höher liegt und der reduzierte $\chi^2$-Wert mit $\chi^2_{\text{red}} \approx 1.64$ leicht über dem Idealwert von $1$ verbleibt, scheint im ersten Moment überraschend, da die Poissonverteilung als das ideale statistische Modell für den radioaktiven Zerfall gilt.
+Aufgrund der sehr hohen Gesamtzahl an Messungen ($N = \num{5000}$) sind die relativen statistischen Unsicherheiten $\sigma_y = \sqrt{y}$ der einzelnen Häufigkeitsbalken außerordentlich klein (ca. $\SI{3.3}{\percent}$ im Maximum). Der $\chi^2$-Test reagiert daher hochempfindlich auf minimale systematische Abweichungen vom idealen Poisson-Modell, dazu gehören z. B. die bereits erwähnte Totzeit des Zählrohrs, die zu einer leichten Verzerrung der Häufigkeiten führen kann. Die geringe Fit-Wahrscheinlichkeit von 6 \% ist daher nicht als Widerspruch zur theoretischen Erwartung zu werten, sondern vielmehr als Hinweis auf die hohe Empfindlichkeit des $\chi^2$-Tests bei großen Datensätzen.
+
+
+
 \clearpage
 
 \listoffigures
@@ -738,27 +847,17 @@ Beide ermittelten Werte liegen deutlich unterhalb des typischen Qualitätsgrenzw
 \begin{thebibliography}{9}
     \bibitem{PAPskript} Dr. J. Wagner, \emph{Physikalisches Anfängerpraktikum -- Praktikum IIb, Versuch 251: Statistik des radioaktiven Zerfalls}, Universität Heidelberg, Stand 10/2026.
     \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
-    \bibitem{internetchemie} internetchemie -- Co 60 \href{https://www.internetchemie.info/isotop.php?Kern=Co-60}{https://www.internetchemie.info/isotop.php?Kern=Co-60}
+    \bibitem{internetchemie} Internetchemie -- Co 60\\ \href{https://www.internetchemie.info/isotop.php?Kern=Co-60}{https://www.internetchemie.info/isotop.php?Kern=Co-60}
+    \bibitem{nationalStandards} The Geiger-Müller Counter, National Institute of Standards and Technology,\\ \href{https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular490.pdf}{https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular490.pdf} \\
+    Seite 9 - unten links
 \end{thebibliography}
 
 
+\appendix
 
+\section{Jupyter Notebook}
 
-\begin{comment}
-
-\begin{table}[H]
-    \centering
-    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
-    \label{tab:parameter_messung_28}
-    \begin{tabular}{ll}
-        \toprule
-        \textbf{Größe} & \textbf{Wert} \\
-        \midrule
-        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-\end{comment}
+\include{code/V251.tex}
 
 
 \end{document}
