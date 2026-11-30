@@ -1,0 +1,526 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{longtable}
+\usepackage[version=4]{mhchem}
+
+\input{../../jupyterpackages.tex}
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title=#1,
+    fonttitle=\bfseries,
+}
+
+\newcommand{\versuch}{Versuch 252}
+\newcommand{\titel}{Aktivierung mit thermischen Neutronen}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{17. November 2026}
+\newcommand{\betreuer}{Henrik Illmer}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+    Für die sprachliche Formulierung dieses Protokolls wurde im Abschnitt \ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet. Diese schönen Messwerttabellen hat auch AI gemacht weil ich kann das nicht\dots
+\end{tcolorbox}
+
+\clearpage
+
+% ==============================================================================
+% 1. GRUNDLAGEN UND THEORIE
+% ==============================================================================
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+Die Aktivierung stabiler Atomkerne durch den Einfang thermischer Neutronen stellt eine klassische und zugleich äußerst vielseitige Methode der Kernphysik dar, um gezielt kurzlebige radioaktive Isotope zu erzeugen und deren Zerfallseigenschaften experimentell zu untersuchen. Da Neutronen elektrisch ungeladen sind, unterliegen sie keiner abstoßenden Coulomb-Wechselwirkung mit der positiven Kernladung. Sie können daher selbst bei sehr niedrigen kinetischen Energien nahezu ungehindert in den Atomkern eindringen und dort über die starke Kernkraft eingefangen werden \cite{PAPskript}.
+
+Im Rahmen von Versuch~252 werden zwei metallische Proben -- Silber (\ce{Ag}) und Indium (\ce{In}) -- mithilfe einer \ce{^{241}Am}-\ce{Be}-Neutronenquelle aktiviert und anschließend mittels Geiger-Müller-Zählrohren untersucht. Die beiden zentralen Aufgabenstellungen sind:
+\begin{enumerate}
+    \item \textbf{Bestimmung der Halbwertszeiten von \ce{^{110}Ag} und \ce{^{108}Ag}:} Zeitaufgelöste Messung des überlagerten Zerfalls beider Silberisotope nach mehrfacher Neutronenaktivierung sowie Trennung der beiden Zerfallskomponenten über eine doppelexponentielle Anpassung.
+    \item \textbf{Bestimmung der Halbwertszeit von \ce{^{116m}In}:} Messung des Zerfalls von aktiviertem Indium über einen Zeitraum von $\SI{50}{\minute}$, Identifikation des systematischen Einflusses des kurzlebigen Grundzustands \ce{^{116}In} im ersten Messintervall und Bestimmung der Zerfallskonstante des metastabilen Isomers \ce{^{116m}In}.
+\end{enumerate}
+
+\subsection{Erzeugung und Thermalisierung von Neutronen}
+
+Die im Versuch verwendete Neutronenquelle besteht aus einem Gemisch von Berylliumspänen und dem $\alpha$-Strahler Americium-241 (\ce{^{241}Am}). Durch die Kernreaktion
+\begin{equation}
+    \ce{^{9}_{4}Be} + \ce{^{4}_{2}He} \longrightarrow \ce{^{12}_{6}C} + \ce{^{1}_{0}n}
+    \label{eq:ambe}
+\end{equation}
+werden zunächst schnelle Neutronen mit kinetischen Energien im Bereich von $\SI{1}{\mega\electronvolt}$ bis $\SI{10}{\mega\electronvolt}$ freigesetzt \cite{PAPskript}. Da der Wirkungsquerschnitt $\sigma(E)$ für den Neutroneneinfang bei vielen Kernen näherungsweise umgekehrt proportional zur Neutronengeschwindigkeit ist ($\sigma \propto 1/v$), müssen die schnellen Neutronen zunächst abgebremst (moderiert) werden.
+
+Zu diesem Zweck ist die Quelle von einem Paraffinblock umgeben, der einen hohen Anteil an Wasserstoffkernen (Protonen) enthält. Bei einem zentralen elastischen Stoß zwischen einem Neutron und einem nahezu gleich schweren Proton überträgt das Neutron im Mittel etwa die Hälfte seiner kinetischen Energie, während Stöße an den wesentlich schwereren Kohlenstoffkernen nur einen geringen Energieverlust bewirken. Nach einer hinreichenden Anzahl von Stößen erreichen die Neutronen das thermische Gleichgewicht mit dem Moderator ($E_{\text{th}} \approx k_{\mathrm{B}} T \approx \SI{25}{\milli\electronvolt}$ bei Raumtemperatur) und werden als \emph{thermische Neutronen} bezeichnet.
+
+\subsection{Aktivierungs- und Zerfallsgesetz}
+
+Wird eine Probe im thermischen Neutronenfluss bestrahlt, so werden pro Zeiteinheit konstant $R$ neue radioaktive Kerne erzeugt, während gleichzeitig die bereits vorhandenen $N(t)$ instabilen Kerne gemäß dem radioaktiven Zerfallsgesetz mit der Zerfallskonstante $\lambda$ zerfallen:
+\begin{equation}
+    \frac{\mathrm{d}N(t)}{\mathrm{d}t} = R - \lambda N(t).
+    \label{eq:dgl_aktivierung}
+\end{equation}
+Unter der Anfangsbedingung $N(0) = 0$ liefert die Integration für die Aktivität $A(t) = \lambda N(t)$ während der Bestrahlung das \emph{Aktivierungsgesetz}:
+\begin{equation}
+    A(t) = A_\infty \left(1 - \mathrm{e}^{-\lambda t}\right),
+    \label{eq:aktivierungsgesetz}
+\end{equation}
+wobei $A_\infty = R$ die Sättigungsaktivität bezeichnet, bei der sich Neuerzeugung und Zerfall im dynamischen Gleichgewicht befinden. Nach dem Ende der Bestrahlung ($t_{\text{Mess}} = 0$) fällt die Erzeugungsrate weg ($R = 0$) und die Aktivität klingt rein exponentiell ab:
+\begin{equation}
+    A(t) = A_0 \, \mathrm{e}^{-\lambda t}.
+    \label{eq:zerfallsgesetz}
+\end{equation}
+Aus der Zerfallskonstante $\lambda$ ergeben sich die \emph{mittlere Lebensdauer} $\tau$ sowie die \emph{Halbwertszeit} $T_{1/2}$ unmittelbar zu:
+\begin{equation}
+    \tau = \frac{1}{\lambda}, \qquad T_{1/2} = \frac{\ln 2}{\lambda} = \tau \ln 2.
+    \label{eq:tau_t12}
+\end{equation}
+
+\subsection{Aktivierte Isotope von Silber und Indium}
+
+\paragraph{Silber (\ce{^{107}Ag} / \ce{^{109}Ag}):}
+Natürliches Silber setzt sich aus den beiden stabilen Isotopen \ce{^{107}Ag} ($\approx \SI{51.8}{\percent}$) und \ce{^{109}Ag} ($\approx \SI{48.2}{\percent}$) zusammen. Durch $(n,\gamma)$-Einfang thermischer Neutronen entstehen die beiden $\beta^-$-instabilen Isotope \ce{^{108}Ag} und \ce{^{110}Ag}, die anschließend in stabile Cadmium-Isotope zerfallen:
+\begin{align}
+    \ce{^{107}Ag} + \mathrm{n} &\longrightarrow \ce{^{108}Ag} \xrightarrow{\beta^-} \ce{^{108}Cd} + \mathrm{e}^- + \bar{\nu}_{\mathrm{e}}, \\
+    \ce{^{109}Ag} + \mathrm{n} &\longrightarrow \ce{^{110}Ag} \xrightarrow{\beta^-} \ce{^{110}Cd} + \mathrm{e}^- + \bar{\nu}_{\mathrm{e}}.
+\end{align}
+Da sich die Halbwertszeiten von \ce{^{110}Ag} ($T_{1/2} = \SI{24.6}{\second}$) und \ce{^{108}Ag} ($T_{1/2} = \SI{2.37}{\minute} = \SI{142.2}{\second}$) um rund einen Faktor $6$ unterscheiden, erreicht \ce{^{110}Ag} während der Bestrahlung bereits nach wenigen Minuten die Sättigung, während \ce{^{108}Ag} erst bei längeren Aktivierungszeiten ($\ge \SI{7}{\minute}$) eine gut messbare Aktivität aufbaut \cite{PAPskript}. Die gemessene Zählrate nach Bestrahlungsende ist daher die Überlagerung zweier Exponentialfunktionen zuzüglich einer konstanten Untergrundzählrate $y_0$:
+\begin{equation}
+    N(t) = A_1 \, \mathrm{e}^{-\lambda_1 t} + A_2 \, \mathrm{e}^{-\lambda_2 t} + y_0.
+    \label{eq:silber_modell}
+\end{equation}
+
+\paragraph{Indium (\ce{^{115}In}):}
+Natürliches Indium besteht zu $\SI{95.7}{\percent}$ aus dem quasi-stabilen Isotop \ce{^{115}In}. Beim Einfang thermischer Neutronen entstehen zwei \emph{Kernisomere} von \ce{^{116}In} -- Nuklide mit identischer Protonen- und Neutronenzahl, aber unterschiedlichem Kernanregungszustand \cite{PAPskript}:
+\begin{itemize}
+    \item Der \textbf{Grundzustand \ce{^{116}In}} zerfällt als $\beta^-$-Strahler sehr rasch mit einer Halbwertszeit von $T_{1/2} = \SI{14.10}{\second}$ in stabiles \ce{^{116}Sn}.
+    \item Der \textbf{metastabile Zustand \ce{^{116m}In}} zerfällt ebenfalls über $\beta^-$-Zerfall (begleitet von $\gamma$-Übergängen) in stabiles \ce{^{116}Sn}, besitzt jedoch eine wesentlich längere Halbwertszeit von $T_{1/2} = \SI{54.29}{\minute}$.
+\end{itemize}
+Aufgrund der kurzen Halbwertszeit des Grundzustands ist \ce{^{116}In} nach einem Messintervall von $\Delta t = \SI{120}{\second}$ bereits um mehr als $8.5$ Halbwertszeiten ($> \SI{99.7}{\percent}$) abgeklungen. Ab dem zweiten Messintervall wird die gemessene Zählrate daher praktisch ausschließlich durch \ce{^{116m}In} und den Untergrund $y_0$ bestimmt:
+\begin{equation}
+    N(t) = A \, \mathrm{e}^{-\lambda t} + y_0.
+    \label{eq:indium_modell}
+\end{equation}
+
+\subsection{Statistische Auswertung und Fehlerfortpflanzung}
+
+Da radioaktive Zerfälle der Poisson-Statistik genügen, ist jeder gemessenen Ereigniszahl $N_i$ in einem Zeitintervall die statistische Standardabweichung $\sigma_{N_i} = \sqrt{N_i}$ zugeordnet. Die Anpassung der Modellfunktionen \eqref{eq:silber_modell} und \eqref{eq:indium_modell} erfolgt mittels gewichteter Methode der kleinsten Quadrate (\texttt{scipy.optimize.curve\_fit} mit \texttt{absolute\_sigma=True}).
+
+Zur quantitativen Beurteilung der Anpassungsgüte wird die $\chi^2$-Summe
+\begin{equation}
+    \chi^2 = \sum_{i=1}^{M} \left(\frac{f(t_i) - N_i}{\sigma_{N_i}}\right)^2
+    \label{eq:chi2}
+\end{equation}
+sowie das reduzierte $\chi^2_{\text{red}} = \chi^2 / \text{dof}$ mit dem Freiheitsgrad $\text{dof} = M - p$ ($M$: Anzahl Messpunkte, $p$: Anzahl freier Fitparameter) berechnet. Daraus folgt die Fitwahrscheinlichkeit $P = 1 - F_{\chi^2}(\chi^2; \text{dof})$, welche die Wahrscheinlichkeit angibt, bei einer Wiederholungsmessung rein statistisch ein mindestens ebenso großes $\chi^2$ zu erhalten.
+
+Da der Untergrund $y_0$ als fester Parameter in den Fit eingeht, wird dessen statistische Unsicherheit $\sigma_{y_0}$ gemäß Anleitung systematisch propagiert: Der Fit wird zusätzlich mit $y_0 - \sigma_{y_0}$ und $y_0 + \sigma_{y_0}$ wiederholt, was die verschobenen Zerfallskonstanten $\lambda_{i,-}$ und $\lambda_{i,+}$ liefert. Der systematische Fehleranteil
+\begin{equation}
+    \sigma_{\lambda_i,\text{sys}} = \frac{|\lambda_i - \lambda_{i,-}| + |\lambda_i - \lambda_{i,+}|}{2}
+    \label{eq:sys_err}
+\end{equation}
+wird quadratisch zum statistischen Fitfehler $\sigma_{\lambda_i,\text{fit}}$ addiert:
+\begin{equation}
+    \sigma_{\lambda_i,\text{ges}} = \sqrt{\sigma_{\lambda_i,\text{fit}}^2 + \sigma_{\lambda_i,\text{sys}}^2}.
+    \label{eq:ges_err}
+\end{equation}
+Die Fehler der Lebensdauer und Halbwertszeit folgen über Gaußsche Fehlerfortpflanzung aus Gl.~\eqref{eq:tau_t12}:
+\begin{equation}
+    \sigma_\tau = \frac{\sigma_{\lambda,\text{ges}}}{\lambda^2} = \tau \, \frac{\sigma_{\lambda,\text{ges}}}{\lambda}, \qquad
+    \sigma_{T_{1/2}} = \frac{\ln 2}{\lambda^2} \, \sigma_{\lambda,\text{ges}} = T_{1/2} \, \frac{\sigma_{\lambda,\text{ges}}}{\lambda}.
+    \label{eq:err_t12}
+\end{equation}
+
+\subsection{Literaturwerte}
+
+Tabelle~\ref{tab:literaturwerte} fasst die relevanten Zerfallsdaten der untersuchten Isotope gemäß der Karlsruher Nuklidkarte \cite{PAPskript,nuklidkarte} zusammen.
+
+\begin{table}[H]
+    \centering
+    \caption{Literaturwerte der Halbwertszeiten und Zerfallsarten der betrachteten Isotope \cite{PAPskript,nuklidkarte}.}
+    \label{tab:literaturwerte}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Isotop} & \textbf{Zerfallsart} & \textbf{Tochterkern} & \textbf{Halbwertszeit $T_{1/2,\text{lit}}$} & \textbf{Max. $\beta^-$-Energie} \\
+        \midrule
+        \ce{^{110}Ag}  & $\beta^-$ & \ce{^{110}Cd} & $\SI{24.6}{\second}$ & $\SI{2.89}{\mega\electronvolt}$ \\
+        \ce{^{108}Ag}  & $\beta^-$ & \ce{^{108}Cd} & $\SI{2.37}{\minute} = \SI{142.2}{\second}$ & $\SI{1.65}{\mega\electronvolt}$ \\
+        \ce{^{116m}In} & $\beta^-$, $\gamma$ & \ce{^{116}Sn} & $\SI{54.29}{\minute} = \SI{3257.4}{\second}$ & $\SI{1.01}{\mega\electronvolt}$ \\
+        \ce{^{116}In}  & $\beta^-$ & \ce{^{116}Sn} & $\SI{14.10}{\second}$ & $\SI{3.27}{\mega\electronvolt}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+\includepdf[
+    pages=-,
+    width=\textwidth,
+    height=0.92\textheight,
+    keepaspectratio,
+    pagecommand={\thispagestyle{scrheadings}},
+    pagecommand*={\thispagestyle{scrheadings}\section{Messprotokoll}\label{sec:Messprotokoll}}
+]{../Messprotkoll 252.pdf}
+
+\subsection{Tabellarische Messdaten}\label{sec:Messdaten}
+
+Die folgenden Tabellen fassen sämtliche mit dem Messprogramm aufgezeichneten Rohdaten des Computerprogramms zusammen. Die Zeitangaben $t_{\text{start}}$ entsprechen jeweils dem Beginn des Messintervalls.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messwerte der Untergrundstrahlung (\texttt{untergrund-silber.txt}, $48$ Messungen, Torzeit $\SI{10}{\second}$).}
+    \label{tab:messdaten_untergrund_silber}
+    \begin{tabular}{rr@{\hspace{1.4em}}rr@{\hspace{1.4em}}rr@{\hspace{1.4em}}rr}
+        \toprule
+        $t_{\text{start}}\,[\si{\second}]$ & $u$ & $t_{\text{start}}\,[\si{\second}]$ & $u$ & $t_{\text{start}}\,[\si{\second}]$ & $u$ & $t_{\text{start}}\,[\si{\second}]$ & $u$ \\
+        \midrule
+        0 & 3 & 120 & 2 & 240 & 2 & 360 & 5 \\
+        10 & 2 & 130 & 2 & 250 & 2 & 370 & 2 \\
+        20 & 2 & 140 & 2 & 260 & 3 & 380 & 4 \\
+        30 & 5 & 150 & 2 & 270 & 3 & 390 & 2 \\
+        40 & 5 & 160 & 3 & 280 & 5 & 400 & 4 \\
+        50 & 4 & 170 & 4 & 290 & 6 & 410 & 3 \\
+        60 & 4 & 180 & 4 & 300 & 5 & 420 & 5 \\
+        70 & 5 & 190 & 5 & 310 & 2 & 430 & 3 \\
+        80 & 2 & 200 & 2 & 320 & 3 & 440 & 3 \\
+        90 & 3 & 210 & 2 & 330 & 1 & 450 & 1 \\
+        100 & 3 & 220 & 3 & 340 & 3 & 460 & 0 \\
+        110 & 0 & 230 & 2 & 350 & 4 & 470 & 4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messwerte der fehlgeschlagenen Untergrundmessung am Indium-Zählrohr (\texttt{untergrund-induium.txt}, $5$ Messungen, Torzeit $\SI{10}{\second}$).}
+    \label{tab:messdaten_untergrund_indium}
+    \begin{tabular}{lccccc}
+        \toprule
+        $t_{\text{start}}\,[\si{\second}]$ & 0 & 10 & 20 & 30 & 40 \\
+        \midrule
+        Zerfälle $u$ & 0 & 2 & 5 & 4 & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \caption{Messwerte der vier Silber-Aktivierungszyklen (\texttt{silber1.txt}--\texttt{silber4.txt}, jeweils $40$ Messungen, Torzeit $\SI{10}{\second}$) sowie deren Summe $N_{\text{ges}} = n_1 + n_2 + n_3 + n_4$.}
+    \label{tab:messdaten_silber}
+    \begin{tabular}{rrrrrr@{\hspace{1.5em}}rrrrrr}
+        \toprule
+        $t_{\text{start}}\,[\si{\second}]$ & $n_1$ & $n_2$ & $n_3$ & $n_4$ & $N_{\text{ges}}$ & $t_{\text{start}}\,[\si{\second}]$ & $n_1$ & $n_2$ & $n_3$ & $n_4$ & $N_{\text{ges}}$ \\
+        \midrule
+        0 & 58 & 29 & 47 & 35 & 169 & 200 & 13 & 3 & 8 & 4 & 28 \\
+        10 & 54 & 21 & 35 & 18 & 128 & 210 & 5 & 5 & 10 & 9 & 29 \\
+        20 & 51 & 10 & 34 & 16 & 111 & 220 & 7 & 3 & 5 & 5 & 20 \\
+        30 & 44 & 16 & 28 & 17 & 105 & 230 & 7 & 10 & 7 & 2 & 26 \\
+        40 & 27 & 6 & 22 & 16 & 71 & 240 & 16 & 7 & 5 & 3 & 31 \\
+        50 & 23 & 13 & 14 & 10 & 60 & 250 & 3 & 4 & 3 & 5 & 15 \\
+        60 & 24 & 11 & 11 & 7 & 53 & 260 & 8 & 3 & 3 & 3 & 17 \\
+        70 & 20 & 11 & 19 & 9 & 59 & 270 & 4 & 3 & 6 & 3 & 16 \\
+        80 & 15 & 5 & 11 & 15 & 46 & 280 & 6 & 2 & 6 & 5 & 19 \\
+        90 & 20 & 5 & 10 & 13 & 48 & 290 & 5 & 6 & 5 & 9 & 25 \\
+        100 & 8 & 8 & 11 & 8 & 35 & 300 & 4 & 7 & 6 & 4 & 21 \\
+        110 & 8 & 9 & 18 & 3 & 38 & 310 & 9 & 5 & 5 & 5 & 24 \\
+        120 & 17 & 4 & 13 & 4 & 38 & 320 & 5 & 5 & 3 & 6 & 19 \\
+        130 & 14 & 5 & 4 & 4 & 27 & 330 & 5 & 4 & 2 & 9 & 20 \\
+        140 & 11 & 6 & 12 & 8 & 37 & 340 & 3 & 7 & 3 & 5 & 18 \\
+        150 & 9 & 9 & 7 & 2 & 27 & 350 & 3 & 7 & 4 & 7 & 21 \\
+        160 & 15 & 9 & 10 & 6 & 40 & 360 & 7 & 6 & 5 & 7 & 25 \\
+        170 & 7 & 6 & 5 & 6 & 24 & 370 & 5 & 3 & 8 & 6 & 22 \\
+        180 & 17 & 6 & 4 & 5 & 32 & 380 & 4 & 6 & 2 & 6 & 18 \\
+        190 & 8 & 9 & 14 & 8 & 39 & 390 & 5 & 5 & 7 & 4 & 21 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messwerte der Indium-Aktivierung (\texttt{indium.txt}, $25$ Messungen, Torzeit $\SI{120}{\second}$).}
+    \label{tab:messdaten_indium}
+    \begin{tabular}{rrr@{\hspace{2.0em}}rrr}
+        \toprule
+        $t_{\text{start}}\,[\si{\second}]$ & $N$ & $\sigma_N = \sqrt{N}$ & $t_{\text{start}}\,[\si{\second}]$ & $N$ & $\sigma_N = \sqrt{N}$ \\
+        \midrule
+        0 & 711 & 26.66 & 1560 & 453 & 21.28 \\
+        120 & 615 & 24.80 & 1680 & 468 & 21.63 \\
+        240 & 642 & 25.34 & 1800 & 493 & 22.20 \\
+        360 & 656 & 25.61 & 1920 & 464 & 21.54 \\
+        480 & 608 & 24.66 & 2040 & 452 & 21.26 \\
+        600 & 556 & 23.58 & 2160 & 479 & 21.89 \\
+        720 & 560 & 23.66 & 2280 & 465 & 21.56 \\
+        840 & 596 & 24.41 & 2400 & 402 & 20.05 \\
+        960 & 545 & 23.35 & 2520 & 406 & 20.15 \\
+        1080 & 535 & 23.13 & 2640 & 414 & 20.35 \\
+        1200 & 511 & 22.61 & 2760 & 405 & 20.12 \\
+        1320 & 569 & 23.85 & 2880 & 377 & 19.42 \\
+        1440 & 481 & 21.93 &  & &  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+\section{Auswertung}\label{sec:Auswertung}
+
+\subsection{Aufgabe 1: Zerfall der aktivierten Silberisotope (\texorpdfstring{\ce{^{110}Ag}}{Ag-110} und \texorpdfstring{\ce{^{108}Ag}}{Ag-108})}
+
+\paragraph{Untergrundbestimmung:}
+Vor der Aktivierung wurde die Umgebungsstrahlung (Untergrund) über $48$ Messintervalle mit einer Torzeit von jeweils $\Delta t = \SI{10}{\second}$ (insgesamt $\SI{8}{\minute}$) erfasst (\texttt{untergrund-silber.txt}). Der Mittelwert pro $\SI{10}{\second}$-Intervall beträgt $\bar{u} = \num{3.042 \pm 0.198}$. Da zur Verbesserung der Zählstatistik vier identisch lange Silber-Messreihen (\texttt{silber1.txt} bis \texttt{silber4.txt}) punktweise aufsummiert werden, wird der Untergrund entsprechend mit dem Faktor $4$ skaliert:
+\begin{equation}
+    y_{0,\text{Ag}} = \text{mean}(4 \cdot u) = \num{12.17 \pm 0.79} \quad \text{Ereignisse pro } \SI{10}{\second}\text{ (4 Messreihen)}.
+\end{equation}
+
+\paragraph{Anpassung der Zerfallsfunktion:}
+Die vier Aktivierungszyklen umfassen jeweils $40$ Messpunkte à $\SI{10}{\second}$ (Gesamtmessdauer $\SI{400}{\second}$). Die summierte Zählrate $N(t_i) = n_1(t_i) + n_2(t_i) + n_3(t_i) + n_4(t_i)$ wird an den Intervallmitten $t_i = \SI{5}{\second}, \SI{15}{\second}, \dots, \SI{395}{\second}$ mit den statistischen Unsicherheiten $\sigma_{N_i} = \sqrt{N_i}$ aufgetragen und mit der Doppelexponentialfunktion \eqref{eq:silber_modell} angepasst. Das Ergebnis der Anpassung ist in Abbildung~\ref{fig:silber_zerfall} halblogarithmisch dargestellt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/silber_zerfall.pdf}
+    \caption{Halblogarithmische Darstellung der summierten Zerfälle der aktivierten Silberisotope \ce{^{110}Ag} und \ce{^{108}Ag}}
+    \label{fig:silber_zerfall}
+\end{figure}
+
+Im halblogarithmischen Diagramm ist der charakteristische Übergang zwischen dem steilen Abfall der kurzlebigen Komponente (\ce{^{110}Ag}) in den ersten $\approx \SI{100}{\second}$ und dem flacheren Abfall der langlebigen Komponente (\ce{^{108}Ag}) bei späteren Zeiten deutlich zu erkennen. Die gewonnenen Fitparameter und Gütemaße sind in Tabelle~\ref{tab:silber_fit} aufgeführt.
+
+\begin{table}[H]
+    \centering
+    \caption{Ergebnisse der Doppelexponential-Anpassung an die summierten Silber-Messdaten (mit festem Untergrund $y_0 = \num{12.17}$).}
+    \label{tab:silber_fit}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parameter} & \textbf{Wert} & \textbf{Statistischer Fitfehler} \\
+        \midrule
+        Amplitude $A_1$ (\ce{^{110}Ag}) & $\num{141.6}$ & $\pm \num{14.2}$ \\
+        Zerfallskonstante $\lambda_1$ (\ce{^{110}Ag}) & $\SI{0.02983}{\second^{-1}}$ & $\pm \SI{0.00567}{\second^{-1}}$ \\
+        Amplitude $A_2$ (\ce{^{108}Ag}) & $\num{33.5}$ & $\pm \num{11.5}$ \\
+        Zerfallskonstante $\lambda_2$ (\ce{^{108}Ag}) & $\SI{0.00442}{\second^{-1}}$ & $\pm \SI{0.00136}{\second^{-1}}$ \\
+        \midrule
+        $\chi^2$ / $\text{dof}$ & \multicolumn{2}{c}{$\num{33.37} \;/\; 36$} \\
+        Reduziertes $\chi^2_{\text{red}}$ & \multicolumn{2}{c}{$\num{0.927}$} \\
+        Fitwahrscheinlichkeit $P$ & \multicolumn{2}{c}{$\SI{59.4}{\percent}$} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Berücksichtigung des Untergrundfehlers sowie Lebensdauern und Halbwertszeiten:}
+Zur Einbeziehung der Untergrundunsicherheit $\sigma_{y_0} = \num{0.79}$ wurde die Anpassung gemäß Gl.~\eqref{eq:sys_err} und \eqref{eq:ges_err} mit $y_0 - \sigma_{y_0} = \num{11.38}$ sowie $y_0 + \sigma_{y_0} = \num{12.96}$ wiederholt. Daraus ergeben sich die systematischen Unsicherheitsbeiträge $\sigma_{\lambda_1,\text{sys}} = \SI{0.00047}{\second^{-1}}$ und $\sigma_{\lambda_2,\text{sys}} = \SI{0.00039}{\second^{-1}}$. Die quadratische Addition zu den jeweiligen Fitfehlern liefert die Gesamtfehler der Zerfallskonstanten sowie über Gl.~\eqref{eq:tau_t12} und \eqref{eq:err_t12} die Lebensdauern und Halbwertszeiten (Tabelle~\ref{tab:silber_ergebnis}).
+
+\begin{table}[H]
+    \centering
+    \caption{Zerfallskonstanten, mittlere Lebensdauern und Halbwertszeiten der beiden Silberisotope inklusive Untergrundfehler im Vergleich zu den Literaturwerten \cite{PAPskript,nuklidkarte}.}
+    \label{tab:silber_ergebnis}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Isotop} & $\lambda\,[\si{\second^{-1}}]$ & $\tau\,[\si{\second}]$ & $T_{1/2}\,[\si{\second}]$ & $T_{1/2,\text{lit}}\,[\si{\second}]$ & \textbf{Abw.} \\
+        \midrule
+        \ce{^{110}Ag} & $\num{0.0298 \pm 0.0057}$ & $\num{33.5 \pm 6.4}$ & $\num{23.2 \pm 4.4}$ & $\num{24.6}$ & $0.31\,\sigma$ \\
+        \ce{^{108}Ag} & $\num{0.00442 \pm 0.00142}$ & $\num{226 \pm 73}$ & $\num{157 \pm 50}$ & $\num{142.2}$ & $0.29\,\sigma$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{resultbox}[Endergebnis Aufgabe 1 -- Silberisotope]
+    \begin{align*}
+        \ce{^{110}Ag}: \quad \tau_1 &= \SI{33.5 \pm 6.4}{\second}, \\
+        T_{1/2}(\ce{^{110}Ag}) &= \SI{23.2 \pm 4.4}{\second} \quad (\text{Lit.: } \SI{24.6}{\second},\; 0.31\,\sigma), \\[0.4em]
+        \ce{^{108}Ag}: \quad \tau_2 &= \SI{226 \pm 73}{\second}, \\
+        T_{1/2}(\ce{^{108}Ag}) &= \SI{157 \pm 50}{\second} = \SI{2.62 \pm 0.84}{\minute} \quad (\text{Lit.: } \SI{2.37}{\minute},\; 0.29\,\sigma).
+    \end{align*}
+\end{resultbox}
+ldssss
+
+\subsection{Aufgabe 2: Zerfall von aktiviertem Indium (\texorpdfstring{\ce{^{116m}In}}{In-116m})}
+
+\paragraph{Untergrundbestimmung für das 120-s-Intervall:}
+Da die Indium-Messung mit einer Torzeit von $\Delta t = \SI{120}{\second}$ über $25$ Intervalle (Gesamtdauer $\SI{50}{\minute}$) durchgeführt wurde, muss der mit $\SI{10}{\second}$ Torzeit gemessene Untergrund mit dem Faktor $12$ skaliert werden.
+
+In den aufgezeichneten Messdaten enthielt die Datei \texttt{untergrund-induium.txt} aufgrund meiner Dummheit nur $5$ Messwerte ($\SI{50}{\second}$), woraus sich skaliert $y_{0,\text{In,kurz}}\,=\,\num{33.6 \pm 9.2}$ ergibt. Die am baugleichen Zählrohr an unserm 2. Setup\footnote{Gut, dass wir 2 hatten (und trotzdem kein ++)} über volle $48$ Intervalle ($\SI{8}{\minute}$, wie im Messprotokoll vermerkt) aufgenommene Datei \texttt{untergrund-silber.txt} (Tábelle~\ref{tab:messdaten_untergrund_silber}) liefert skaliert:
+\begin{equation}
+    y_{0,\text{In}} = \text{mean}(12 \cdot u) = \num{36.50 \pm 2.37} \quad \text{Ereignisse pro } \SI{120}{\second}.
+\end{equation}
+Beide Untergrundwerte stimmen mit einer Differenz von lediglich $0.27\,\sigma$ vollständig überein. Deswegen wird die 48-Punkte-Messung von Silber verwendet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/indium_zerfall.pdf}
+    \caption{Halblogarithmische Darstellung des Zerfalls von aktiviertem Indium (\ce{^{116m}In}, Torzeit $\SI{120}{\second}$, alle $25$ Messpunkte) mit angepasster Exponentialfunktion und Untergrund $y_0$.}
+    \label{fig:indium_zerfall}
+\end{figure}
+
+
+\paragraph{Anpassung der Zerfallsfunktion:}
+Alle $25$ Messpunkte werden an den Intervallmitten $t_i = \SI{60}{\second}, \SI{180}{\second}, \dots, \SI{2940}{\second}$ mit der einfachen Exponentialfunktion \eqref{eq:indium_modell} angepasst (Abbildung~\ref{fig:indium_zerfall}).
+
+Theoretisch entsteht bei der Aktivierung von \ce{^{115}In} neben dem metastabilen Zustand \ce{^{116m}In} auch der kurzlebige Grundzustand \ce{^{116}In} mit $T_{1/2} = \SI{14.10}{\second}$, der bei sehr schnellem Messbeginn nach Bestrahlungsende zu einem leicht erhöhten ersten Messwert führen kann. Da ich aber so lang für den Einbau, als auch den start der Messung brauchte, ist dieser kurzlebige Anteil bereits weitgehend abgeklungen. Somit ist auch keine Jens-Wagner korrektur nötig.
+Die Ergebnisse der Anpassung und die $\chi^2$-Kennzahlen sind in Tabelle~\ref{tab:indium_fit} zusammengefasst.
+
+\begin{table}[H]
+    \centering
+    \caption{Ergebnisse der Einfachexponential-Anpassung an alle $25$ Indium-Messpunkte (mit festem Untergrund $y_0 = \num{36.50}$).}
+    \label{tab:indium_fit}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parameter} & \textbf{Wert} & \textbf{Statistischer Fitfehler} \\
+        \midrule
+        Amplitude $A$ & $\num{635.9}$ & $\pm \num{11.3}$ \\
+        Zerfallskonstante $\lambda_{\text{fit}}$ & $\SI{2.022e-4}{\second^{-1}}$ & $\pm \SI{0.111e-4}{\second^{-1}}$ \\
+        \midrule
+        $\chi^2$ / $\text{dof}$ & \multicolumn{2}{c}{$\num{30.58} \;/\; 23$} \\
+        Reduziertes $\chi^2_{\text{red}}$ & \multicolumn{2}{c}{$\num{1.329}$} \\
+        Fitwahrscheinlichkeit $P$ & \multicolumn{2}{c}{$\SI{13.4}{\percent}$} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Berücksichtigung des Untergrundfehlers sowie Lebensdauer und Halbwertszeit:}
+Die Variation des Untergrunds um $\pm \sigma_{y_0} = \pm \num{2.37}$ liefert einen systematischen Fehlerbeitrag von $\sigma_{\lambda,\text{sys}} = \SI{0.0102e-4}{\second^{-1}}$, welcher im Vergleich zum statistischen Fitfehler $\sigma_{\lambda,\text{fit}} = \SI{0.1114e-4}{\second^{-1}}$ sehr klein ausfällt. Zusammen ergibt sich $\lambda = \SI{2.022 \pm 0.112 e-4}{\second^{-1}}$.
+
+Zur Kontrolle liefert die analoge Auswertung mit der 5-Punkte-Untergrundmessung (\texttt{untergrund-induium.txt}, $y_0 = \num{33.6 \pm 9.2}$) eine Halbwertszeit von $T_{1/2} = \SI{57.50 \pm 3.36}{\minute}$ -- also praktisch identisch und lediglich mit etwas größerem systematischen Fehleranteil.
+
+\begin{resultbox}[Endergebnis Aufgabe 2 -- Indium (\ce{^{116m}In})]
+    Aus der Anpassung an alle $25$ Messpunkte ergibt sich inklusive Untergrundunsicherheit:
+    \begin{align*}
+        \lambda(\ce{^{116m}In}) &= \SI{2.022 \pm 0.112 e-4}{\second^{-1}}, \\
+        \tau(\ce{^{116m}In}) &= \SI{4947 \pm 274}{\second} = \SI{82.45 \pm 4.56}{\minute}, \\
+        T_{1/2}(\ce{^{116m}In}) &= \SI{3429 \pm 190}{\second} = \SI{57.15 \pm 3.16}{\minute} \quad (\text{Lit.: } \SI{54.29}{\minute},\; 0.90\,\sigma).
+    \end{align*}
+\end{resultbox}
+
+% ==============================================================================
+% 4. DISKUSSION
+% ==============================================================================
+\section{Diskussion}\label{sec:Diskussion}
+
+In Tabelle~\ref{tab:gesamtvergleich} sind alle im Versuch~252 ermittelten Halbwertszeiten und Anpassungsgüten den jeweiligen Literaturwerten gegenübergestellt.
+
+\begin{table}[H]
+    \centering
+    \caption{Zusammenfassender Vergleich aller gemessenen Halbwertszeiten mit den Literaturwerten aus der Karlsruher Nuklidkarte \cite{PAPskript,nuklidkarte}.}
+    \label{tab:gesamtvergleich}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Isotop} & \textbf{Messwert $T_{1/2}$} & \textbf{Literaturwert $T_{1/2,\text{lit}}$} & \textbf{Abw.} & $\chi^2_{\text{red}}$ & $P$ \\
+        \midrule
+        \ce{^{110}Ag}  & $\SI{23.2 \pm 4.4}{\second}$ & $\SI{24.6}{\second}$ & $0.31\,\sigma$ & \multirow{2}{*}{$\num{0.93}$} & \multirow{2}{*}{$\SI{59.4}{\percent}$} \\
+        \ce{^{108}Ag}  & $\SI{2.62 \pm 0.84}{\minute}$ & $\SI{2.37}{\minute}$ & $0.29\,\sigma$ & & \\
+        \ce{^{116m}In} & $\SI{57.2 \pm 3.2}{\minute}$ & $\SI{54.29}{\minute}$ & $0.90\,\sigma$ & $\num{1.33}$ & $\SI{13.4}{\percent}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Silberisotope (\ce{^{110}Ag} und \ce{^{108}Ag}):}
+Die experimentell bestimmten Halbwertszeiten $T_{1/2}(\ce{^{110}Ag}) = \SI{23.2 \pm 4.4}{\second}$ und $T_{1/2}(\ce{^{108}Ag}) = \SI{2.62 \pm 0.84}{\minute}$ stimmen hervorragend innerhalb von $0.31\,\sigma$ bzw. $0.29\,\sigma$ mit den Literaturwerten überein. Auch die Anpassungs-Güte des Doppelexponential-Fits ist mit $\chi^2_{\text{red}} = \num{0.93}$ und einer Fitwahrscheinlichkeit von $P = \SI{59.4}{\percent}$ sehr gut.
+
+Auffällig ist die vergleichsweise große relative Unsicherheit von ca. $\SI{32}{\percent}$ bei der Halbwertszeit von \ce{^{108}Ag} (gegenüber ca. $\SI{19}{\percent}$ bei \ce{^{110}Ag}). Dies könnte physikalische und statistische Gründe haben: Einerseits war die Anfangsamplitude $A_2 \approx 33.5$ des langlebigen Isotops deutlich kleiner als $A_1 \approx 141.6$ und nähert sich bereits nach etwa $\SI{250}{\second}$ dem Untergrundniveau $y_0 \approx 12.2$ an, außerdem  sind die vier Parameter einer Summe zweier Exponentialfunktionen stark miteinander korreliert, und eine Gesamtmessdauer von $\SI{400}{\second}$ entspricht weniger als drei Halbwertszeiten von \ce{^{108}Ag}. Eine längere Aktivierungsdauer (für ein höheres $A_2$) oder zusätzliche Messzyklen würden die Präzision für \ce{^{108}Ag} weiter steigern. Die Transferzeit zwischen Neutronenquelle und Zählrohr (einige Sekunden) verschiebt zwar die gemessene Anfangsamplitude $A_1$, jedoch die Zerfallskonstanten aufgrund reiner statistischen Fehler $\lambda_i$ nicht.
+
+\paragraph{Indium (\ce{^{116m}In}):}
+Die aus allen $25$ Messpunkten ermittelte Halbwertszeit $T_{1/2}(\ce{^{116m}In}) = \SI{57.2 \pm 3.2}{\minute}$ stimmt innerhalb von $0.90\,\sigma$ sehr gut mit dem Literaturwert von $\SI{54.29}{\minute}$ überein. Auch die Anpassungsgüte des Einfachexponential-Fits ist mit $\chi^2_{\text{red}} = \num{1.33}$ und einer Fitwahrscheinlichkeit von $P = \SI{13.4}{\percent}$ gut mit dem theoretischen Modell verträglich.
+
+Ein möglicher Einfluss des kurzlebigen Grundzustands \ce{^{116}In} ($T_{1/2} = \SI{14.10}{\second}$) im ersten Messintervall spielte aufgrund der Verzögerung bis zum Messbeginn keine wesentliche Rolle, sodass alle Messpunkte konsistent durch eine einfache Exponentialfunktion beschrieben werden konnten. Da die gesamte Messdauer von $\SI{50}{\minute}$ knapp unterhalb einer vollen Halbwertszeit von \ce{^{116m}In} liegt, ist die Krümmung der Exponentialkurve relativ schwach ausgeprägt, was die relative Unsicherheit von $\approx \SI{5.5}{\percent}$ erklärt.
+
+Insgesamt konnten alle drei untersuchten Halbwertszeiten mithilfe der Neutronenaktivierung und der gewichteten Auswertung im Rahmen ihrer Messunsicherheiten erfolgreich bestätigt werden.
+
+\clearpage
+
+\listoffigures
+\listoftables
+
+\begin{thebibliography}{9}
+    \bibitem{PAPskript} Dr. J. Wagner, \emph{Physikalisches Anfängerpraktikum -- Praktikum IIb, Versuch 252: Aktivierung mit thermischen Neutronen}, Universität Heidelberg, Stand 04/2026.
+    \bibitem{nuklidkarte} J. Magill, G. Pfennig, R. Dreher, Z. Sóti, \emph{Karlsruher Nuklidkarte}, Europäische Kommission, Joint Research Centre (JRC), Institut für Transurane, Karlsruhe.
+    \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
+\end{thebibliography}
+
+\appendix
+
+\section{Jupyter Notebook}\label{app:notebook}
+
+\include{code/V252.tex}
+
+\end{document}
