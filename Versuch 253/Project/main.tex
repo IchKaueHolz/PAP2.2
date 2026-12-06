@@ -14,7 +14,7 @@
 \numberwithin{table}{section}
 \numberwithin{figure}{section}
 \usepackage{siunitx}
-\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\sisetup{locale=DE, separate-uncertainty=true, per-mode=fraction}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{graphicx}
@@ -25,17 +25,10 @@
 \usepackage[most]{tcolorbox}
 \usepackage{hyperref}
 \usepackage{pdfpages}
-\usepackage{csvsimple-l3}
 \usepackage{longtable}
-\usepackage{graphicx}
+\usepackage[version=4]{mhchem}
 
-
-%\input{../../jupyterpackages.tex}
-
-% jupyter nbconvert --to latex 'Path'
-% enferne usepackages und begin{document} und end{document}
-% \include in main.tex mit \include{Path}
-
+\input{../../jupyterpackages.tex}
 
 \newcommand{\pdfabbildung}[2]{%
     \refstepcounter{figure}%
@@ -48,7 +41,6 @@
     \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
     \label{#2}%
 }
-
 
 \hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
 
@@ -65,7 +57,7 @@
 \addtokomafont{pagefoot}{\small}
 \setlength{\parindent}{0pt}
 
-\newtcolorbox{resultbox}[1][]{ 
+\newtcolorbox{resultbox}[1][]{
     enhanced,
     colback=black!4!white,
     colframe=black!65!black,
@@ -73,26 +65,21 @@
     arc=0.0mm,
     title=#1,
     fonttitle=\bfseries,
-    %drop shadow
 }
 
-
-\newcommand{\versuch}{Versuch 2XX}
-\newcommand{\titel}{Titel Titel}
+\newcommand{\versuch}{Versuch 253}
+\newcommand{\titel}{Absorption von $\alpha$-, $\beta$- und $\gamma$-Strahlung}
 \newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
 \newcommand{\autor}{Jonathan Gießen}
 \newcommand{\gruppe}{Gruppe 2}
-\newcommand{\datum}{00. Oktober 2026}
-\newcommand{\betreuer}{Betreuer Name}
+\newcommand{\datum}{24. November 2026}
+\newcommand{\betreuer}{Henrik Illmer}
 
 \begin{document}
 
 \pagestyle{scrheadings}
 
 \begin{titlepage}
-
-
-
     \centering
     \vspace*{4cm}
     {\large Universität Heidelberg\par}
@@ -104,6 +91,7 @@
 
     \begin{tabular}{ll}
         \textbf{Autor:} & \autor\\
+        \textbf{Versuchspartner:} & Lee-van Maier\\
         \textbf{Gruppe:} & \gruppe\\
         \textbf{Betreuer:} & \betreuer\\
         \textbf{Versuchsdatum:} & \datum\\
@@ -117,79 +105,503 @@
 
 \bigskip
 \begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
-    Für die sprachliche Formulierung dieses Protokolls wurde in der Einleitung \ref{sec:Einleitung} KI-gestützte Textgenerierung verwendet. 
+   Für die sprachliche Formulierung dieses Protokolls wurde im Abschnitt~\ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet.
 \end{tcolorbox}
 
 \clearpage
 
-
-\section{Einleitung}\label{sec:Einleitung}
-
-
+% ==============================================================================
+% 1. GRUNDLAGEN UND THEORIE
+% ==============================================================================
 \section{Grundlagen und Theorie}\label{sec:Grundlagen}
 
+Radioaktivität bezeichnet die Eigenschaft instabiler Atomkerne, spontan unter Emission ionisierender Strahlung in einen energetisch günstigeren Zustand überzugehen \cite{PAPskript}. Je nach Art der emittierten Strahlung -- zweifach positiv geladene Heliumkerne ($\alpha$-Strahlung), Elektronen oder Positronen ($\beta^\mp$-Strahlung) sowie hochenergetische elektromagnetische Quanten ($\gamma$-Strahlung) -- unterscheiden sich sowohl die Emissionsspektren als auch die Wechselwirkungsmechanismen mit Materie grundlegend.
+
+Im Rahmen von Versuch~253 werden diese Absorptionsprozesse experimentell mit einem Geiger-Müller-Zählrohr untersucht. Dafür wird festgestellt:
+\begin{enumerate}
+    \item \textbf{Absorption von $\beta$-Strahlung in Aluminium (\ce{^{90}Sr}/\ce{^{90}Y}):} Bestimmung der Maximalreichweite $x_{\max}$ bzw. Flächendichte $R_\beta$ und Ermittlung der Maximalenergie $E_{\max}^\beta$ der $\beta^-$-Teilchen.
+    \item \textbf{Absorption von $\gamma$-Strahlung in Blei (\ce{^{60}Co}):} Bestimmung des linearen Schwächungskoeffizienten $\mu$ sowie des Massenschwächungskoeffizienten $\mu/\rho_{\text{Pb}}$ und Ableitung der $\gamma$-Quantenenergie $E_\gamma$.
+    \item \textbf{Bestimmung der Aktivität des $\gamma$-Strahlers (\ce{^{60}Co}):} Berechnung der Aktivität in drei Abständen $d$ unter Berücksichtigung der Raumwinkel-Korrektur $k_1$ sowie der Selbstabsorption $k_2$ in der Präparatkapsel und Vergleich mit der Herstellerangabe.
+    \item \textbf{Absorption und Energiebestimmung von $\alpha$-Strahlung in Luft (\ce{^{241}Am}):} Bestimmung der mittleren Reichweite $s_{\text{ges}}$ über die Druckvariation in einem evakuierbaren Glaszylinder inklusive Glimmerfenster- und Goldschicht-Korrektur sowie Ermittlung der $\alpha$-Energie $E_\alpha$.
+\end{enumerate}
+
+\subsection{Zerfallsgesetz und Bestimmung der Aktivität}
+
+Die Aktivität $A(t)$ eines radioaktiven Präparats gibt die mittlere Anzahl der Kernzerfälle pro Sekunde an und klingt gemäß dem radioaktiven Zerfallsgesetz exponentiell ab:
+\begin{equation}
+    A(t) = A_0 \, \mathrm{e}^{-\lambda t}, \qquad \lambda = \frac{\ln 2}{T_{1/2}},
+    \label{eq:zerfallsgesetz}
+\end{equation}
+wobei $\lambda$ die Zerfallskonstante und $T_{1/2}$ die Halbwertszeit des jeweiligen Nuklids bezeichnen \cite{PAPskript}.
+
+Da ein Geiger-Müller-Zählrohr mit Radius $r$ im Abstand $d \gg r$ vom Präparat nur einen kleinen Raumwinkel $\Omega \approx \pi r^2 / d^2$ der gesamten Kugeloberfläche $4\pi$ abdeckt und $\gamma$-Quanten mit einer Ansprechwahrscheinlichkeit von $\epsilon \approx \SI{4}{\percent}$ detektiert, ergibt sich in erster Näherung aus der untergrundkorrigierten Zählrate $n$:
+\begin{equation}
+    A = \frac{4\pi n}{\epsilon \Omega} = \frac{4 n d^2}{\epsilon r^2}.
+    \label{eq:aktivitaet_roh}
+\end{equation}
+
+\paragraph{Raumwinkel- und Kapselkorrektur:}
+Gleichung~\eqref{eq:aktivitaet_roh} setzt voraus, dass die Strahlung unmittelbar an der Stirnfläche des Zählrohrs detektiert wird. Da das Zählrohr jedoch über seine gesamte aktive Länge $l = \SI{4}{\centi\meter}$ sensitiv ist, überschätzt $\Omega = \pi r^2 / d^2$ den effektiven Raumwinkel (und unterschätzt damit $A$), während $\Omega_{\min} = \pi r^2 / (d+l)^2$ ihn unterschätzt \cite{PAPskript}. Als geometrische Näherung wird der mittlere Abstand $d + l/2$ angesetzt, woraus der abstandsabhängige Korrekturfaktor $k_1(d)$ folgt:
+\begin{equation}
+    A_{k_1} = \frac{4 n (d + l/2)^2}{\epsilon r^2} = A \cdot k_1(d), \qquad k_1(d) = \left(1 + \frac{l}{2d}\right)^2.
+    \label{eq:korr_k1}
+\end{equation}
+Zusätzlich wird ein Teil der $\gamma$-Strahlung bereits in der Edelstahlkapsel des \ce{^{60}Co}-Präparats (Wandstärke $x = \SI{1.4}{\milli\meter}$, Dichte $\rho_{\text{Stahl}} = \SI{7.9}{\gram\per\centi\meter\cubed}$) gemäß dem Lambert-Beer-Gesetz geschwächt:
+\begin{equation}
+    A_{\text{abgeschirmt}} = A_{\text{offen}} \, \mathrm{e}^{-\mu_{\text{Stahl}} x} = A_{\text{offen}} \, k_2 \quad \Longleftrightarrow \quad A_{k_1, k_2} = \frac{A_{k_1}}{k_2},
+    \label{eq:korr_k2}
+\end{equation}
+wobei $\mu_{\text{Stahl}} \approx (\mu/\rho_{\text{Pb}}) \cdot \rho_{\text{Stahl}}$ abgeschätzt wird \cite{PAPskript}.
+
+\subsection{Absorption von $\alpha$-, $\beta$- und $\gamma$-Strahlung in Materie}
+
+\paragraph{$\alpha$-Strahlung (\ce{^{241}Am}):}
+Beim $\alpha$-Zerfall werden monoenergetische \ce{^{4}_{2}He^{2+}}-Kerne emittiert. Aufgrund ihrer großen Masse und zweifachen Elementarladung geben sie ihre Energie durch Stöße mit Hüllenelektronen (Ionisation und Anregung) nahezu geradlinig ab. Sie besitzen daher eine scharf definierte Reichweite, sodass die Zählrate bis zu einer kritischen Absorberdicke nahezu konstant bleibt und dann -- leicht verwaschen durch statistisches Energieverlust-Straggling -- steil auf den Untergrund abfällt. Bei fester Geometrie $s_0$ und variablem Luftdruck $p$ entspricht die Luftstrecke bei Normaldruck $p_0 = \SI{1013}{\milli\bar}$:
+\begin{equation}
+    s_1 = \frac{p_{1/2}}{p_0} \, s_0.
+    \label{eq:alpha_s1}
+\end{equation}
+Hinzu kommen das Luftäquivalent des Glimmer-Zählrohrfensters mit Flächendichte $\rho_{\text{Gl}}$ sowie der $\SI{3}{\micro\meter}$ dicken Gold-Schutzschicht auf dem \ce{^{241}Am}-Präparat ($s_3 = \SI{0.68}{\centi\meter}$) \cite{PAPskript}:
+\begin{equation}
+    s_{\text{ges}} = s_1 + s_2 + s_3, \qquad s_2 = \frac{\rho_{\text{Gl}}}{\SI{1.43}{\milli\gram\per\centi\meter\squared}} \cdot \SI{1}{\centi\meter}.
+    \label{eq:alpha_sges}
+\end{equation}
+
+\paragraph{$\beta$-Strahlung (\ce{^{90}Sr}/\ce{^{90}Y}):}
+Da sich beim $\beta^-$-Zerfall die freiwerdende Energie auf Elektron und Elektron-Antineutrino aufteilt, entsteht ein kontinuierliches Energiespektrum bis zu einer charakteristischen Maximalenergie $E_{\max}^\beta$. Im \ce{^{90}Sr}/\ce{^{90}Y}-Präparat werden die energieärmeren Elektronen des Mutterkerns \ce{^{90}Sr} ($E_{\max}^\beta = \SI{0.546}{\mega\electronvolt}$) bereits vollständig in der $\SI{0.15}{\milli\meter}$ dicken Abdeckung aus Silber und Edelstahl ($R_{\text{ES}}^\beta = \SI{0.130}{\gram\per\centi\meter\squared}$) absorbiert, sodass praktisch nur die energiereichen $\beta^-$-Teilchen des Tochterkerns \ce{^{90}Y} ($E_{\max}^\beta = \SI{2.274}{\mega\electronvolt}$) austreten \cite{PAPskript}. Durch Vielfachstreuung und das kontinuierliche Spektrum fällt die Zählrate im halblogarithmischen Diagramm näherungsweise exponentiell ab und biegt kurz vor der Maximalreichweite $x_{\max}$ steil nach unten ab. Die Gesamtflächendichte
+\begin{equation}
+    R_\beta = \rho_{\text{Al}} \, x_{\max} + R_{\text{ES}}^\beta
+    \label{eq:beta_reichweite}
+\end{equation}
+ermöglicht über die Energie-Reichweite-Kurve (Abbildung~9 im Praktikumsskript bzw. empirische Katz Penfolds Beziehung $R_\beta\,[\si{\gram\per\centi\meter\squared}] = \num{0.542}\,E_{\max}\,[\si{\mega\electronvolt}] - \num{0.133}$ für $E_{\max} > \SI{0.8}{\mega\electronvolt}$) die Bestimmung von $E_{\max}^\beta$.\footnote{Hab mal Ai gefragt woher die Kurve kommt}
+
+\paragraph{$\gamma$-Strahlung (\ce{^{60}Co}):}
+Elektromagnetische $\gamma$-Quanten (Photon) werden beim Durchgang durch Materie nicht kontinuierlich abgebremst, sondern durch statistische Einzelwechselwirkungen -- Photoeffekt (dominant bei kleinen Energien), Compton-Streuung (dominant bei mittleren Energien um $\SI{1}{\mega\electronvolt}$) und Paarbildung (ab $E_\gamma > \SI{1.022}{\mega\electronvolt}$) -- aus dem Strahl entfernt. Es gilt das Lambert-Beer-Gesetz:
+\begin{equation}
+    n(x) - n_0 = \left(n(0) - n_0\right) \, \mathrm{e}^{-\mu x}.
+    \label{eq:lambert_beer}
+\end{equation}
+Aus dem linearen Schwächungskoeffizienten $\mu$ folgt mit der Dichte $\rho_{\text{Pb}} = \SI{11.34}{\gram\per\centi\meter\cubed}$ der Massenschwächungskoeffizient $\mu/\rho_{\text{Pb}}$, über den sich mittels der Daten in Abbildung~10 im Praktikumsskript die Photonenenergie $E_\gamma$ bestimmen lässt \cite{PAPskript}.
+
+\subsection{Statistische Auswertung}
+
+Zählereignisse $N$ in einer Messzeit $t$ folgen der Poisson-Statistik mit Standardabweichung $\sigma_N = \sqrt{N}$. Für die Zählrate $n = N/t$ gilt folglich:
+\begin{equation}
+    \sigma_n = \frac{\sqrt{N}}{t}.
+    \label{eq:poisson_rate}
+\end{equation}
+Bei der Bildung untergrundkorrigierter Nettozählraten $n_{\text{netto}} = n - n_0$ pflanzen sich die Fehler quadratisch fort: $\sigma_{n_{\text{netto}}} = \sqrt{\sigma_n^2 + \sigma_{n_0}^2}$. Gewichtete Kurvenanpassungen erfolgen mittels \texttt{scipy.optimize.curve\_fit} (\texttt{absolute\_sigma=True}) und werden über $\chi^2_{\text{red}} = \chi^2/\text{dof}$ sowie die Fitwahrscheinlichkeit $P$ bewertet.
 
 \subsection{Literaturwerte}
 
+Tabelle~\ref{tab:literaturwerte} fasst die relevanten Zerfallsdaten der verwendeten Präparate sowie die Materialdichten zusammen.
 
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Literaturwerte der verwendeten radioaktiven Präparate und Absorbermaterialien \cite{PAPskript,nuklidkarte}.}
+    \label{tab:literaturwerte}
+    \begin{tabular}{llcc}
+        \toprule
+        \textbf{Nuklid / Material} & \textbf{Größe} & \textbf{Literaturwert} & \textbf{Bemerkung} \\
+        \midrule
+        \ce{^{90}Sr} & $E_{\max}^\beta$ / $T_{1/2}$ & $\SI{0.546}{\mega\electronvolt}$ / $\SI{28.5}{\text{a}}$ & in Kapsel absorbiert \\
+        \ce{^{90}Y}  & $E_{\max}^\beta$ / $T_{1/2}$ & $\SI{2.274}{\mega\electronvolt}$ / $\SI{64.1}{\hour}$ & $\SI{99.98}{\percent}$ Übergang \\
+        \ce{^{60}Co} & $E_{\gamma,1}, E_{\gamma,2}$ / $T_{1/2}$ & $\SI{1.173}{}, \SI{1.333}{\mega\electronvolt}$ / $\SI{5.27}{\text{a}}$ & 2-$\gamma$-Kaskade ($\bar{E}_\gamma = \SI{1.253}{\mega\electronvolt}$) \\
+        \ce{^{241}Am} & $E_\alpha$ & $\SI{5.48}{\mega\electronvolt}$ & Hauptlinie ($\SI{5.486}{\mega\electronvolt}$) \\
+        \midrule
+        Aluminium & Dichte $\rho_{\text{Al}}$ & $\SI{2.70}{\gram\per\centi\meter\cubed}$ & $\beta$-Absorber \\
+        Blei & Dichte $\rho_{\text{Pb}}$ & $\SI{11.34}{\gram\per\centi\meter\cubed}$ & $\gamma$-Absorber \\
+        Edelstahl & Dichte $\rho_{\text{Stahl}}$ & $\SI{7.9}{\gram\per\centi\meter\cubed}$ & \ce{^{60}Co}-Präparatkapsel \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
+\clearpage
 
-
-\section{Messprotokoll}
-
-\subsection{Versuchsaufbau und Aufgaben}
-\begin{comment}
-    
+% ==============================================================================
+% 2. MESSPROTOKOLL
+% ==============================================================================
 \includepdf[
     pages=-,
     width=\textwidth,
-    height=0.95\textheight,
+    height=0.92\textheight,
     keepaspectratio,
     pagecommand={\thispagestyle{scrheadings}},
-    pagecommand*={\thispagestyle{scrheadings}\section{Messprotokoll}\subsection{Versuchsaufbau und Aufgaben}}
-]{../Messprotokoll 34.pdf}
+    pagecommand*={\thispagestyle{scrheadings}\section{Messprotokoll}\label{sec:Messprotokoll}}
+]{../Messprotokoll 253.pdf}
 
-\end{comment}
+\subsection{Tabellarische Messdaten}\label{sec:Messdaten}
 
-\subsection{Durchführung}
+Die folgenden Tabellen geben sämtliche im Versuch aufgezeichneten Messwerte aus dem Messprotokoll bzw. der zugehörigen Excel-Datei wieder. \textbf{Hinweis zur Fehlerberechnung:} In den während des Versuchs erstellten Excel-Tabellen wurde für den Fehler der Zählrate versehentlich $\sqrt{n}$ statt des korrekten Poissonfehlers $\sigma_n = \sqrt{N}/t$ nach Gl.~\eqref{eq:poisson_rate} berechnet. In den folgenden Tabellen und der gesamten Auswertung werden durchgängig die korrekten Unsicherheiten $\sigma_n = \sqrt{N}/t$ verwendet.
 
-\section{Auswertung}
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messdaten zur Absorption von $\beta$-Strahlung (\ce{^{90}Sr}/\ce{^{90}Y}) in Aluminium (Abstand $d = \SI{6}{\centi\meter}$, Plattendicke $\SI{0.3}{\milli\meter}$). Die letzte Zeile entspricht der Messung mit zusätzlich $\SI{1.0}{\milli\meter}$ Al zur Bestimmung von $n_0^\beta$.}
+    \label{tab:messdaten_beta}
+    \begin{tabular}{cccccc}
+        \toprule
+        \textbf{Platten} & $x\,[\si{\milli\meter}]$ & $t\,[\si{\second}]$ & $N$ & $n\,[\si{\second^{-1}}]$ & $\sigma_n = \sqrt{N}/t\,[\si{\second^{-1}}]$ \\
+        \midrule
+        0  & 0,0 & 30  & 955 & 31,833 & 1,030 \\
+        1  & 0,3 & 30  & 625 & 20,833 & 0,833 \\
+        2  & 0,6 & 30  & 437 & 14,567 & 0,697 \\
+        3  & 0,9 & 30  & 274 & 9,133  & 0,552 \\
+        4  & 1,2 & 30  & 212 & 7,067  & 0,485 \\
+        5  & 1,5 & 30  & 118 & 3,933  & 0,362 \\
+        6  & 1,8 & 30  & 76  & 2,533  & 0,291 \\
+        7  & 2,1 & 120 & 182 & 1,517  & 0,112 \\
+        8  & 2,4 & 120 & 98  & 0,817  & 0,083 \\
+        9  & 2,7 & 120 & 82  & 0,683  & 0,075 \\
+        10 & 3,0 & 120 & 58  & 0,483  & 0,063 \\
+        11 & 3,3 & 120 & 40  & 0,333  & 0,053 \\
+        \midrule
+        $11 + \SI{1}{\milli\meter}$ & 4,3 & 300 & 98 & 0,327 & 0,033 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-\subsection{Aufgabe 1: }
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messdaten zur Absorption von $\gamma$-Strahlung (\ce{^{60}Co}) in Blei (Abstand $d = \SI{15}{\centi\meter}$, Messzeit $t = \SI{60}{\second}$, Plattendicke $\SI{0.5}{\centi\meter}$).}
+    \label{tab:messdaten_gamma}
+    \begin{tabular}{cccccc}
+        \toprule
+        \textbf{Platten} & $x\,[\si{\milli\meter}]$ & $t\,[\si{\second}]$ & $N$ & $n\,[\si{\second^{-1}}]$ & $\sigma_n = \sqrt{N}/t\,[\si{\second^{-1}}]$ \\
+        \midrule
+        0  & 0  & 60 & 1369 & 22,817 & 0,617 \\
+        1  & 5  & 60 & 918  & 15,300 & 0,505 \\
+        2  & 10 & 60 & 648  & 10,800 & 0,424 \\
+        3  & 15 & 60 & 506  & 8,433  & 0,375 \\
+        4  & 20 & 60 & 388  & 6,467  & 0,328 \\
+        5  & 25 & 60 & 304  & 5,067  & 0,291 \\
+        6  & 30 & 60 & 209  & 3,483  & 0,241 \\
+        7  & 35 & 60 & 169  & 2,817  & 0,217 \\
+        8  & 40 & 60 & 118  & 1,967  & 0,181 \\
+        9  & 45 & 60 & 105  & 1,750  & 0,171 \\
+        10 & 50 & 60 & 104  & 1,733  & 0,170 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messdaten zur Aktivitätsbestimmung von \ce{^{60}Co} (Präparat 253\,A, Nennaktivität $\SI{3.7}{\mega\becquerel}$, Messzeit $t = \SI{60}{\second}$) sowie Nulleffektmessung ($t = \SI{300}{\second}$).}
+    \label{tab:messdaten_aktivitaet}
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Messung} & $d\,[\si{\centi\meter}]$ & $t\,[\si{\second}]$ & $N$ & $n\,[\si{\second^{-1}}]$ & $\sigma_n = \sqrt{N}/t\,[\si{\second^{-1}}]$ \\
+        \midrule
+        Nulleffekt $n_0$ & -- & 300 & 105 & 0,350 & 0,034 \\
+        \midrule
+        \ce{^{60}Co} (253\,A) & 5,0  & 60 & 15923 & 265,383 & 2,103 \\
+        \ce{^{60}Co} (253\,A) & 10,0 & 60 & 4118  & 68,633  & 1,070 \\
+        \ce{^{60}Co} (253\,A) & 20,0 & 60 & 1018  & 16,967  & 0,532 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Messdaten zur Absorption von $\alpha$-Strahlung (\ce{^{241}Am}) in Luft (sortiert nach Druck $p$, Messzeit jeweils $t = \SI{60}{\second}$, Glimmerfenster $\rho_{\text{Gl}} = \SI{2.35}{\milli\gram\per\centi\meter\squared}$, Abstand $s_0 = \SI{4.45}{\centi\meter}$).}
+    \label{tab:messdaten_alpha}
+    \begin{tabular}{rrrr@{\hspace{2.0em}}rrrr}
+        \toprule
+        $p\,[\si{\milli\bar}]$ & $N$ & $n\,[\si{\second^{-1}}]$ & $\sigma_n\,[\si{\second^{-1}}]$ & $p\,[\si{\milli\bar}]$ & $N$ & $n\,[\si{\second^{-1}}]$ & $\sigma_n\,[\si{\second^{-1}}]$ \\
+        \midrule
+        23  & 4920 & 82,000 & 1,169 & 347 & 3010 & 50,167 & 0,914 \\
+        128 & 4960 & 82,667 & 1,174 & 359 & 2310 & 38,500 & 0,801 \\
+        231 & 4920 & 82,000 & 1,169 & 371 & 1570 & 26,167 & 0,660 \\
+        257 & 4879 & 81,317 & 1,164 & 388 & 760  & 12,667 & 0,459 \\
+        284 & 4757 & 79,283 & 1,150 & 394 & 540  & 9,000  & 0,387 \\
+        313 & 4328 & 72,133 & 1,096 & 434 & 87   & 1,450  & 0,155 \\
+        326 & 3980 & 66,333 & 1,051 & 503 & 70   & 1,167  & 0,139 \\
+        327 & 4070 & 67,833 & 1,063 & 663 & 50   & 0,833  & 0,118 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+% ==============================================================================
+% 3. AUSWERTUNG
+% ==============================================================================
+\section{Auswertung}\label{sec:Auswertung}
+
+\paragraph{Geräteparameter und Nulleffekt:}
+Das Geiger-Müller-Zählrohr (Radius $r = \SI{7}{\milli\meter} = \SI{0.70}{\centi\meter}$, aktive Länge laut Anleitung $l = \SI{4.0}{\centi\meter}$) wurde bei einer Betriebsspannung von $U_0 = \SI{540 \pm 10}{\volt}$ betrieben. Die 5-minütige Nulleffektmessung ohne Strahlungsquellen im Raum ergab $N_0 = 105$ Impuls in $t_0 = \SI{300}{\second}$:
+\begin{equation}
+    n_0 = \frac{105}{\SI{300}{\second}} = \SI{0.35 \pm 0.04}{\second^{-1}}.
+\end{equation}
+
+\textbf{Anmerkung:} Selbst mit den Strahlungquellen im Raum, hat sich später bei einer zweiten Nulleffektsmessung auch ein Wert von $N_0 = 105$ Impulsen in $\SI{300}{\second}$ ergeben. Die Strahlungsquellen im Raum tragen also praktisch nichts zum Untergrund bei.
+
+% ------------------------------------------------------------------------------
+\subsection{Aufgabe I: Absorption von $\beta$-Strahlung in Aluminium (\texorpdfstring{\ce{^{90}Sr}/\ce{^{90}Y}}{Sr-90/Y-90})}
+
+Zur Berücksichtigung des Untergrunds inklusive der im Aluminiumabsorber entstehenden Bremsstrahlung wurde nach Erreichen des Nulleffekts bei $\SI{3.3}{\milli\meter}$ eine zusätzliche 5-Minuten-Messung mit insgesamt $\SI{4.3}{\milli\meter}$ Aluminium durchgeführt ($N_0^\beta = 98$ in $\SI{300}{\second}$). Dies liefert:
+\begin{equation}
+    n_0^\beta = \SI{0.33 \pm 0.04}{\second^{-1}}.
+\end{equation}
+Der Wert stimmt innerhalb von $0{,}5\,\sigma$ mit dem reinen Nulleffekt $n_0 = \SI{0.35 \pm 0.04}{\second^{-1}}$ überein, sodass der Beitrag der Bremsstrahlung bei diesem Aufbau vernachlässigbar klein ist.
+
+In Abbildung~\ref{fig:beta_absorption} ist die untergrundbereinigte Nettozählrate $(n - n_0^\beta)$ halblogarithmisch über der Aluminium-Absorberdicke $x$ aufgetragen. Bis etwa $x = \SI{2.4}{\milli\meter}$ zeigt sich ein annähernd exponentieller Abfall; ab $x = \SI{2.7}{\milli\meter}$ krümmt sich die Kurve deutlich nach unten und erreicht bei $x = \SI{3.3}{\milli\meter}$ ($n - n_0^\beta = \SI{0.01 \pm 0.07}{\second^{-1}}$) praktisch das Untergrundniveau.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/beta_absorption.pdf}
+    \caption{Halblogarithmische Darstellung der Nettozählrate $(n - n_0^\beta)$ von \ce{^{90}Sr}/\ce{^{90}Y} in Abhängigkeit von der Aluminium-Absorberdicke $x$ mit Auslauf-Extrapolation und Fehlerkurven.}
+    \label{fig:beta_absorption}
+\end{figure}
+
+Zur quantitativen Extrapolation der Maximalreichweite $x_{\max}$, bei der die Absorptionskurve im halblogarithmischen Diagramm senkrecht abfällt, wurde im Auslaufbereich ($x \ge \SI{1.5}{\milli\meter}$) die Funktion $y(x) = A\left(\mathrm{e}^{-\mu x} - \mathrm{e}^{-\mu x_{\max}}\right)$ angepasst ($\chi^2/\text{dof} = \num{2.91}/4$, $P = \SI{57.3}{\percent}$).\footnote{Fitten von 0 statt 1.5 ergibt lediglich P = 9.9, weil die Funktion nur für den Abfall gültig ist.} Die  Unsicherheit der Grenzwerte wird zusätzlich über eine obere und untere Fehlerkurve (Anpassung an $y_i \pm \sigma_{y_i}$) abgeschätzt.  Die Grenzwerte sind: $x_{\max,-} = \SI{3.27}{\milli\meter}$ und $x_{\max,+} = \SI{3.95}{\milli\meter}$:
+\begin{equation}
+    x_{\max} = \SI{3.4 \pm 0.4}{\milli\meter} = \SI{0.34 \pm 0.04}{\centi\meter}.
+\end{equation}
+Mit der Dichte von Aluminium ($\rho_{\text{Al}} = \SI{2.70}{\gram\per\centi\meter\cubed}$) und der zusätzlichen Flächendichte der Präparatkapsel ($R_{\text{ES}}^\beta = \SI{0.130}{\gram\per\centi\meter\squared}$) ergibt sich die Gesamtflächendichte nach Gl.~\eqref{eq:beta_reichweite}:
+\begin{align}
+    R_{\text{Al}} &= \rho_{\text{Al}} \, x_{\max} = \SI{0.92 \pm 0.10}{\gram\per\centi\meter\squared}, \\
+    R_\beta &= R_{\text{Al}} + R_{\text{ES}}^\beta = \SI{1.05 \pm 0.10}{\gram\per\centi\meter\squared}.
+\end{align}
+mit den Fehlerformeln:
+\begin{align}
+    \sigma_{R_{\text{Al}}} &= \sqrt{(x_{\max} \, \sigma_{\rho_{\text{Al}}})^2 + (\rho_{\text{Al}} \, \sigma_{x_{\max}})^2} \\
+    \sigma_{R_\beta} &= \sqrt{\sigma_{R_{\text{Al}}}^2 + \sigma_{R_{\text{ES}}^\beta}^2} 
+\end{align}
+
+Aus der Energie-Reichweite-Kurve (Abbildung~9 im Praktikumsskript, entsprechend der Katz-Penfold-Beziehung $E_{\max}^\beta = (R_\beta + \num{0.133})/\num{0.542}$) folgt damit die Maximalenergie der $\beta^-$-Teilchen von \ce{^{90}Y}:
+\begin{equation}
+    E_{\max}^\beta = \SI{2.19 \pm 0.17}{\mega\electronvolt}.
+\end{equation}
+Auch eine händische Interpolation (Abbildung~\ref{fig:Energie-Reichweite-Kurve}) liefert $E^{\beta}_{\text{max, hand}} = \SI{2.20 \pm 0.20}{\mega\electronvolt}$, was zeigt dass die Recherche richtig war und die Katz-Penfold-Beziehung für diesen Versuch anwendbar ist.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/Energie-Reichweite-Kurve.jpeg}
+    \caption{Energie-Reichweite-Kurve für $\beta^-$-Teilchen in Materie (Abbildung~9 im Praktikumsskript, Storm \& Israel, 1970)\cite{PAPskript} mit interpoliertem Maximalwert $E_{\max}^\beta$ für die gemessene Gesamtflächendichte $R_\beta$.}
+    \label{fig:Energie-Reichweite-Kurve}
+\end{figure}
+
+
+\begin{resultbox}[Endergebnis Aufgabe I -- $\beta$-Strahlung (\ce{^{90}Sr}/\ce{^{90}Y})]
+    \begin{align*}
+        x_{\max}(\text{Al}) &= \SI{3.4 \pm 0.4}{\milli\meter}, \qquad
+        R_\beta = \SI{1.05 \pm 0.10}{\gram\per\centi\meter\squared}, \\
+        E_{\max}^\beta &= \SI{2.19 \pm 0.17}{\mega\electronvolt} \quad (\text{Lit. \ce{^{90}Y}: } \SI{2.274}{\mega\electronvolt},\; 0{,}49\,\sigma).
+    \end{align*}
+\end{resultbox}
+
+% ------------------------------------------------------------------------------
+\subsection{Aufgabe II: Absorption von $\gamma$-Strahlung in Blei (\texorpdfstring{\ce{^{60}Co}}{Co-60})}
+
+Für die $\gamma$-Absorptionsmessung mit \ce{^{60}Co} wurden die untergrund korrigierten Zählraten $(n - n_0)$ halblogarithmisch über der Blei-Absorberdicke $x$ aufgetragen und gemäß dem Lambert-Beer-Gesetz~\eqref{eq:lambert_beer} gewichtet angepasst (Abbildung~\ref{fig:gamma_absorption}). Die Fitparameter und $\chi^2$ Ergebnisse sind in Tabelle~\ref{tab:gamma_fit} zusammengefasst.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/gamma_absorption.pdf}
+    \caption{Halblogarithmische Darstellung der Nettozählrate $(n - n_0)$ von \ce{^{60}Co} in Abhängigkeit von der Blei-Absorberdicke $x$ mit gewichteter exponentieller Anpassung.}
+    \label{fig:gamma_absorption}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Ergebnisse der gewichteten Lambert-Beer-Anpassung an alle 11 Messpunkte der $\gamma$-Absorption in Blei.}
+    \label{tab:gamma_fit}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parameter} & \textbf{Wert} \\
+        \midrule
+        Anfangszählrate $n(0) - n_0$ & $\SI{21.1 \pm 0.5}{\second^{-1}}$ \\
+        Schwächungskoeffizient & $\SI{0.0622 \pm 0.0014}{\milli\meter^{-1}}$ \\
+        Massenschwächungskoeffizient $\mu/\rho_{\text{Pb}}$ & $\SI{0.0548 \pm 0.0012}{\centi\meter\squared\per\gram}$ \\
+        \midrule
+        $\chi^2 / \text{dof}$ & $\num{19.21} / 9$ ($\chi^2_{\text{red}} = \num{2.13}$, $P = \SI{2.3}{\percent}$) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Im halblogarithmischen Diagramm folgen die Messpunkte sehr gut einer Geraden; lediglich die letzten Messpunkte bei $x = \SI{45}{\milli\meter}$ und $x = \SI{50}{\milli\meter}$ liegen leicht oberhalb der Ausgleichsgeraden, was mutmaßlich auf oder eine leicht höhere Hintergrundrate, Streustrahlung oder geringe statistische Schwankungen bei kleiner Zählrate zurückzuführen ist. Dadurch wird der leicht erhöhte $\chi^2_{\text{red}}$-Wert erklärt.
+
+Division durch die Dichte von Blei ($\rho_{\text{Pb}} = \SI{11.34}{\gram\per\centi\meter\cubed}$) ergibt den Massenschwächungskoeffizienten $\mu/\rho_{\text{Pb}} = \SI{0.0548 \pm 0.0012}{\centi\meter\squared\per\gram}$. Anhand der Kurve für Blei in Abbildung~10 des Praktikumsskripts (Storm \& Israel, 1970) lässt sich daraus die Energie der $\gamma$-Quanten bestimmen (Abbildung~\ref{fig:gamma_energie}).
+\begin{equation}
+    E_\gamma = \SI{1.39 \pm 0.05}{\mega\electronvolt}.
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/gamma_energie.jpeg}
+    \caption{Bestimmung der $\gamma$-Energie $E_\gamma$ von \ce{^{60}Co} aus dem Massenschwächungskoeffizienten $\mu/\rho_{\text{Pb}}$ (Abbildung~10 im Praktikumsskript, Storm \& Israel, 1970)\cite{PAPskript}.}
+    \label{fig:gamma_energie}
+\end{figure}
 
 
 
+Da \ce{^{60}Co} pro Zerfall zwei $\gamma$-Quanten mit den Energien $\SI{1.173}{\mega\electronvolt}$ und $\SI{1.333}{\mega\electronvolt}$ emittiert (Mittelwert $\bar{E}_\gamma = \SI{1.253}{\mega\electronvolt}$), liegt der gemessene Wert sehr nahe an der höherenergetischen Linie und etwa $\SI{11}{\percent}$ ($3{,}06\,\sigma$) oberhalb des Mittelwerts. Zum Beispiel wird die schwächere $\SI{1.173}{\mega\electronvolt}$ Komponente in dickem Blei stärker absorbiert. Außerdem verlaüft das Blei-Kurvenminimum bei höheren Energien sehr flach.  solche statitische und weitere bereits geringe systematische Effekte (wie Compton-Streuung oder auch Gründe, die die Abweichung der letzten beiden Messwerte erklären könnten.) zu einer merklichen Verschiebung von $\mu/\rho$ zu kleineren Werten und damit zu einer leicht größeren Energie $E_\gamma$.
+
+\begin{resultbox}[Endergebnis Aufgabe II -- $\gamma$-Strahlung (\ce{^{60}Co})]
+    \begin{align*}
+        \mu_{\text{Pb}} &= \SI{0.622 \pm 0.014}{\centi\meter^{-1}}, \qquad
+        \frac{\mu}{\rho_{\text{Pb}}} = \SI{0.0548 \pm 0.0012}{\centi\meter\squared\per\gram}, \\
+        E_\gamma &= \SI{1.39 \pm 0.05}{\mega\electronvolt} \quad (\text{Lit. \ce{^{60}Co}: } \bar{E}_\gamma = \SI{1.253}{\mega\electronvolt} (3{,}06\,\sigma)).
+    \end{align*}
+\end{resultbox}
+
+% ------------------------------------------------------------------------------
+\subsection{Aufgabe III: Bestimmung der Aktivität des $\gamma$-Strahlers (\texorpdfstring{\ce{^{60}Co}}{Co-60})}
+
+Aus den bei $d = \SI{5}{\centi\meter}$, $\SI{10}{\centi\meter}$ und $\SI{20}{\centi\meter}$ gemessenen Zählraten (Tabelle~\ref{tab:messdaten_aktivitaet}) wurden mit $r = \SI{0.70}{\centi\meter}$, $\epsilon = \SI{4}{\percent}$, (Unsicherheit des Abstands $\sigma_d = \SI{0.2}{\centi\meter}$) und der aktiven Zählrohrlänge $l = \SI{4.0}{\centi\meter}$\footnote{Laut Skript; Du hast ja gemeint wir sollten nochmal Messen, aber $7.5 \mathrm{cm}$ ist ja für das gesamte Zählrohr} zunächst die unkorrigierte Aktivität $A_{\text{unkorr}}$ nach Gl.~\eqref{eq:aktivitaet_roh} sowie die raumwinkelkorrigierte Aktivität $A_{k_1}$ nach Gl.~\eqref{eq:korr_k1} berechnet.
+
+Für die zusätzliche Korrektur der Selbstabsorption in der Edelstahlkapsel ($x = \SI{1.4}{\milli\meter} = \SI{0.14}{\centi\meter}$, $\rho_{\text{Stahl}} = \SI{7.9}{\gram\per\centi\meter\cubed}$) wurde der in Aufgabe~II bestimmte Massenschwächungskoeffizient $\mu/\rho_{\text{Pb}} = \SI{0.0548 \pm 0.0012}{\centi\meter\squared\per\gram}$ übernommen:
+\begin{align}
+    \mu_{\text{Stahl}} &= \frac{\mu}{\rho_{\text{Pb}}} \cdot \rho_{\text{Stahl}} = \SI{0.433 \pm 0.010}{\centi\meter^{-1}}, \\
+    k_2 &= \mathrm{e}^{-\mu_{\text{Stahl}} x} = \num{0.9412 \pm 0.0013} \quad \left(\frac{1}{k_2} = \num{1.0625}\right).
+\end{align}
+Die Präparatkapsel schwächt die $\gamma$-Strahlung somit um rund $\SI{5.9}{\percent}$. Tabelle~\ref{tab:aktivitaet_ergebnis} und Abbildung~\ref{fig:gamma_aktivitaet} zeigen sämtliche berechneten Aktivitäten sowie das Verhalten des Raumwinkel-Korrekturfaktors $k_1(d)$.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4.5pt}
+    \caption{Berechnete Aktivitäten des \ce{^{60}Co}-Präparats (253\,A) für die drei Messabstände $d$ (mit $l = \SI{4.0}{\centi\meter}$, $\epsilon = \SI{4}{\percent}$, $k_2 = \num{0.9412}$). Die letzte Spalte berücksichtigt zusätzlich, dass \ce{^{60}Co} pro Zerfall zwei Photonen emittiert.}
+    \label{tab:aktivitaet_ergebnis}
+    \begin{tabular}{ccccccc}
+        \toprule
+        $d\,[\si{\centi\meter}]$ & $n - n_0\,[\si{\second^{-1}}]$ & $A_{\text{unkorr}}\,[\si{\mega\becquerel}]$ & $k_1(d)$ & $A_{k_1}\,[\si{\mega\becquerel}]$ & $A_{k_1, k_2}\,[\si{\mega\becquerel}]$ & $A_{k_1, k_2}/2\,[\si{\mega\becquerel}]$ \\
+        \midrule
+        5,0  & 265,03 & $\num{1.35 \pm 0.11}$ & 1,96 & $\num{2.65 \pm 0.16}$ & $\num{2.82 \pm 0.17}$ & $\num{1.41 \pm 0.09}$ \\
+        10,0 & 68,28  & $\num{1.39 \pm 0.06}$ & 1,44 & $\num{2.01 \pm 0.08}$ & $\num{2.13 \pm 0.08}$ & $\num{1.07 \pm 0.04}$ \\
+        20,0 & 16,62  & $\num{1.36 \pm 0.06}$ & 1,21 & $\num{1.64 \pm 0.07}$ & $\num{1.74 \pm 0.07}$ & $\num{0.87 \pm 0.04}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/gamma_aktivitaet.pdf}
+    \caption{Links: Berechnete Aktivitäten des \ce{^{60}Co}-Präparats in Abhängigkeit vom Abstand $d$ für die verschiedenen Korrekturstufen. Rechts: Abstandsabhängigkeit des Raumwinkel-Korrekturfaktors $k_1(d) = (1 + l/(2d))^2$ für $l = \SI{4}{\centi\meter}$.}
+    \label{fig:gamma_aktivitaet}
+\end{figure}
+
+\paragraph{Diskussion der Fragen aus der Versuchsanleitung:}
+\begin{itemize}
+    \item \textbf{Warum dürfen die drei unkorrigierten Aktivitäten auf keinen Fall gemittelt werden?} \\
+    Die drei Messungen bei verschiedenen Abständen $d$ unterliegen einem \textbf{systematischen}, abstandsabhängigen Fehler durch die einfache Raumwinkel-Näherung $\Omega = \pi r^2 / d^2$. Eine Mittelwertbildung ist nur für unabhängige Messungen zulässig, die lediglich statistisch um denselben wahren Wert streuen; systematische Fehler werden durch Mitteln hingegen nicht behoben, sondern verfälschen das Ergebnis und täuschen eine zu kleine Unsicherheit vor.
+    \item \textbf{Verhalten des Korrekturfaktors $k_1(d)$ mit wachsendem Abstand $d$:} \\
+    Der Korrekturfaktor lautet $k_1(d) = (1 + l/(2d))^2$. Für kleine Abstände $d$ ist das Verhältnis $l/(2d)$ groß und die Korrektur entsprechend stark ($k_1(\SI{5}{\centi\meter}) = \num{1.96}$). Mit zunehmendem Abstand $d$ fällt $k_1(d)$ streng monoton und nähert sich dem Wert $1$ ($k_1(\SI{10}{\centi\meter}) = \num{1.44}$, $k_1(\SI{20}{\centi\meter}) = \num{1.21}$), da die endliche Zählrohrlänge $l$ gegenüber $d$ immer kleiner wird un der hintere term $l/(2d)$ in der Klammer verschwindet.
+    \item \textbf{Diskussion der unkorrigierten und korrigierten Aktivitäten untereinander:} \\
+    Theoretisch sollte $A_{\text{unkorr}}$ mit wachsendem Abstand $d$ ansteigen (da die Raumwinkel-Überschätzung bei kleinem $d$ am größten ist) und nach Anwendung von $k_1(d)$ für alle drei Abstände einen konstanten Wert annehmen. In den Messdaten ist $A_{\text{unkorr}}$ jedoch bereits nahezu unabhängig vom Abstand ($\approx \SI{1.35}{\mega\becquerel}$ bis $\SI{1.39}{\mega\becquerel}$), sodass die Multiplikation mit $k_1(d)$ zu einem abfallenden Trend von $\SI{2.82}{\mega\becquerel}$ bei $d = \SI{5}{\centi\meter}$ über $\SI{2.13}{\mega\becquerel}$ bei $d = \SI{10}{\centi\meter}$ bis $\SI{1.74}{\mega\becquerel}$ bei $d = \SI{20}{\centi\meter}$ führt. Eine sehr plausible Erklärung hierfür ist eine nicht perfekte Justage des kegelförmigen Bleizylinders gegenüber dem Zählrohr: Schon eine kleine Winkel- oder Höhenabweichung führt zu einem mit dem Abstand wachsenden seitlichen Versatz $\Delta y = d\tan\theta$, sodass bei größerem Abstand ($d = \SI{10}{\centi\meter}$ und $\SI{20}{\centi\meter}$) ein Teil der Strahlung am Zählrohr ($r = \SI{7}{\milli\meter}$) vorbeistrahlt bzw. durch die Bleiöffnung abgeschattet wird. Dadurch fällt die Zählrate stärker ab als rein geometrisch erwartet, was bei $A_{\text{unkorr}}$ die abnehmende Raumwinkel-Überschätzung nahezu kompensiert und nach Anwendung von $k_1(d)$ als abfallende Aktivität sichtbar wird. Zusätzlich kann bei kleinem Abstand ($d = \SI{5}{\centi\meter}$) Compton-Streustrahlung an den Innenwänden des Bleizylinders die Zählrate leicht erhöhen.
+    \item \textbf{Vergleich mit der Herstellerangabe ($A_0 = \SI{3.7}{\mega\becquerel}$, $T_{1/2} = \SI{5.27}{\text{a}}$):} \\
+    Da im Messprotokoll für das Präparat~253\,A zwar die Nennaktivität $A_0 = \SI{3.7}{\mega\becquerel}$, jedoch kein Herstellungs- bzw. Eichdatum notiert wurde, lässt sich das aus dem Zerfallsgesetz~\eqref{eq:zerfallsgesetz} folgende Quellenalter $\Delta t = \frac{T_{1/2}}{\ln 2}\ln(A_0/A)$ berechnen. Mit $A_{k_1, k_2}(\SI{20}{\centi\meter}) = \SI{1.74 \pm 0.07}{\mega\becquerel}$ ergibt sich ein Alter von ca. $\SI{5.7}{\text{a}}$ (rund eine Halbwertszeit). Berücksichtigt man zudem, dass jeder \ce{^{60}Co}-Zerfall \emph{zwei} $\gamma$-Quanten emittiert (2-$\gamma$-Kaskade, vgl. Abbildung~8 im Skript), halbiert sich die tatsächliche Aktivität auf $A_{k_1, k_2}/2 = \SI{0.87 \pm 0.04}{\mega\becquerel}$ bei $d = \SI{20}{\centi\meter}$, was einem realistischen Quellenalter von etwa $\SI{11.0}{\text{a}}$ entspricht. Alle Werte liegen zudem in der erwarteten Größenordnung unterhalb der Nennaktivität von $\SI{3.7}{\mega\becquerel}$ (wobei die Ansprechwahrscheinlichkeit $\epsilon \approx \SI{4}{\percent}$ selbst eine erhebliche systematische Unsicherheit von typischerweise $\SI{20}{\percent}$ bis $\SI{30}{\percent}$ besitzt).
+\end{itemize}
+
+\begin{resultbox}[Endergebnis Aufgabe III -- Aktivität des \ce{^{60}Co}-Präparats (253\,A)]
+    Unter Berücksichtigung von Raumwinkel- ($k_1$) und Kapselkorrektur ($k_2 = \num{0.9412 \pm 0.0013}$) ergibt sich am geometrisch zuverlässigsten Messabstand $d = \SI{20}{\centi\meter}$:
+    \begin{align*}
+        A_{k_1, k_2}(\SI{20}{\centi\meter}) &= \SI{1.74 \pm 0.07}{\mega\becquerel} \quad (\text{ohne 2-}\gamma\text{-Faktor}), \\
+        A_{k_1, k_2}^{\text{eff}}(\SI{20}{\centi\meter}) &= \SI{0.87 \pm 0.04}{\mega\becquerel} \quad (\text{mit 2-}\gamma\text{-Kaskade von \ce{^{60}Co}}).
+    \end{align*}
+\end{resultbox}
+
+% ------------------------------------------------------------------------------
+\subsection{Aufgabe IV: Absorption und Energiebestimmung von $\alpha$-Strahlung (\texorpdfstring{\ce{^{241}Am}}{Am-241})}
+
+Abbildung~\ref{fig:alpha_absorption} zeigt die gemessene Zählrate $n(p)$ des \ce{^{241}Am}-Präparats als Funktion des Luftdrucks $p$ im evakuierbaren Glaszylinder. Deutlich erkennbar ist das charakteristische Plateau bei niedrigen Drücken ($n \approx \SI{82}{\second^{-1}}$ bis $p \approx \SI{260}{\milli\bar}$), gefolgt von einem steilen Abfall auf einen kleinen Restuntergrund ($\approx \SI{1.0}{\second^{-1}}$ ab $p \ge \SI{434}{\milli\bar}$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/alpha_absorption.pdf}
+    \caption{Zählrate $n(p)$ der $\alpha$-Strahlung (\ce{^{241}Am}) in Abhängigkeit vom Luftdruck $p$ mit angepasster Fehlerfunktion (\texttt{erfc}: $(1 - \texttt{erf}(x))$) zur Bestimmung des Halbwerts-Drucks $p_{1/2}$.}
+    \label{fig:alpha_absorption}
+\end{figure}
+
+Zur präzisen Bestimmung des Drucks $p_{1/2}$, bei dem die Zählrate auf die Hälfte des Plateaus abgefallen ist, wurde die komplementäre Fehlerfunktion der Gaussverteilung
+\begin{equation}
+    n(p) = n_{\text{bg}} + \frac{A}{2} \, \operatorname{erfc}\!\left(\frac{p - p_{1/2}}{\sqrt{2}\,\sigma_p}\right)
+\end{equation}
+an die Messdaten angepasst. Dies liefert eine Plateauhöhe von $A = \SI{80.3 \pm 0.6}{\second^{-1}}$, einen Untergrund von $n_{\text{bg}} = \SI{0.97 \pm 0.09}{\second^{-1}}$, eine Breite von $\sigma_p = \SI{30.9 \pm 0.6}{\milli\bar}$ sowie den Druck bei halber Plateauhöhe von:
+\begin{equation}
+    p_{1/2} = \SI{355.5 \pm 0.6}{\milli\bar}\,(\text{Fit}) \pm \SI{5}{\milli\bar}\,(\text{Manometer}) = \SI{356 \pm 6}{\milli\bar}.
+\end{equation}
+
+Für den Abstand Präparat--Zählrohr wurde der am Versuchsaufbau abgelesene und im Messprotokoll vermerkte Wert $s_0 = \SI{4.45 \pm 0.05}{\centi\meter}$ verwendet. Stand ja da extra (zum Vergleich wird zusätzlich der ältere Skriptwert $s_0 = \SI{3.95 \pm 0.05}{\centi\meter}$ angegeben). Mit $p_0 = \SI{1013}{\milli\bar}$, der Flächendichte des Glimmerfensters $\rho_{\text{Gl}} = \SI{2.35}{\milli\gram\per\centi\meter\squared}$ und dem Luftäquivalent der $\SI{3}{\micro\meter}$ dicken Gold-Schutzschicht ($s_3 = \SI{0.68}{\centi\meter}$) ergeben sich nach Gl.~\eqref{eq:alpha_s1} und \eqref{eq:alpha_sges}:
+\begin{align}
+    s_1 &= \frac{p_{1/2}}{p_0} \, s_0 = \frac{\SI{355.5}{\milli\bar}}{\SI{1013}{\milli\bar}} \cdot \SI{4.45}{\centi\meter} = \SI{1.562 \pm 0.029}{\centi\meter}, \\
+    s_2 &= \frac{\SI{2.35}{\milli\gram\per\centi\meter\squared}}{\SI{1.43}{\milli\gram\per\centi\meter\squared}} \cdot \SI{1}{\centi\meter} = \SI{1.643}{\centi\meter}, \\
+    s_3 &= \SI{0.680}{\centi\meter}, \\
+    s_{\text{ges}} &= s_1 + s_2 + s_3 = \SI{3.885 \pm 0.029}{\centi\meter}.
+\end{align}
+Mit dem Energie-Reichweite-Diagramm für $\alpha$-Strahlung in Luft (Abbildung~9 im Praktikumsskript) entspricht diese Gesamtreichweite einer $\alpha$-Energie von:
+\begin{equation}
+    E_\alpha = \SI{5.331 \pm 0.026}{\mega\electronvolt}.
+\end{equation}
+(Verwendet man stattdessen den im Skript abgedruckten Abstand $s_0 = \SI{3.95}{\centi\meter}$, so erhält man $s_{\text{ges}} = \SI{3.71}{\centi\meter}$ bzw. $E_\alpha = \SI{5.17}{\mega\electronvolt}$.)
+
+\begin{resultbox}[Endergebnis Aufgabe IV -- $\alpha$-Strahlung (\ce{^{241}Am})]
+    \begin{align*}
+        p_{1/2} &= \SI{356 \pm 6}{\milli\bar}, \qquad
+        s_{\text{ges}} = \SI{3.885 \pm 0.029}{\centi\meter}, \\
+        E_\alpha &= \SI{5.331 \pm 0.026}{\mega\electronvolt} \quad (\text{Lit. \ce{^{241}Am}: } \SI{5.48}{\mega\electronvolt},\; \text{rel. Abw.: }\SI{2.7}{\percent}).
+    \end{align*}
+\end{resultbox}
+
+% ==============================================================================
+% 4. DISKUSSION
+% ==============================================================================
+\section{Diskussion}\label{sec:Diskussion}
+
+Tabelle~\ref{tab:gesamtvergleich} stellt alle im Versuch~253 bestimmten Strahlungsenergien den jeweiligen Literaturwerten gegenüber.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Zusammenfassender Vergleich aller bestimmten Energien mit den Literaturwerten \cite{PAPskript,nuklidkarte}.}
+    \label{tab:gesamtvergleich}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Strahlung (Nuklid)} & \textbf{Messwert $E$} & \textbf{Literaturwert $E_{\text{lit}}$} & \textbf{Rel. Abw.} & \textbf{Abw.} \\
+        \midrule
+        $\beta$ (\ce{^{90}Y}) & $\SI{2.19 \pm 0.17}{\mega\electronvolt}$ & $\SI{2.274}{\mega\electronvolt}$ & $\SI{3.7}{\percent}$ & $0{,}49\,\sigma$ \\
+        $\gamma$ (\ce{^{60}Co}) & $\SI{1.39 \pm 0.05}{\mega\electronvolt}$ & $\SI{1.253}{\mega\electronvolt}$ (Mittel) & $\SI{10.9}{\percent}$ & $3{,}06\,\sigma$ \\
+        $\alpha$ (\ce{^{241}Am}) & $\SI{5.331 \pm 0.026}{\mega\electronvolt}$ & $\SI{5.48}{\mega\electronvolt}$ & $\SI{2.7}{\percent}$ & $5{,}7\,\sigma$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{$\beta$-Strahlung (\ce{^{90}Sr}/\ce{^{90}Y}):}
+Die bestimmte Maximalenergie $E_{\max}^\beta = \SI{2.19 \pm 0.17}{\mega\electronvolt}$ stimmt innerhalb von $0{,}49\,\sigma$ hervorragend mit dem Literaturwert von $\SI{2.274}{\mega\electronvolt}$ für \ce{^{90}Y} überein. Die relative Unsicherheit von ca. $\SI{8}{\percent}$ ist typisch für die Reichweiten-Extrapolation bei kontinuierlichen $\beta$-Spektren, da die Zählrate im Auslaufbereich sehr klein wird und statistische Schwankungen die Lage der vertikalen Asymptote merklich beeinflussen.
+
+\paragraph{$\gamma$-Strahlung (\ce{^{60}Co}):}
+Der bestimmte Massenschwächungskoeffizient $\mu/\rho_{\text{Pb}} = \SI{0.0548 \pm 0.0012}{\centi\meter\squared\per\gram}$ liefert eine Energie von $E_\gamma = \SI{1.39 \pm 0.05}{\mega\electronvolt}$, welche nahe an der oberen \ce{^{60}Co}-Linie ($\SI{1.333}{\mega\electronvolt}$) und etwa $\SI{11}{\percent}$ oberhalb des Mittelwerts ($\SI{1.253}{\mega\electronvolt}$) liegt. Dies ist physikalisch gut erklärbar: Einerseits führt Compton-Streuung unter kleinen Winkeln (insbesondere bei dicken Bleiabsorbern, sichtbar am letzten Messpunkt bei $\SI{50}{\milli\meter}$) dazu, dass gestreute Quanten das Zählrohr dennoch erreichen und den gemessenen Schwächungskoeffizienten $\mu$ systematisch leicht verkleinern. Andererseits verläuft die $\mu/\rho(E)$-Kurve von Blei zwischen $\SI{1}{\mega\electronvolt}$ und $\SI{2}{\mega\electronvolt}$ bereits recht flach, sodass eine kleine Unterschätzung von $\mu/\rho$ direkt eine grosse Energieverschiebung zur folge hat. 
+
+\paragraph{Aktivität von \ce{^{60}Co}:}
+Die Aktivitätsbestimmung verdeutlicht den großen Einfluss geometrischer Korrekturen ($k_1$) sowie der Selbstabsorption in der Präparatkapsel ($k_2 = \num{0.941}$). Da das genaue Eichdatum von Präparat~253\,A nicht bekannt ist, konnte der exakte Erwartungswert nicht auf den Tag genau berechnet werden; die Größenordnung von $\SI{0.87}{\mega\becquerel}$ bis $\SI{1.41}{\mega\becquerel}$ (mit 2-$\gamma$-Kaskade) bzw. $\SI{1.74}{\mega\becquerel}$ bis $\SI{2.82}{\mega\becquerel}$ (ohne Faktor~2) ist jedoch mit einem mehrere Jahre alten $\SI{3.7}{\mega\becquerel}$-Präparat gut verträglich. Als Hauptfehlerquellen sind neben der nicht perfekten Justage des Bleizylinders (mit zunehmendem Strahlverlust bei größerem Abstand $d$) und möglicher Streustrahlung bei kleinem Abstand insbesondere die nur näherungsweise bekannte Ansprechwahrscheinlichkeit des Zählrohrs ($\epsilon \approx \SI{4}{\percent}$) zu bedenken.
+
+\paragraph{$\alpha$-Strahlung (\ce{^{241}Am}):}
+Die gemessene Absorptionskurve zeigt exakt das theoretisch erwartete Plateau- und Abfallverhalten monoenergetischer $\alpha$-Teilchen. Die aus der Gesamtreichweite $s_{\text{ges}} = \SI{3.885 \pm 0.029}{\centi\meter}$ bestimmte Energie $E_\alpha = \SI{5.331 \pm 0.026}{\mega\electronvolt}$ liegt lediglich $\SI{2.7}{\percent}$ unterhalb des Literaturwerts von $\SI{5.48}{\mega\electronvolt}$. Dass die formale Abweichung $5{,}7\,\sigma$ beträgt, liegt daran, dass in der Fehlerrechnung nur die statistische Fitunsicherheit, $\sigma_{s_0} = \SI{0.05}{\centi\meter}$ und $\sigma_p = \SI{5}{\milli\bar}$ berücksichtigt wurden aber keine systematischen Unsicherheiten der Glimmerfensterdicke $\rho_{\text{Gl}}$ (deren Anteil $s_2 = \SI{1.643}{\centi\meter}$ mehr als $\SI{40}{\percent}$ von der Gesamtreichweite ausmacht!!!!!!!!!!!!!), der Gold-Schutzschicht $s_3$ sowie der Raumtemperatur (die Luftdichte und damit die Reichweite hängt bei gegebenem Druck von der Temperatur ab).
+
+Insgesamt konnten die charakteristischen Absorptionsmechanismen und Energien aller drei radioaktiven Strahlungsarten im Rahmenn der experimentellen Möglichkeiten erfolgreich nachgewiesen und quantitativ bestätigt werden. WOW! 
 
 \clearpage
 
 \listoffigures
-
-
 \listoftables
 
-\begin{thebibliography}{5}
-    \bibitem{PAPskript} Dr. J.Wagner, \emph{Physikalisches Anfängerpraktikum IIb}, Stand 10/2026
+\begin{thebibliography}{9}
+    \bibitem{PAPskript} Dr. J. Wagner, \emph{Physikalisches Anfängerpraktikum -- Praktikum IIb, Versuch 253: Absorption von $\alpha$-, $\beta$- und $\gamma$-Strahlung}, Universität Heidelberg, Stand 11/2025.
+    \bibitem{nuklidkarte} J. Magill, G. Pfennig, R. Dreher, Z. Sóti, \emph{Karlsruher Nuklidkarte}, Europäische Kommission, Joint Research Centre (JRC), Institut für Transurane, Karlsruhe.
+    \bibitem{storm1970} E. Storm, H. I. Israel, \emph{Photon Cross Sections from 1 keV to 100 MeV for Elements $Z=1$ to 100}, Nuclear Data Tables A7, 565--681 (1970).
     \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
 \end{thebibliography}
 
+\clearpage
+\appendix
 
+\section{Jupyter Notebook}\label{app:notebook}
 
-
-\begin{comment}
-
-\begin{table}[H]
-    \centering
-    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
-    \label{tab:parameter_messung_28}
-    \begin{tabular}{ll}
-        \toprule
-        \textbf{Größe} & \textbf{Wert} \\
-        \midrule
-        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-\end{comment}
-
+\input{code/V253.tex}
 
 \end{document}
