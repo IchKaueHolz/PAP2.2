@@ -1,0 +1,615 @@
+\hypertarget{v255}{%
+\subsection{V255}\label{v255}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{34}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{math}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{os}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{numpy}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{np}
+\PY{k+kn}{import}\PY{+w}{ }\PY{n+nn}{matplotlib}\PY{n+nn}{.}\PY{n+nn}{pyplot}\PY{+w}{ }\PY{k}{as}\PY{+w}{ }\PY{n+nn}{plt}
+\PY{k+kn}{from}\PY{+w}{ }\PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{optimize}\PY{+w}{ }\PY{k+kn}{import} \PY{n}{curve\PYZus{}fit}
+
+\PY{c+c1}{\PYZsh{} Matplotlib\PYZhy{}Stil für publikationsreife Grafiken}
+\PY{n}{plt}\PY{o}{.}\PY{n}{rcParams}\PY{o}{.}\PY{n}{update}\PY{p}{(}\PY{p}{\PYZob{}}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{font.size}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{11}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{11}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.titlesize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{12}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{legend.fontsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mf}{9.5}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{xtick.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{10}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{ytick.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{10}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{figure.dpi}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{150}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{savefig.dpi}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{300}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.grid}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{k+kc}{True}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{grid.alpha}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mf}{0.3}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{grid.linestyle}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+\PY{p}{\PYZcb{}}\PY{p}{)}
+
+\PY{n}{IMG\PYZus{}DIR} \PY{o}{=} \PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{/Volumes/Macintosh HD/Users/jon/Developer/PAP2.2/Versuch 255/Project/img}\PY{l+s+s2}{\PYZdq{}}
+\PY{n}{os}\PY{o}{.}\PY{n}{makedirs}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{n}{exist\PYZus{}ok}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Naturkonstanten und Literaturwerte (PAP2.2 Versuch 255, Anhang VIII)}
+\PY{n}{N\PYZus{}A\PYZus{}LIT} \PY{o}{=} \PY{l+m+mf}{6.02214076e23}     \PY{c+c1}{\PYZsh{} mol\PYZca{}\PYZhy{}1}
+\PY{n}{E\PYZus{}EL} \PY{o}{=} \PY{l+m+mf}{1.602176634e\PYZhy{}19}      \PY{c+c1}{\PYZsh{} C}
+\PY{n}{C\PYZus{}0} \PY{o}{=} \PY{l+m+mf}{2.99792458e8}          \PY{c+c1}{\PYZsh{} m/s}
+\PY{n}{H\PYZus{}LIT} \PY{o}{=} \PY{l+m+mf}{6.62607015e\PYZhy{}34}      \PY{c+c1}{\PYZsh{} J*s}
+\PY{n}{D\PYZus{}LIF} \PY{o}{=} \PY{l+m+mf}{201.4e\PYZhy{}12}           \PY{c+c1}{\PYZsh{} m (Netzebenenabstand LiF, a/2)}
+\PY{n}{RHO\PYZus{}NACL} \PY{o}{=} \PY{l+m+mf}{2.164e3}          \PY{c+c1}{\PYZsh{} kg/m\PYZca{}3}
+\PY{n}{M\PYZus{}NACL} \PY{o}{=} \PY{l+m+mf}{58.44e\PYZhy{}3}           \PY{c+c1}{\PYZsh{} kg/mol}
+\PY{n}{A\PYZus{}NACL\PYZus{}LIT} \PY{o}{=} \PY{l+m+mf}{564.0e\PYZhy{}12}      \PY{c+c1}{\PYZsh{} m}
+\PY{n}{LAM\PYZus{}KA\PYZus{}LIT} \PY{o}{=} \PY{l+m+mf}{71.1e\PYZhy{}12}       \PY{c+c1}{\PYZsh{} m (Mo K\PYZus{}alpha Mittelwert)}
+\PY{n}{LAM\PYZus{}KB\PYZus{}LIT} \PY{o}{=} \PY{l+m+mf}{63.1e\PYZhy{}12}       \PY{c+c1}{\PYZsh{} m (Mo K\PYZus{}beta Mittelwert)}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{round\PYZus{}pap}\PY{p}{(}\PY{n}{val}\PY{p}{,} \PY{n}{err}\PY{p}{)}\PY{p}{:}
+\PY{+w}{    }\PY{l+s+sd}{\PYZdq{}\PYZdq{}\PYZdq{}Rundet (val, err) nach Heidelberger PAP\PYZhy{}Regel:}
+\PY{l+s+sd}{    \PYZhy{} Fehler immer AUFrunden}
+\PY{l+s+sd}{    \PYZhy{} 1. signifikante Ziffer des Fehlers 1 oder 2 \PYZhy{}\PYZgt{} 2 signifikante Stellen}
+\PY{l+s+sd}{    \PYZhy{} sonst (3..9) \PYZhy{}\PYZgt{} 1 signifikante Stelle}
+\PY{l+s+sd}{    \PYZhy{} Messwert kaufmännisch auf dieselbe Nachkommastelle runden.}
+\PY{l+s+sd}{    \PYZdq{}\PYZdq{}\PYZdq{}}
+    \PY{k}{if} \PY{n}{err} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mi}{0} \PY{o+ow}{or} \PY{o+ow}{not} \PY{n}{np}\PY{o}{.}\PY{n}{isfinite}\PY{p}{(}\PY{n}{err}\PY{p}{)}\PY{p}{:}
+        \PY{k}{return} \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+si}{\PYZob{}}\PY{n}{val}\PY{l+s+si}{:}\PY{l+s+s2}{.4g}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{err}\PY{l+s+si}{:}\PY{l+s+s2}{.4g}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}
+    \PY{n}{exp} \PY{o}{=} \PY{n}{math}\PY{o}{.}\PY{n}{floor}\PY{p}{(}\PY{n}{math}\PY{o}{.}\PY{n}{log10}\PY{p}{(}\PY{n}{err}\PY{p}{)}\PY{p}{)}
+    \PY{n}{first\PYZus{}digit} \PY{o}{=} \PY{n+nb}{int}\PY{p}{(}\PY{n}{err} \PY{o}{/} \PY{p}{(}\PY{l+m+mi}{10} \PY{o}{*}\PY{o}{*} \PY{n}{exp}\PY{p}{)} \PY{o}{+} \PY{l+m+mf}{1e\PYZhy{}12}\PY{p}{)}
+    \PY{n}{sig\PYZus{}figs} \PY{o}{=} \PY{l+m+mi}{2} \PY{k}{if} \PY{n}{first\PYZus{}digit} \PY{o+ow}{in} \PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{)} \PY{k}{else} \PY{l+m+mi}{1}
+    \PY{n}{dec} \PY{o}{=} \PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{exp} \PY{o}{\PYZhy{}} \PY{n}{sig\PYZus{}figs} \PY{o}{+} \PY{l+m+mi}{1}\PY{p}{)}
+    \PY{n}{factor} \PY{o}{=} \PY{l+m+mi}{10} \PY{o}{*}\PY{o}{*} \PY{n}{dec}
+    \PY{n}{err\PYZus{}up} \PY{o}{=} \PY{n}{math}\PY{o}{.}\PY{n}{ceil}\PY{p}{(}\PY{n}{err} \PY{o}{*} \PY{n}{factor} \PY{o}{\PYZhy{}} \PY{l+m+mf}{1e\PYZhy{}12}\PY{p}{)} \PY{o}{/} \PY{n}{factor}
+    \PY{c+c1}{\PYZsh{} Falls Aufrunden die führende Ziffer ändert (z.B. 2.95 \PYZhy{}\PYZgt{} 3.0)}
+    \PY{n}{exp\PYZus{}new} \PY{o}{=} \PY{n}{math}\PY{o}{.}\PY{n}{floor}\PY{p}{(}\PY{n}{math}\PY{o}{.}\PY{n}{log10}\PY{p}{(}\PY{n}{err\PYZus{}up}\PY{p}{)}\PY{p}{)}
+    \PY{n}{fd\PYZus{}new} \PY{o}{=} \PY{n+nb}{int}\PY{p}{(}\PY{n}{err\PYZus{}up} \PY{o}{/} \PY{p}{(}\PY{l+m+mi}{10} \PY{o}{*}\PY{o}{*} \PY{n}{exp\PYZus{}new}\PY{p}{)} \PY{o}{+} \PY{l+m+mf}{1e\PYZhy{}12}\PY{p}{)}
+    \PY{n}{sig\PYZus{}new} \PY{o}{=} \PY{l+m+mi}{2} \PY{k}{if} \PY{n}{fd\PYZus{}new} \PY{o+ow}{in} \PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{)} \PY{k}{else} \PY{l+m+mi}{1}
+    \PY{n}{dec\PYZus{}new} \PY{o}{=} \PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{exp\PYZus{}new} \PY{o}{\PYZhy{}} \PY{n}{sig\PYZus{}new} \PY{o}{+} \PY{l+m+mi}{1}\PY{p}{)}
+    \PY{k}{if} \PY{n}{dec\PYZus{}new} \PY{o}{!=} \PY{n}{dec}\PY{p}{:}
+        \PY{n}{dec} \PY{o}{=} \PY{n}{dec\PYZus{}new}
+        \PY{n}{factor} \PY{o}{=} \PY{l+m+mi}{10} \PY{o}{*}\PY{o}{*} \PY{n}{dec}
+        \PY{n}{err\PYZus{}up} \PY{o}{=} \PY{n}{math}\PY{o}{.}\PY{n}{ceil}\PY{p}{(}\PY{n}{err} \PY{o}{*} \PY{n}{factor} \PY{o}{\PYZhy{}} \PY{l+m+mf}{1e\PYZhy{}12}\PY{p}{)} \PY{o}{/} \PY{n}{factor}
+    \PY{n}{val\PYZus{}r} \PY{o}{=} \PY{n+nb}{round}\PY{p}{(}\PY{n}{val}\PY{p}{,} \PY{n}{dec}\PY{p}{)}
+    \PY{k}{if} \PY{n}{dec} \PY{o}{\PYZgt{}} \PY{l+m+mi}{0}\PY{p}{:}
+        \PY{k}{return} \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+si}{\PYZob{}}\PY{n}{val\PYZus{}r}\PY{l+s+si}{:}\PY{l+s+s2}{.}\PY{l+s+si}{\PYZob{}}\PY{n}{dec}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{err\PYZus{}up}\PY{l+s+si}{:}\PY{l+s+s2}{.}\PY{l+s+si}{\PYZob{}}\PY{n}{dec}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}
+    \PY{k}{return} \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+si}{\PYZob{}}\PY{n}{val\PYZus{}r}\PY{l+s+si}{:}\PY{l+s+s2}{.0f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{err\PYZus{}up}\PY{l+s+si}{:}\PY{l+s+s2}{.0f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{lin\PYZus{}func}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{m}\PY{p}{,} \PY{n}{b}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{m} \PY{o}{*} \PY{n}{x} \PY{o}{+} \PY{n}{b}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{gauss\PYZus{}bg}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{A}\PY{p}{,} \PY{n}{mu}\PY{p}{,} \PY{n}{sig}\PY{p}{,} \PY{n}{c0}\PY{p}{,} \PY{n}{c1}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{A} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{exp}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{l+m+mf}{0.5} \PY{o}{*} \PY{p}{(}\PY{p}{(}\PY{n}{x} \PY{o}{\PYZhy{}} \PY{n}{mu}\PY{p}{)} \PY{o}{/} \PY{n}{sig}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)} \PY{o}{+} \PY{n}{c0} \PY{o}{+} \PY{n}{c1} \PY{o}{*} \PY{p}{(}\PY{n}{x} \PY{o}{\PYZhy{}} \PY{n}{mu}\PY{p}{)}
+
+
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{weighted\PYZus{}mean}\PY{p}{(}\PY{n}{vals}\PY{p}{,} \PY{n}{errs}\PY{p}{)}\PY{p}{:}
+    \PY{n}{vals} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{asarray}\PY{p}{(}\PY{n}{vals}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{float}\PY{p}{)}
+    \PY{n}{errs} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{asarray}\PY{p}{(}\PY{n}{errs}\PY{p}{,} \PY{n}{dtype}\PY{o}{=}\PY{n+nb}{float}\PY{p}{)}
+    \PY{n}{w} \PY{o}{=} \PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{errs} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}
+    \PY{n}{mean} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{n}{w} \PY{o}{*} \PY{n}{vals}\PY{p}{)} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{n}{w}\PY{p}{)}
+    \PY{n}{err} \PY{o}{=} \PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{n}{w}\PY{p}{)}\PY{p}{)}
+    \PY{k}{return} \PY{n}{mean}\PY{p}{,} \PY{n}{err}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \hypertarget{daten}{%
+\subsubsection{Daten}\label{daten}}
+
+Danke KI fürs ablesen
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{35}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{c+c1}{\PYZsh{} Messung 1: LiF Übersichtsspektrum (t = 5.0 s, U = 35.0 kV)}
+\PY{n}{t\PYZus{}1} \PY{o}{=} \PY{l+m+mf}{5.0}
+\PY{n}{U\PYZus{}1} \PY{o}{=} \PY{l+m+mf}{35.0e3}  \PY{c+c1}{\PYZsh{} V}
+\PY{n}{theta\PYZus{}1} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{arange}\PY{p}{(}\PY{l+m+mf}{3.0}\PY{p}{,} \PY{l+m+mf}{22.01}\PY{p}{,} \PY{l+m+mf}{0.2}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{n\PYZus{}1} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{l+m+mf}{196.4}\PY{p}{,} \PY{l+m+mf}{177.0}\PY{p}{,} \PY{l+m+mf}{164.4}\PY{p}{,} \PY{l+m+mf}{165.0}\PY{p}{,} \PY{l+m+mf}{150.8}\PY{p}{,} \PY{l+m+mf}{148.2}\PY{p}{,} \PY{l+m+mf}{133.0}\PY{p}{,} \PY{l+m+mf}{131.2}\PY{p}{,} \PY{l+m+mf}{119.6}\PY{p}{,} \PY{l+m+mf}{119.6}\PY{p}{,}
+    \PY{l+m+mf}{109.0}\PY{p}{,} \PY{l+m+mf}{106.8}\PY{p}{,}  \PY{l+m+mf}{98.0}\PY{p}{,} \PY{l+m+mf}{102.4}\PY{p}{,} \PY{l+m+mf}{119.6}\PY{p}{,} \PY{l+m+mf}{124.6}\PY{p}{,} \PY{l+m+mf}{121.0}\PY{p}{,} \PY{l+m+mf}{126.4}\PY{p}{,} \PY{l+m+mf}{132.2}\PY{p}{,} \PY{l+m+mf}{141.0}\PY{p}{,}
+    \PY{l+m+mf}{132.8}\PY{p}{,} \PY{l+m+mf}{139.2}\PY{p}{,} \PY{l+m+mf}{133.0}\PY{p}{,} \PY{l+m+mf}{138.8}\PY{p}{,} \PY{l+m+mf}{141.0}\PY{p}{,} \PY{l+m+mf}{136.2}\PY{p}{,} \PY{l+m+mf}{140.2}\PY{p}{,} \PY{l+m+mf}{152.4}\PY{p}{,} \PY{l+m+mf}{146.4}\PY{p}{,} \PY{l+m+mf}{150.6}\PY{p}{,}
+    \PY{l+m+mf}{138.8}\PY{p}{,} \PY{l+m+mf}{165.6}\PY{p}{,} \PY{l+m+mf}{260.0}\PY{p}{,} \PY{l+m+mf}{128.8}\PY{p}{,} \PY{l+m+mf}{147.8}\PY{p}{,} \PY{l+m+mf}{150.8}\PY{p}{,} \PY{l+m+mf}{162.2}\PY{p}{,} \PY{l+m+mf}{219.2}\PY{p}{,} \PY{l+m+mf}{466.0}\PY{p}{,} \PY{l+m+mf}{118.8}\PY{p}{,}
+    \PY{l+m+mf}{133.2}\PY{p}{,} \PY{l+m+mf}{121.4}\PY{p}{,} \PY{l+m+mf}{117.2}\PY{p}{,} \PY{l+m+mf}{108.0}\PY{p}{,} \PY{l+m+mf}{112.0}\PY{p}{,} \PY{l+m+mf}{114.0}\PY{p}{,} \PY{l+m+mf}{104.2}\PY{p}{,} \PY{l+m+mf}{100.0}\PY{p}{,} \PY{l+m+mf}{104.8}\PY{p}{,} \PY{l+m+mf}{100.0}\PY{p}{,}
+     \PY{l+m+mf}{98.8}\PY{p}{,}  \PY{l+m+mf}{92.8}\PY{p}{,}  \PY{l+m+mf}{98.2}\PY{p}{,} \PY{l+m+mf}{102.0}\PY{p}{,}  \PY{l+m+mf}{88.4}\PY{p}{,}  \PY{l+m+mf}{90.0}\PY{p}{,}  \PY{l+m+mf}{97.0}\PY{p}{,}  \PY{l+m+mf}{90.8}\PY{p}{,}  \PY{l+m+mf}{85.4}\PY{p}{,}  \PY{l+m+mf}{89.2}\PY{p}{,}
+     \PY{l+m+mf}{81.8}\PY{p}{,}  \PY{l+m+mf}{79.6}\PY{p}{,}  \PY{l+m+mf}{84.2}\PY{p}{,}  \PY{l+m+mf}{84.6}\PY{p}{,}  \PY{l+m+mf}{83.6}\PY{p}{,}  \PY{l+m+mf}{79.2}\PY{p}{,}  \PY{l+m+mf}{75.6}\PY{p}{,}  \PY{l+m+mf}{77.6}\PY{p}{,}  \PY{l+m+mf}{77.2}\PY{p}{,}  \PY{l+m+mf}{83.0}\PY{p}{,}
+     \PY{l+m+mf}{83.6}\PY{p}{,}  \PY{l+m+mf}{79.4}\PY{p}{,}  \PY{l+m+mf}{77.0}\PY{p}{,}  \PY{l+m+mf}{78.4}\PY{p}{,}  \PY{l+m+mf}{82.6}\PY{p}{,}  \PY{l+m+mf}{76.2}\PY{p}{,}  \PY{l+m+mf}{74.6}\PY{p}{,}  \PY{l+m+mf}{78.8}\PY{p}{,}  \PY{l+m+mf}{88.0}\PY{p}{,}  \PY{l+m+mf}{74.0}\PY{p}{,}
+     \PY{l+m+mf}{78.0}\PY{p}{,}  \PY{l+m+mf}{76.8}\PY{p}{,}  \PY{l+m+mf}{77.8}\PY{p}{,}  \PY{l+m+mf}{75.8}\PY{p}{,}  \PY{l+m+mf}{69.6}\PY{p}{,}  \PY{l+m+mf}{71.6}\PY{p}{,}  \PY{l+m+mf}{77.4}\PY{p}{,}  \PY{l+m+mf}{70.8}\PY{p}{,}  \PY{l+m+mf}{72.8}\PY{p}{,}  \PY{l+m+mf}{70.6}\PY{p}{,}
+    \PY{l+m+mf}{108.4}\PY{p}{,}  \PY{l+m+mf}{74.2}\PY{p}{,}  \PY{l+m+mf}{68.8}\PY{p}{,}  \PY{l+m+mf}{68.2}\PY{p}{,}  \PY{l+m+mf}{65.0}\PY{p}{,}  \PY{l+m+mf}{69.8}\PY{p}{,}
+\PY{p}{]}\PY{p}{)}
+\PY{n}{sn\PYZus{}1} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{n\PYZus{}1} \PY{o}{/} \PY{n}{t\PYZus{}1}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Messung 2: LiF Feinscan 1. Ordnung (t = 20.0 s, U = 35.0 kV)}
+\PY{n}{t\PYZus{}2} \PY{o}{=} \PY{l+m+mf}{20.0}
+\PY{n}{theta\PYZus{}2} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{arange}\PY{p}{(}\PY{l+m+mf}{9.0}\PY{p}{,} \PY{l+m+mf}{10.91}\PY{p}{,} \PY{l+m+mf}{0.1}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{n\PYZus{}2} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{l+m+mf}{147.5}\PY{p}{,} \PY{l+m+mf}{142.8}\PY{p}{,} \PY{l+m+mf}{166.6}\PY{p}{,} \PY{l+m+mf}{185.1}\PY{p}{,} \PY{l+m+mf}{292.9}\PY{p}{,} \PY{l+m+mf}{170.3}\PY{p}{,} \PY{l+m+mf}{141.9}\PY{p}{,} \PY{l+m+mf}{138.5}\PY{p}{,} \PY{l+m+mf}{143.1}\PY{p}{,} \PY{l+m+mf}{140.9}\PY{p}{,}
+    \PY{l+m+mf}{152.7}\PY{p}{,} \PY{l+m+mf}{148.2}\PY{p}{,} \PY{l+m+mf}{158.5}\PY{p}{,} \PY{l+m+mf}{171.8}\PY{p}{,} \PY{l+m+mf}{201.2}\PY{p}{,} \PY{l+m+mf}{418.2}\PY{p}{,} \PY{l+m+mf}{437.1}\PY{p}{,} \PY{l+m+mf}{123.4}\PY{p}{,} \PY{l+m+mf}{122.3}\PY{p}{,} \PY{l+m+mf}{121.2}\PY{p}{,}
+\PY{p}{]}\PY{p}{)}
+\PY{n}{sn\PYZus{}2} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{n\PYZus{}2} \PY{o}{/} \PY{n}{t\PYZus{}2}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Messung 3: Isochromatenmethode (beta = 7.5 deg, t = 20.0 s)}
+\PY{n}{t\PYZus{}3} \PY{o}{=} \PY{l+m+mf}{20.0}
+\PY{n}{beta\PYZus{}3} \PY{o}{=} \PY{l+m+mf}{7.5}  \PY{c+c1}{\PYZsh{} deg}
+\PY{n}{U\PYZus{}3} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{arange}\PY{p}{(}\PY{l+m+mf}{20.0}\PY{p}{,} \PY{l+m+mf}{35.1}\PY{p}{,} \PY{l+m+mf}{1.0}\PY{p}{)}  \PY{c+c1}{\PYZsh{} kV}
+\PY{n}{n\PYZus{}3} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+      \PY{l+m+mf}{3.2}\PY{p}{,}   \PY{l+m+mf}{5.4}\PY{p}{,}   \PY{l+m+mf}{8.0}\PY{p}{,}  \PY{l+m+mf}{10.1}\PY{p}{,}  \PY{l+m+mf}{15.0}\PY{p}{,}  \PY{l+m+mf}{18.8}\PY{p}{,}  \PY{l+m+mf}{30.9}\PY{p}{,}  \PY{l+m+mf}{43.5}\PY{p}{,}
+     \PY{l+m+mf}{56.9}\PY{p}{,}  \PY{l+m+mf}{67.5}\PY{p}{,}  \PY{l+m+mf}{81.4}\PY{p}{,}  \PY{l+m+mf}{90.5}\PY{p}{,} \PY{l+m+mf}{104.0}\PY{p}{,} \PY{l+m+mf}{116.1}\PY{p}{,} \PY{l+m+mf}{130.3}\PY{p}{,} \PY{l+m+mf}{138.6}\PY{p}{,}
+\PY{p}{]}\PY{p}{)}
+\PY{n}{sn\PYZus{}3} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{n\PYZus{}3} \PY{o}{/} \PY{n}{t\PYZus{}3}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Messung 4: NaCl Übersichtsspektrum (t = 5.0 s, U = 35.0 kV)}
+\PY{n}{t\PYZus{}4} \PY{o}{=} \PY{l+m+mf}{5.0}
+\PY{n}{theta\PYZus{}4} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{round}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{arange}\PY{p}{(}\PY{l+m+mf}{3.0}\PY{p}{,} \PY{l+m+mf}{18.41}\PY{p}{,} \PY{l+m+mf}{0.2}\PY{p}{)}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{n\PYZus{}4} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}
+    \PY{l+m+mf}{116.8}\PY{p}{,} \PY{l+m+mf}{114.2}\PY{p}{,}  \PY{l+m+mf}{99.2}\PY{p}{,} \PY{l+m+mf}{101.2}\PY{p}{,}  \PY{l+m+mf}{95.0}\PY{p}{,} \PY{l+m+mf}{165.0}\PY{p}{,} \PY{l+m+mf}{291.2}\PY{p}{,} \PY{l+m+mf}{362.4}\PY{p}{,} \PY{l+m+mf}{421.4}\PY{p}{,} \PY{l+m+mf}{452.8}\PY{p}{,}
+    \PY{l+m+mf}{469.4}\PY{p}{,} \PY{l+m+mf}{469.2}\PY{p}{,} \PY{l+m+mf}{456.8}\PY{p}{,} \PY{l+m+mf}{477.0}\PY{p}{,} \PY{l+m+mf}{449.4}\PY{p}{,} \PY{l+m+mf}{446.2}\PY{p}{,} \PY{l+m+mf}{421.6}\PY{p}{,} \PY{l+m+mf}{453.8}\PY{p}{,} \PY{l+m+mf}{781.8}\PY{p}{,} \PY{l+m+mf}{706.6}\PY{p}{,}
+    \PY{l+m+mf}{438.4}\PY{p}{,} \PY{l+m+mf}{530.0}\PY{p}{,} \PY{l+m+mf}{1563.8}\PY{p}{,} \PY{l+m+mf}{1376.6}\PY{p}{,} \PY{l+m+mf}{364.8}\PY{p}{,} \PY{l+m+mf}{321.4}\PY{p}{,} \PY{l+m+mf}{299.2}\PY{p}{,} \PY{l+m+mf}{269.2}\PY{p}{,} \PY{l+m+mf}{262.0}\PY{p}{,} \PY{l+m+mf}{239.4}\PY{p}{,}
+    \PY{l+m+mf}{222.0}\PY{p}{,} \PY{l+m+mf}{203.4}\PY{p}{,} \PY{l+m+mf}{185.0}\PY{p}{,} \PY{l+m+mf}{173.2}\PY{p}{,} \PY{l+m+mf}{162.0}\PY{p}{,} \PY{l+m+mf}{138.2}\PY{p}{,} \PY{l+m+mf}{130.8}\PY{p}{,} \PY{l+m+mf}{111.2}\PY{p}{,} \PY{l+m+mf}{105.8}\PY{p}{,} \PY{l+m+mf}{105.8}\PY{p}{,}
+     \PY{l+m+mf}{98.0}\PY{p}{,}  \PY{l+m+mf}{96.4}\PY{p}{,}  \PY{l+m+mf}{82.2}\PY{p}{,}  \PY{l+m+mf}{84.4}\PY{p}{,}  \PY{l+m+mf}{86.2}\PY{p}{,}  \PY{l+m+mf}{75.4}\PY{p}{,}  \PY{l+m+mf}{72.8}\PY{p}{,}  \PY{l+m+mf}{83.2}\PY{p}{,}  \PY{l+m+mf}{78.0}\PY{p}{,}  \PY{l+m+mf}{86.6}\PY{p}{,}
+    \PY{l+m+mf}{119.0}\PY{p}{,} \PY{l+m+mf}{177.8}\PY{p}{,}  \PY{l+m+mf}{92.4}\PY{p}{,}  \PY{l+m+mf}{72.8}\PY{p}{,}  \PY{l+m+mf}{69.6}\PY{p}{,}  \PY{l+m+mf}{74.6}\PY{p}{,}  \PY{l+m+mf}{70.8}\PY{p}{,}  \PY{l+m+mf}{76.6}\PY{p}{,} \PY{l+m+mf}{101.6}\PY{p}{,} \PY{l+m+mf}{354.4}\PY{p}{,}
+    \PY{l+m+mf}{290.4}\PY{p}{,}  \PY{l+m+mf}{72.4}\PY{p}{,}  \PY{l+m+mf}{65.8}\PY{p}{,}  \PY{l+m+mf}{55.0}\PY{p}{,}  \PY{l+m+mf}{57.6}\PY{p}{,}  \PY{l+m+mf}{54.4}\PY{p}{,}  \PY{l+m+mf}{49.2}\PY{p}{,}  \PY{l+m+mf}{56.2}\PY{p}{,}  \PY{l+m+mf}{52.8}\PY{p}{,}  \PY{l+m+mf}{52.0}\PY{p}{,}
+     \PY{l+m+mf}{49.0}\PY{p}{,}  \PY{l+m+mf}{51.4}\PY{p}{,}  \PY{l+m+mf}{45.2}\PY{p}{,}  \PY{l+m+mf}{48.6}\PY{p}{,}  \PY{l+m+mf}{47.6}\PY{p}{,}  \PY{l+m+mf}{42.6}\PY{p}{,}  \PY{l+m+mf}{41.4}\PY{p}{,}  \PY{l+m+mf}{38.8}\PY{p}{,}
+\PY{p}{]}\PY{p}{)}
+\PY{n}{sn\PYZus{}4} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{n\PYZus{}4} \PY{o}{/} \PY{n}{t\PYZus{}4}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Datenpunkte: M1=}\PY{l+s+si}{\PYZob{}}\PY{n+nb}{len}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, M2=}\PY{l+s+si}{\PYZob{}}\PY{n+nb}{len}\PY{p}{(}\PY{n}{theta\PYZus{}2}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, M3=}\PY{l+s+si}{\PYZob{}}\PY{n+nb}{len}\PY{p}{(}\PY{n}{U\PYZus{}3}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, M4=}\PY{l+s+si}{\PYZob{}}\PY{n+nb}{len}\PY{p}{(}\PY{n}{theta\PYZus{}4}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Datenpunkte: M1=96, M2=20, M3=16, M4=78
+    \end{Verbatim}
+
+    \hypertarget{aufgabe-i}{%
+\subsubsection{Aufgabe I}\label{aufgabe-i}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{36}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{c+c1}{\PYZsh{} Geradenanpassung an abfallenden Untergrund [3.0, 5.4] und Bremsstrahlungsanstieg [5.4, 6.8]}
+\PY{n}{mask\PYZus{}bg1} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{3.0}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{5.4}\PY{p}{)}
+\PY{n}{mask\PYZus{}rs1} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{5.4}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{6.8}\PY{p}{)}
+
+\PY{n}{p\PYZus{}bg1}\PY{p}{,} \PY{n}{cov\PYZus{}bg1} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{lin\PYZus{}func}\PY{p}{,} \PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+\PY{n}{p\PYZus{}rs1}\PY{p}{,} \PY{n}{cov\PYZus{}rs1} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{lin\PYZus{}func}\PY{p}{,} \PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+\PY{n}{chi2\PYZus{}bg1} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{p}{(}\PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}bg1}\PY{p}{)}\PY{p}{)} \PY{o}{/} \PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}bg1}\PY{p}{]}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)} \PY{o}{/} \PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{n}{mask\PYZus{}bg1}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{chi2\PYZus{}rs1} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{p}{(}\PY{p}{(}\PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}rs1}\PY{p}{)}\PY{p}{)} \PY{o}{/} \PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}rs1}\PY{p}{]}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)} \PY{o}{/} \PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sum}\PY{p}{(}\PY{n}{mask\PYZus{}rs1}\PY{p}{)} \PY{o}{\PYZhy{}} \PY{l+m+mi}{2}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Schnittpunkt mit Gaußscher Fehlerfortpflanzung inkl. Kovarianz}
+\PY{n}{m\PYZus{}b}\PY{p}{,} \PY{n}{b\PYZus{}b} \PY{o}{=} \PY{n}{p\PYZus{}bg1}
+\PY{n}{m\PYZus{}r}\PY{p}{,} \PY{n}{b\PYZus{}r} \PY{o}{=} \PY{n}{p\PYZus{}rs1}
+\PY{n}{dm} \PY{o}{=} \PY{n}{m\PYZus{}r} \PY{o}{\PYZhy{}} \PY{n}{m\PYZus{}b}
+\PY{n}{theta\PYZus{}gr} \PY{o}{=} \PY{p}{(}\PY{n}{b\PYZus{}b} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}r}\PY{p}{)} \PY{o}{/} \PY{n}{dm}
+\PY{n}{J\PYZus{}r} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{b\PYZus{}b} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}r}\PY{p}{)} \PY{o}{/} \PY{n}{dm} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{dm}\PY{p}{]}\PY{p}{)}
+\PY{n}{J\PYZus{}b} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{(}\PY{n}{b\PYZus{}b} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}r}\PY{p}{)} \PY{o}{/} \PY{n}{dm} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{,}   \PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{dm}\PY{p}{]}\PY{p}{)}
+\PY{n}{s\PYZus{}theta\PYZus{}gr} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{J\PYZus{}r} \PY{o}{@} \PY{n}{cov\PYZus{}rs1} \PY{o}{@} \PY{n}{J\PYZus{}r} \PY{o}{+} \PY{n}{J\PYZus{}b} \PY{o}{@} \PY{n}{cov\PYZus{}bg1} \PY{o}{@} \PY{n}{J\PYZus{}b}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Grenzwellenlänge, Plancksches Wirkungsquantum und 2. Ordnung}
+\PY{n}{lam\PYZus{}gr} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{)}\PY{p}{)}
+\PY{n}{s\PYZus{}lam\PYZus{}gr} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{cos}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{)}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{s\PYZus{}theta\PYZus{}gr}\PY{p}{)}
+
+\PY{n}{h\PYZus{}I} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{n}{U\PYZus{}1} \PY{o}{*} \PY{n}{lam\PYZus{}gr} \PY{o}{/} \PY{n}{C\PYZus{}0}
+\PY{n}{s\PYZus{}h\PYZus{}I} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{n}{U\PYZus{}1} \PY{o}{*} \PY{n}{s\PYZus{}lam\PYZus{}gr} \PY{o}{/} \PY{n}{C\PYZus{}0}
+
+\PY{n}{theta\PYZus{}gr2} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{rad2deg}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{arcsin}\PY{p}{(}\PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{)}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+\PY{n}{s\PYZus{}theta\PYZus{}gr2} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{rad2deg}\PY{p}{(}
+    \PY{p}{(}\PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{cos}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{)}\PY{p}{)} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mf}{1.0} \PY{o}{\PYZhy{}} \PY{p}{(}\PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{)}\PY{p}{)}\PY{p}{)} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{)}\PY{p}{)}
+    \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{s\PYZus{}theta\PYZus{}gr}\PY{p}{)}
+\PY{p}{)}
+
+\PY{n}{lam\PYZus{}gr\PYZus{}lit} \PY{o}{=} \PY{n}{H\PYZus{}LIT} \PY{o}{*} \PY{n}{C\PYZus{}0} \PY{o}{/} \PY{p}{(}\PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{n}{U\PYZus{}1}\PY{p}{)}
+\PY{n}{theta\PYZus{}gr\PYZus{}lit} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{rad2deg}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{arcsin}\PY{p}{(}\PY{n}{lam\PYZus{}gr\PYZus{}lit} \PY{o}{/} \PY{p}{(}\PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Untergrund [3.0..5.4]: m = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{m\PYZus{}b}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}bg1}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1/deg, }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{b = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{b\PYZus{}b}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}bg1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1 (chi2/ndf = }\PY{l+s+si}{\PYZob{}}\PY{n}{chi2\PYZus{}bg1}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Anstieg    [5.4..6.8]: m = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{m\PYZus{}r}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}rs1}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1/deg, }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{b = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{b\PYZus{}r}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}rs1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1 (chi2/ndf = }\PY{l+s+si}{\PYZob{}}\PY{n}{chi2\PYZus{}rs1}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{theta\PYZus{}gr   = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}theta\PYZus{}gr}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{theta\PYZus{}gr\PYZus{}lit}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lambda\PYZus{}gr  = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}gr}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}lam\PYZus{}gr}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{lam\PYZus{}gr\PYZus{}lit}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{h (Aufg.I) = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{h\PYZus{}I}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}h\PYZus{}I}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{) * 10\PYZca{}\PYZhy{}34 J s  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{H\PYZus{}LIT}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ * 10\PYZca{}\PYZhy{}34 J s)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Abweichung zu Lit.: }\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{h\PYZus{}I}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{n}{H\PYZus{}LIT}\PY{p}{)}\PY{o}{/}\PY{n}{s\PYZus{}h\PYZus{}I}\PY{l+s+si}{:}\PY{l+s+s2}{+.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma (}\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{h\PYZus{}I}\PY{o}{/}\PY{n}{H\PYZus{}LIT}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{l+m+mi}{1}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}\PY{l+s+si}{:}\PY{l+s+s2}{+.1f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ \PYZpc{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{theta\PYZus{}gr,2 = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{theta\PYZus{}gr2}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}theta\PYZus{}gr2}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Plot Aufgabe I: Übersicht + Zoom auf Kante}
+\PY{n}{fig}\PY{p}{,} \PY{p}{(}\PY{n}{ax1}\PY{p}{,} \PY{n}{ax2}\PY{p}{)} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{,} \PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{11.5}\PY{p}{,} \PY{l+m+mf}{4.4}\PY{p}{)}\PY{p}{,} \PY{n}{gridspec\PYZus{}kw}\PY{o}{=}\PY{p}{\PYZob{}}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{width\PYZus{}ratios}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{p}{[}\PY{l+m+mf}{1.35}\PY{p}{,} \PY{l+m+mf}{1.0}\PY{p}{]}\PY{p}{\PYZcb{}}\PY{p}{)}
+
+\PY{n}{ax1}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{,} \PY{n}{n\PYZus{}1}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}1}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{2}\PY{p}{,}
+             \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Messdaten (LiF, \PYZdl{}t=5}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{axvline}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.2}\PY{p}{,}
+            \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta\PYZus{}}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+s2}{gr}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{ = }\PY{l+s+si}{\PYZob{}}\PY{n}{theta\PYZus{}gr}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{axvline}\PY{p}{(}\PY{n}{theta\PYZus{}gr2}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}27ae60}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}.}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.2}\PY{p}{,}
+            \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Beginn 2. Ord.: \PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta\PYZus{}}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+s2}{gr}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{,2}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{ = }\PY{l+s+si}{\PYZob{}}\PY{n}{theta\PYZus{}gr2}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{9.4}\PY{p}{,} \PY{l+m+mi}{260}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{7.2}\PY{p}{,} \PY{l+m+mi}{310}\PY{p}{)}\PY{p}{,}
+             \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{9}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{10.6}\PY{p}{,} \PY{l+m+mi}{466}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{11.5}\PY{p}{,} \PY{l+m+mi}{325}\PY{p}{)}\PY{p}{,}
+             \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{9}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{18.6}\PY{p}{,} \PY{l+m+mi}{88}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{15.5}\PY{p}{,} \PY{l+m+mi}{165}\PY{p}{)}\PY{p}{,}
+             \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{9}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{21.0}\PY{p}{,} \PY{l+m+mf}{108.4}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{17.6}\PY{p}{,} \PY{l+m+mi}{220}\PY{p}{)}\PY{p}{,}
+             \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{9}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Glanzwinkel \PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{vartheta\PYZdl{} [\PYZdl{}\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{LiF\PYZhy{}Übersichtsspektrum (\PYZdl{}U = 35}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}kV\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper right}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Zoom auf kurzwellige Grenze}
+\PY{n}{mask\PYZus{}z} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{3.0}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{7.6}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}z}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}z}\PY{p}{]}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}z}\PY{p}{]}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{4}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mf}{2.5}\PY{p}{,}
+             \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Messwerte}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{x\PYZus{}bg\PYZus{}plot} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{3.0}\PY{p}{,} \PY{l+m+mf}{5.9}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+\PY{n}{x\PYZus{}rs\PYZus{}plot} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{5.0}\PY{p}{,} \PY{l+m+mf}{7.0}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}bg\PYZus{}plot}\PY{p}{,} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}bg\PYZus{}plot}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}bg1}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}e67e22}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.8}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Untergrund\PYZhy{}Fit}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}rs\PYZus{}plot}\PY{p}{,} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}rs\PYZus{}plot}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}rs1}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.8}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Anstiegs\PYZhy{}Fit}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{y\PYZus{}gr} \PY{o}{=} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}rs1}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,} \PY{n}{y\PYZus{}gr}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{s}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{7}\PY{p}{,} \PY{n}{zorder}\PY{o}{=}\PY{l+m+mi}{5}\PY{p}{,}
+         \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta\PYZus{}}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+s2}{gr}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{ = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}theta\PYZus{}gr}\PY{p}{)}\PY{o}{.}\PY{n}{replace}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{+/\PYZhy{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,}\PY{+w}{ }\PY{l+s+s1}{\PYZsq{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s1}{pm}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{)\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{axvline}\PY{p}{(}\PY{n}{theta\PYZus{}gr}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{:}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.0}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Glanzwinkel \PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{vartheta\PYZdl{} [\PYZdl{}\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Extrapolation der kurzwelligen Grenze}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper right}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{8.5}\PY{p}{)}
+
+\PY{n}{plt}\PY{o}{.}\PY{n}{tight\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lif\PYZus{}spektrum.pdf}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lif\PYZus{}spektrum.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Untergrund [3.0..5.4]: m = -37.0 +/- 2.0 s\^{}-1/deg, b = 295 +/- 9 s\^{}-1 (chi2/ndf
+= 0.88)
+Anstieg    [5.4..6.8]: m = 28 +/- 4 s\^{}-1/deg, b = -52 +/- 23 s\^{}-1 (chi2/ndf =
+1.03)
+theta\_gr   = 5.32 +/- 0.07 deg  (Lit.: 5.05 deg)
+lambda\_gr  = 37.3 +/- 0.5 pm  (Lit.: 35.42 pm)
+h (Aufg.I) = (6.98 +/- 0.09) * 10\^{}-34 J s  (Lit.: 6.626 * 10\^{}-34 J s)
+Abweichung zu Lit.: +4.44 sigma (+5.4 \%)
+theta\_gr,2 = 10.68 +/- 0.13 deg
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V255_files/V255_5_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \hypertarget{aufgabe-ii-charakteristische-k_alpha--und-k_beta-linien-am-lif-kristall}{%
+\subsubsection{\texorpdfstring{Aufgabe II: Charakteristische \(K_\alpha\)-
+und \(K_\beta\)-Linien am
+LiF-Kristall}{Aufgabe II: Charakteristische K\_\textbackslash alpha- und K\_\textbackslash beta-Linien am LiF-Kristall}}\label{aufgabe-ii-charakteristische-k_alpha--und-k_beta-linien-am-lif-kristall}}
+
+Die Linien 1. Ordnung werden aus dem hochaufgelösten Feinscan
+(\(\Delta\vartheta = 0.1^\circ\), \(t = 20\,\text{s}\)) mittels
+Gauß-Anpassung mit linearem Untergrund bestimmt. Da die Schrittweite
+\(\Delta\vartheta = 0.1^\circ\) vergleichbar mit der Linienbreite ist,
+wird zum rein statistischen Fitfehler die halbe Schrittweite
+\(\sigma_{\vartheta,\text{sys}} = 0.05^\circ\) quadratisch addiert.
+
+Die Linien 2. Ordnung werden aus dem LiF-Übersichtsspektrum
+(\(\Delta\vartheta = 0.2^\circ\), \(t = 5\,\text{s}\)) anhand der Maxima
+bei \(18.6^\circ\) (\(K_\beta\)) und \(21.0^\circ\) (\(K_\alpha\)) mit
+\(\sigma_\vartheta = \Delta\vartheta / 2 = 0.10^\circ\) bestimmt.
+
+Zusätzlich wird die \textbf{Halbwertsbreite (FWHM)} der
+\(K_\alpha\)-Linie in 1. Ordnung sowohl direkt aus den Messdaten
+(lineare Interpolation bei halber Höhe über dem Untergrund) als auch aus
+der Gauß-Anpassung bestimmt.
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{37}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{c+c1}{\PYZsh{} 1. Ordnung aus Feinscan}
+\PY{n}{mask\PYZus{}kb1} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{9.0}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{9.9}\PY{p}{)}
+\PY{n}{mask\PYZus{}ka1} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{9.8}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{10.9}\PY{p}{)}
+
+\PY{n}{p\PYZus{}kb1}\PY{p}{,} \PY{n}{cov\PYZus{}kb1} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{gauss\PYZus{}bg}\PY{p}{,} \PY{n}{theta\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}kb1}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}kb1}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mf}{150.0}\PY{p}{,} \PY{l+m+mf}{9.4}\PY{p}{,} \PY{l+m+mf}{0.08}\PY{p}{,} \PY{l+m+mf}{140.0}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}kb1}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+\PY{n}{p\PYZus{}ka1}\PY{p}{,} \PY{n}{cov\PYZus{}ka1} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{gauss\PYZus{}bg}\PY{p}{,} \PY{n}{theta\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}ka1}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}ka1}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{p0}\PY{o}{=}\PY{p}{[}\PY{l+m+mf}{350.0}\PY{p}{,} \PY{l+m+mf}{10.55}\PY{p}{,} \PY{l+m+mf}{0.08}\PY{p}{,} \PY{l+m+mf}{135.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{10.0}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}ka1}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+\PY{n}{th\PYZus{}kb1}\PY{p}{,} \PY{n}{sth\PYZus{}kb1} \PY{o}{=} \PY{n}{p\PYZus{}kb1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{hypot}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}kb1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{,} \PY{l+m+mf}{0.05}\PY{p}{)}
+\PY{n}{th\PYZus{}ka1}\PY{p}{,} \PY{n}{sth\PYZus{}ka1} \PY{o}{=} \PY{n}{p\PYZus{}ka1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{hypot}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}ka1}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{,} \PY{l+m+mf}{0.05}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} 2. Ordnung aus Übersichtsspektrum (Peak\PYZhy{}Maximum +/\PYZhy{} halbe Schrittweite)}
+\PY{n}{th\PYZus{}kb2}\PY{p}{,} \PY{n}{sth\PYZus{}kb2} \PY{o}{=} \PY{l+m+mf}{18.6}\PY{p}{,} \PY{l+m+mf}{0.10}
+\PY{n}{th\PYZus{}ka2}\PY{p}{,} \PY{n}{sth\PYZus{}ka2} \PY{o}{=} \PY{l+m+mf}{21.0}\PY{p}{,} \PY{l+m+mf}{0.10}
+
+\PY{c+c1}{\PYZsh{} Wellenlängen aus Bragg\PYZhy{}Gleichung: lambda = 2 d sin(theta) / n}
+\PY{k}{def}\PY{+w}{ }\PY{n+nf}{calc\PYZus{}lambda}\PY{p}{(}\PY{n}{th\PYZus{}deg}\PY{p}{,} \PY{n}{sth\PYZus{}deg}\PY{p}{,} \PY{n}{n\PYZus{}ord}\PY{p}{)}\PY{p}{:}
+    \PY{n}{lam} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{th\PYZus{}deg}\PY{p}{)}\PY{p}{)} \PY{o}{/} \PY{n}{n\PYZus{}ord}
+    \PY{n}{slam} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{cos}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{th\PYZus{}deg}\PY{p}{)}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{sth\PYZus{}deg}\PY{p}{)} \PY{o}{/} \PY{n}{n\PYZus{}ord}
+    \PY{k}{return} \PY{n}{lam}\PY{p}{,} \PY{n}{slam}
+
+\PY{n}{lam\PYZus{}kb1}\PY{p}{,} \PY{n}{slam\PYZus{}kb1} \PY{o}{=} \PY{n}{calc\PYZus{}lambda}\PY{p}{(}\PY{n}{th\PYZus{}kb1}\PY{p}{,} \PY{n}{sth\PYZus{}kb1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{lam\PYZus{}ka1}\PY{p}{,} \PY{n}{slam\PYZus{}ka1} \PY{o}{=} \PY{n}{calc\PYZus{}lambda}\PY{p}{(}\PY{n}{th\PYZus{}ka1}\PY{p}{,} \PY{n}{sth\PYZus{}ka1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{)}
+\PY{n}{lam\PYZus{}kb2}\PY{p}{,} \PY{n}{slam\PYZus{}kb2} \PY{o}{=} \PY{n}{calc\PYZus{}lambda}\PY{p}{(}\PY{n}{th\PYZus{}kb2}\PY{p}{,} \PY{n}{sth\PYZus{}kb2}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{lam\PYZus{}ka2}\PY{p}{,} \PY{n}{slam\PYZus{}ka2} \PY{o}{=} \PY{n}{calc\PYZus{}lambda}\PY{p}{(}\PY{n}{th\PYZus{}ka2}\PY{p}{,} \PY{n}{sth\PYZus{}ka2}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Gewichtete Mittelwerte über 1. und 2. Ordnung (für Aufgabe IV)}
+\PY{n}{lam\PYZus{}kb\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}kb\PYZus{}mean} \PY{o}{=} \PY{n}{weighted\PYZus{}mean}\PY{p}{(}\PY{p}{[}\PY{n}{lam\PYZus{}kb1}\PY{p}{,} \PY{n}{lam\PYZus{}kb2}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{n}{slam\PYZus{}kb1}\PY{p}{,} \PY{n}{slam\PYZus{}kb2}\PY{p}{]}\PY{p}{)}
+\PY{n}{lam\PYZus{}ka\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}ka\PYZus{}mean} \PY{o}{=} \PY{n}{weighted\PYZus{}mean}\PY{p}{(}\PY{p}{[}\PY{n}{lam\PYZus{}ka1}\PY{p}{,} \PY{n}{lam\PYZus{}ka2}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{n}{slam\PYZus{}ka1}\PY{p}{,} \PY{n}{slam\PYZus{}ka2}\PY{p}{]}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Halbwertsbreite (FWHM) von K\PYZus{}alpha 1. Ordnung}
+\PY{c+c1}{\PYZsh{} 1) Direkt aus Messdaten (Untergrund links/rechts gemittelt)}
+\PY{n}{bg\PYZus{}ka} \PY{o}{=} \PY{l+m+mf}{0.5} \PY{o}{*} \PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{mean}\PY{p}{(}\PY{n}{n\PYZus{}2}\PY{p}{[}\PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{9.7}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{10.0}\PY{p}{)}\PY{p}{]}\PY{p}{)} \PY{o}{+}
+               \PY{n}{np}\PY{o}{.}\PY{n}{mean}\PY{p}{(}\PY{n}{n\PYZus{}2}\PY{p}{[}\PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{10.7}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}2} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{10.9}\PY{p}{)}\PY{p}{]}\PY{p}{)}\PY{p}{)}
+\PY{n}{n\PYZus{}max\PYZus{}ka} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{max}\PY{p}{(}\PY{n}{n\PYZus{}2}\PY{p}{[}\PY{n}{mask\PYZus{}ka1}\PY{p}{]}\PY{p}{)}
+\PY{n}{n\PYZus{}half\PYZus{}ka} \PY{o}{=} \PY{n}{bg\PYZus{}ka} \PY{o}{+} \PY{l+m+mf}{0.5} \PY{o}{*} \PY{p}{(}\PY{n}{n\PYZus{}max\PYZus{}ka} \PY{o}{\PYZhy{}} \PY{n}{bg\PYZus{}ka}\PY{p}{)}
+\PY{c+c1}{\PYZsh{} Lineare Interpolation zwischen 10.4 (201.2) \PYZhy{}\PYZgt{} 10.5 (418.2) und 10.6 (437.1) \PYZhy{}\PYZgt{} 10.7 (123.4)}
+\PY{n}{th\PYZus{}left} \PY{o}{=} \PY{l+m+mf}{10.4} \PY{o}{+} \PY{p}{(}\PY{n}{n\PYZus{}half\PYZus{}ka} \PY{o}{\PYZhy{}} \PY{l+m+mf}{201.2}\PY{p}{)} \PY{o}{/} \PY{p}{(}\PY{l+m+mf}{418.2} \PY{o}{\PYZhy{}} \PY{l+m+mf}{201.2}\PY{p}{)} \PY{o}{*} \PY{l+m+mf}{0.1}
+\PY{n}{th\PYZus{}right} \PY{o}{=} \PY{l+m+mf}{10.6} \PY{o}{+} \PY{p}{(}\PY{l+m+mf}{437.1} \PY{o}{\PYZhy{}} \PY{n}{n\PYZus{}half\PYZus{}ka}\PY{p}{)} \PY{o}{/} \PY{p}{(}\PY{l+m+mf}{437.1} \PY{o}{\PYZhy{}} \PY{l+m+mf}{123.4}\PY{p}{)} \PY{o}{*} \PY{l+m+mf}{0.1}
+\PY{n}{fwhm\PYZus{}dir} \PY{o}{=} \PY{n}{th\PYZus{}right} \PY{o}{\PYZhy{}} \PY{n}{th\PYZus{}left}
+\PY{n}{sfwhm\PYZus{}dir} \PY{o}{=} \PY{l+m+mf}{0.05}  \PY{c+c1}{\PYZsh{} Schrittweitenunsicherheit}
+\PY{n}{dlam\PYZus{}fwhm} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{cos}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{th\PYZus{}ka1}\PY{p}{)}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{fwhm\PYZus{}dir}\PY{p}{)}
+\PY{n}{sdlam\PYZus{}fwhm} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{cos}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{th\PYZus{}ka1}\PY{p}{)}\PY{p}{)} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{sfwhm\PYZus{}dir}\PY{p}{)}
+\PY{n}{E\PYZus{}ka1} \PY{o}{=} \PY{n}{H\PYZus{}LIT} \PY{o}{*} \PY{n}{C\PYZus{}0} \PY{o}{/} \PY{p}{(}\PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{n}{lam\PYZus{}ka1}\PY{p}{)}  \PY{c+c1}{\PYZsh{} eV}
+\PY{n}{dE\PYZus{}fwhm} \PY{o}{=} \PY{n}{E\PYZus{}ka1} \PY{o}{*} \PY{p}{(}\PY{n}{dlam\PYZus{}fwhm} \PY{o}{/} \PY{n}{lam\PYZus{}ka1}\PY{p}{)}
+\PY{n}{sdE\PYZus{}fwhm} \PY{o}{=} \PY{n}{E\PYZus{}ka1} \PY{o}{*} \PY{p}{(}\PY{n}{sdlam\PYZus{}fwhm} \PY{o}{/} \PY{n}{lam\PYZus{}ka1}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} 2) Aus Gauß\PYZhy{}Fit (zum Vergleich)}
+\PY{n}{fwhm\PYZus{}gauss} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{log}\PY{p}{(}\PY{l+m+mf}{2.0}\PY{p}{)}\PY{p}{)} \PY{o}{*} \PY{n+nb}{abs}\PY{p}{(}\PY{n}{p\PYZus{}ka1}\PY{p}{[}\PY{l+m+mi}{2}\PY{p}{]}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}beta  (1. Ord.): theta = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{th\PYZus{}kb1}\PY{p}{,}\PY{+w}{ }\PY{n}{sth\PYZus{}kb1}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg \PYZhy{}\PYZgt{} lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}kb1}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}kb1}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: 63.1 pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}alpha (1. Ord.): theta = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{th\PYZus{}ka1}\PY{p}{,}\PY{+w}{ }\PY{n}{sth\PYZus{}ka1}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg \PYZhy{}\PYZgt{} lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}ka1}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}ka1}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: 71.1 pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}beta  (2. Ord.): theta = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{th\PYZus{}kb2}\PY{p}{,}\PY{+w}{ }\PY{n}{sth\PYZus{}kb2}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg \PYZhy{}\PYZgt{} lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}kb2}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}kb2}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: 63.1 pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}alpha (2. Ord.): theta = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{th\PYZus{}ka2}\PY{p}{,}\PY{+w}{ }\PY{n}{sth\PYZus{}ka2}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg \PYZhy{}\PYZgt{} lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}ka2}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}ka2}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: 71.1 pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Mittel K\PYZus{}beta : lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}kb\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}kb\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Mittel K\PYZus{}alpha: lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{lam\PYZus{}ka\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{slam\PYZus{}ka\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{FWHM K\PYZus{}alpha (1. Ord., direkt): }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{fwhm\PYZus{}dir}\PY{p}{,}\PY{+w}{ }\PY{n}{sfwhm\PYZus{}dir}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg  }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{(Delta lambda = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{dlam\PYZus{}fwhm}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{sdlam\PYZus{}fwhm}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm, }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Delta E = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{dE\PYZus{}fwhm}\PY{o}{*}\PY{l+m+mf}{1e\PYZhy{}3}\PY{p}{,}\PY{+w}{ }\PY{n}{sdE\PYZus{}fwhm}\PY{o}{*}\PY{l+m+mf}{1e\PYZhy{}3}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ keV)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{FWHM K\PYZus{}alpha (Gauß\PYZhy{}Fit zum Vergleich): }\PY{l+s+si}{\PYZob{}}\PY{n}{fwhm\PYZus{}gauss}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Plot Aufgabe II: links Feinscan 1. Ord., rechts Übersicht 2. Ord.}
+\PY{n}{fig}\PY{p}{,} \PY{p}{(}\PY{n}{ax1}\PY{p}{,} \PY{n}{ax2}\PY{p}{)} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{,} \PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{11.5}\PY{p}{,} \PY{l+m+mf}{4.4}\PY{p}{)}\PY{p}{)}
+
+\PY{n}{ax1}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{theta\PYZus{}2}\PY{p}{,} \PY{n}{n\PYZus{}2}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}2}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mf}{4.5}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mf}{2.5}\PY{p}{,}
+             \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Feinscan (\PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{Delta}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta=0.1\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}, \PYZdl{}t=20}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{x\PYZus{}kb\PYZus{}p} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{9.0}\PY{p}{,} \PY{l+m+mf}{9.9}\PY{p}{,} \PY{l+m+mi}{200}\PY{p}{)}
+\PY{n}{x\PYZus{}ka\PYZus{}p} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{9.8}\PY{p}{,} \PY{l+m+mf}{10.9}\PY{p}{,} \PY{l+m+mi}{200}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}kb\PYZus{}p}\PY{p}{,} \PY{n}{gauss\PYZus{}bg}\PY{p}{(}\PY{n}{x\PYZus{}kb\PYZus{}p}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}kb1}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}e67e22}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.8}\PY{p}{,}
+         \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gauß\PYZhy{}Fit \PYZdl{}K\PYZus{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{}: \PYZdl{}}\PY{l+s+si}{\PYZob{}}\PY{n}{th\PYZus{}kb1}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}ka\PYZus{}p}\PY{p}{,} \PY{n}{gauss\PYZus{}bg}\PY{p}{(}\PY{n}{x\PYZus{}ka\PYZus{}p}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}ka1}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.8}\PY{p}{,}
+         \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Gauß\PYZhy{}Fit \PYZdl{}K\PYZus{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{}: \PYZdl{}}\PY{l+s+si}{\PYZob{}}\PY{n}{th\PYZus{}ka1}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{c+c1}{\PYZsh{} FWHM\PYZhy{}Pfeil}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{hlines}\PY{p}{(}\PY{n}{n\PYZus{}half\PYZus{}ka}\PY{p}{,} \PY{n}{th\PYZus{}left}\PY{p}{,} \PY{n}{th\PYZus{}right}\PY{p}{,} \PY{n}{colors}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}27ae60}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{2.2}\PY{p}{,} \PY{n}{zorder}\PY{o}{=}\PY{l+m+mi}{6}\PY{p}{,}
+           \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{FWHM(\PYZdl{}K\PYZus{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{}) \PYZdl{}= }\PY{l+s+si}{\PYZob{}}\PY{n}{fwhm\PYZus{}dir}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{p}{[}\PY{n}{th\PYZus{}left}\PY{p}{,} \PY{n}{th\PYZus{}right}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{n}{n\PYZus{}half\PYZus{}ka}\PY{p}{,} \PY{n}{n\PYZus{}half\PYZus{}ka}\PY{p}{]}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{|}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}27ae60}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{10}\PY{p}{,} \PY{n}{mew}\PY{o}{=}\PY{l+m+mi}{2}\PY{p}{,} \PY{n}{zorder}\PY{o}{=}\PY{l+m+mi}{6}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Glanzwinkel \PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{vartheta\PYZdl{} [\PYZdl{}\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{LiF 1. Ordnung: \PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{}\PYZhy{} und \PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{}\PYZhy{}Linien (Feinscan)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax1}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper left}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{8.8}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Rechts: 2. Ordnung aus Übersichtsspektrum}
+\PY{n}{mask\PYZus{}2nd} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{17.4}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}1} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{22.0}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{theta\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}2nd}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}2nd}\PY{p}{]}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}1}\PY{p}{[}\PY{n}{mask\PYZus{}2nd}\PY{p}{]}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{4}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.0}\PY{p}{,}
+             \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mf}{1.0}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mf}{2.5}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Übersichtsscan (\PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{Delta}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta=0.2\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}, \PYZdl{}t=5}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{axvline}\PY{p}{(}\PY{n}{th\PYZus{}kb2}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}e67e22}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.4}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (2. Ord.): \PYZdl{}}\PY{l+s+si}{\PYZob{}}\PY{n}{th\PYZus{}kb2}\PY{l+s+si}{:}\PY{l+s+s2}{.1f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{axvline}\PY{p}{(}\PY{n}{th\PYZus{}ka2}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.4}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (2. Ord.): \PYZdl{}}\PY{l+s+si}{\PYZob{}}\PY{n}{th\PYZus{}ka2}\PY{l+s+si}{:}\PY{l+s+s2}{.1f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Glanzwinkel \PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{vartheta\PYZdl{} [\PYZdl{}\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{LiF 2. Ordnung: \PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{}\PYZhy{} und \PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{}\PYZhy{}Linien}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax2}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper left}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{8.8}\PY{p}{)}
+
+\PY{n}{plt}\PY{o}{.}\PY{n}{tight\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lif\PYZus{}linien.pdf}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lif\PYZus{}linien.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+K\_beta  (1. Ord.): theta = 9.39 +/- 0.06 deg -> lambda = 65.7 +/- 0.4 pm  (Lit.:
+63.1 pm)
+K\_alpha (1. Ord.): theta = 10.55 +/- 0.06 deg -> lambda = 73.7 +/- 0.4 pm
+(Lit.: 71.1 pm)
+K\_beta  (2. Ord.): theta = 18.60 +/- 0.10 deg -> lambda = 64.2 +/- 0.4 pm
+(Lit.: 63.1 pm)
+K\_alpha (2. Ord.): theta = 21.00 +/- 0.10 deg -> lambda = 72.2 +/- 0.4 pm
+(Lit.: 71.1 pm)
+Mittel K\_beta : lambda = 64.96 +/- 0.25 pm
+Mittel K\_alpha: lambda = 72.91 +/- 0.24 pm
+FWHM K\_alpha (1. Ord., direkt): 0.21 +/- 0.05 deg  (Delta lambda = 1.5 +/- 0.4
+pm, Delta E = 0.33 +/- 0.08 keV)
+FWHM K\_alpha (Gauß-Fit zum Vergleich): 0.150 deg
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V255_files/V255_7_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \hypertarget{aufgabe-3}{%
+\subsubsection{Aufgabe 3:}\label{aufgabe-3}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{38}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{mask\PYZus{}iso\PYZus{}r} \PY{o}{=} \PY{n}{U\PYZus{}3} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{l+m+mf}{25.0}
+\PY{n}{mask\PYZus{}iso\PYZus{}b} \PY{o}{=} \PY{n}{U\PYZus{}3} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{l+m+mf}{24.0}
+
+\PY{n}{p\PYZus{}iso}\PY{p}{,} \PY{n}{cov\PYZus{}iso} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{lin\PYZus{}func}\PY{p}{,} \PY{n}{U\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,}
+                           \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+\PY{n}{p\PYZus{}isob}\PY{p}{,} \PY{n}{cov\PYZus{}isob} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{lin\PYZus{}func}\PY{p}{,} \PY{n}{U\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,}
+                             \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+
+
+\PY{c+c1}{\PYZsh{} Extrapolation auf n = 0}
+\PY{n}{m\PYZus{}i}\PY{p}{,} \PY{n}{b\PYZus{}i} \PY{o}{=} \PY{n}{p\PYZus{}iso}
+\PY{n}{U\PYZus{}ein} \PY{o}{=} \PY{o}{\PYZhy{}}\PY{n}{b\PYZus{}i} \PY{o}{/} \PY{n}{m\PYZus{}i}
+\PY{n}{J\PYZus{}u} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{n}{b\PYZus{}i} \PY{o}{/} \PY{n}{m\PYZus{}i} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{m\PYZus{}i}\PY{p}{]}\PY{p}{)}
+\PY{n}{s\PYZus{}U\PYZus{}ein} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{J\PYZus{}u} \PY{o}{@} \PY{n}{cov\PYZus{}iso} \PY{o}{@} \PY{n}{J\PYZus{}u}\PY{p}{)}
+
+\PY{n}{lam\PYZus{}75} \PY{o}{=} \PY{l+m+mf}{2.0} \PY{o}{*} \PY{n}{D\PYZus{}LIF} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{beta\PYZus{}3}\PY{p}{)}\PY{p}{)}
+\PY{n}{h\PYZus{}III} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{p}{(}\PY{n}{U\PYZus{}ein} \PY{o}{*} \PY{l+m+mf}{1e3}\PY{p}{)} \PY{o}{*} \PY{n}{lam\PYZus{}75} \PY{o}{/} \PY{n}{C\PYZus{}0}
+\PY{n}{sh\PYZus{}III\PYZus{}stat} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{p}{(}\PY{n}{s\PYZus{}U\PYZus{}ein} \PY{o}{*} \PY{l+m+mf}{1e3}\PY{p}{)} \PY{o}{*} \PY{n}{lam\PYZus{}75} \PY{o}{/} \PY{n}{C\PYZus{}0}
+\PY{c+c1}{\PYZsh{} Systematischer Fehler durch Winkeljustage sigma\PYZus{}beta = 0.1 deg}
+\PY{n}{s\PYZus{}beta\PYZus{}sys} \PY{o}{=} \PY{l+m+mf}{0.1}
+\PY{n}{sh\PYZus{}III\PYZus{}sys} \PY{o}{=} \PY{n}{h\PYZus{}III} \PY{o}{*} \PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{s\PYZus{}beta\PYZus{}sys}\PY{p}{)} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{tan}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{beta\PYZus{}3}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+\PY{n}{sh\PYZus{}III\PYZus{}tot} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{hypot}\PY{p}{(}\PY{n}{sh\PYZus{}III\PYZus{}stat}\PY{p}{,} \PY{n}{sh\PYZus{}III\PYZus{}sys}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Vergleich: Schnittpunkt mit Ausläufer [20..24 kV]}
+\PY{n}{dm\PYZus{}i} \PY{o}{=} \PY{n}{m\PYZus{}i} \PY{o}{\PYZhy{}} \PY{n}{p\PYZus{}isob}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{]}
+\PY{n}{U\PYZus{}ein\PYZus{}bg} \PY{o}{=} \PY{p}{(}\PY{n}{p\PYZus{}isob}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}i}\PY{p}{)} \PY{o}{/} \PY{n}{dm\PYZus{}i}
+\PY{n}{J\PYZus{}ir} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{o}{\PYZhy{}}\PY{p}{(}\PY{n}{p\PYZus{}isob}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}i}\PY{p}{)} \PY{o}{/} \PY{n}{dm\PYZus{}i} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{dm\PYZus{}i}\PY{p}{]}\PY{p}{)}
+\PY{n}{J\PYZus{}ib} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{p}{(}\PY{n}{p\PYZus{}isob}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]} \PY{o}{\PYZhy{}} \PY{n}{b\PYZus{}i}\PY{p}{)} \PY{o}{/} \PY{n}{dm\PYZus{}i} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{2}\PY{p}{,}   \PY{l+m+mf}{1.0} \PY{o}{/} \PY{n}{dm\PYZus{}i}\PY{p}{]}\PY{p}{)}
+\PY{n}{s\PYZus{}U\PYZus{}ein\PYZus{}bg} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{J\PYZus{}ir} \PY{o}{@} \PY{n}{cov\PYZus{}iso} \PY{o}{@} \PY{n}{J\PYZus{}ir} \PY{o}{+} \PY{n}{J\PYZus{}ib} \PY{o}{@} \PY{n}{cov\PYZus{}isob} \PY{o}{@} \PY{n}{J\PYZus{}ib}\PY{p}{)}
+\PY{n}{h\PYZus{}III\PYZus{}bg} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{p}{(}\PY{n}{U\PYZus{}ein\PYZus{}bg} \PY{o}{*} \PY{l+m+mf}{1e3}\PY{p}{)} \PY{o}{*} \PY{n}{lam\PYZus{}75} \PY{o}{/} \PY{n}{C\PYZus{}0}
+\PY{n}{sh\PYZus{}III\PYZus{}bg} \PY{o}{=} \PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{p}{(}\PY{n}{s\PYZus{}U\PYZus{}ein\PYZus{}bg} \PY{o}{*} \PY{l+m+mf}{1e3}\PY{p}{)} \PY{o}{*} \PY{n}{lam\PYZus{}75} \PY{o}{/} \PY{n}{C\PYZus{}0}
+
+\PY{n}{U\PYZus{}ein\PYZus{}lit} \PY{o}{=} \PY{n}{H\PYZus{}LIT} \PY{o}{*} \PY{n}{C\PYZus{}0} \PY{o}{/} \PY{p}{(}\PY{n}{E\PYZus{}EL} \PY{o}{*} \PY{n}{lam\PYZus{}75}\PY{p}{)} \PY{o}{*} \PY{l+m+mf}{1e\PYZhy{}3}  \PY{c+c1}{\PYZsh{} kV}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{lambda(7.5 deg) = }\PY{l+s+si}{\PYZob{}}\PY{n}{lam\PYZus{}75}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm, Lit. U\PYZus{}ein = }\PY{l+s+si}{\PYZob{}}\PY{n}{U\PYZus{}ein\PYZus{}lit}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ kV}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Linearer Fit [25..35 kV]: m = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{m\PYZus{}i}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}iso}\PY{p}{[}\PY{l+m+mi}{0}\PY{p}{,}\PY{l+m+mi}{0}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1/kV, }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{b = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{b\PYZus{}i}\PY{p}{,}\PY{+w}{ }\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov\PYZus{}iso}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,}\PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ s\PYZca{}\PYZhy{}1}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{U\PYZus{}ein (n=0) = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{U\PYZus{}ein}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}U\PYZus{}ein}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ kV}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{h\PYZus{}III (stat) = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{h\PYZus{}III}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{,}\PY{+w}{ }\PY{n}{sh\PYZus{}III\PYZus{}stat}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{) * 10\PYZca{}\PYZhy{}34 J s}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{h\PYZus{}III (sys)  = +/\PYZhy{} }\PY{l+s+si}{\PYZob{}}\PY{n}{sh\PYZus{}III\PYZus{}sys}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ * 10\PYZca{}\PYZhy{}34 J s}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{h\PYZus{}III (ges)  = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{h\PYZus{}III}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{,}\PY{+w}{ }\PY{n}{sh\PYZus{}III\PYZus{}tot}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{) * 10\PYZca{}\PYZhy{}34 J s  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{H\PYZus{}LIT}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ * 10\PYZca{}\PYZhy{}34 J s)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Abweichung zu Lit.: }\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{h\PYZus{}III}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{n}{H\PYZus{}LIT}\PY{p}{)}\PY{o}{/}\PY{n}{sh\PYZus{}III\PYZus{}tot}\PY{l+s+si}{:}\PY{l+s+s2}{+.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma (}\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{h\PYZus{}III}\PY{o}{/}\PY{n}{H\PYZus{}LIT}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{l+m+mi}{1}\PY{p}{)}\PY{o}{*}\PY{l+m+mi}{100}\PY{l+s+si}{:}\PY{l+s+s2}{+.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ \PYZpc{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Vergleich Schnittpunkt mit Ausläufer: U\PYZus{}ein,UG = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{U\PYZus{}ein\PYZus{}bg}\PY{p}{,}\PY{+w}{ }\PY{n}{s\PYZus{}U\PYZus{}ein\PYZus{}bg}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ kV \PYZhy{}\PYZgt{} }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{h = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{h\PYZus{}III\PYZus{}bg}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{,}\PY{+w}{ }\PY{n}{sh\PYZus{}III\PYZus{}bg}\PY{o}{*}\PY{l+m+mf}{1e34}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{) * 10\PYZca{}\PYZhy{}34 J s}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Plot Aufgabe III}
+\PY{n}{fig}\PY{p}{,} \PY{n}{ax} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{7.6}\PY{p}{,} \PY{l+m+mf}{4.6}\PY{p}{)}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{U\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}b}\PY{p}{]}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{5}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{,}
+            \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}7f8c8d}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Untergrund / Ausläufer (\PYZdl{}U }\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{leq 24}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}kV\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{U\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}3}\PY{p}{[}\PY{n}{mask\PYZus{}iso\PYZus{}r}\PY{p}{]}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{5}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{,}
+            \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Linearer Anstieg (\PYZdl{}U }\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{geq 25}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}kV\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{x\PYZus{}iso\PYZus{}p} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{23.0}\PY{p}{,} \PY{l+m+mf}{35.5}\PY{p}{,} \PY{l+m+mi}{200}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}iso\PYZus{}p}\PY{p}{,} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}iso\PYZus{}p}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}iso}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.9}\PY{p}{,}
+        \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Geradenfit}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{x\PYZus{}bg\PYZus{}p} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mf}{19.8}\PY{p}{,} \PY{l+m+mf}{26.0}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{x\PYZus{}bg\PYZus{}p}\PY{p}{,} \PY{n}{lin\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}bg\PYZus{}p}\PY{p}{,} \PY{o}{*}\PY{n}{p\PYZus{}isob}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}7f8c8d}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ls}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{1.2}\PY{p}{,}
+        \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Ausläufer(Untergrundfit)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{axhline}\PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{black}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.8}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{U\PYZus{}ein}\PY{p}{,} \PY{l+m+mf}{0.0}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{s}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{7}\PY{p}{,} \PY{n}{zorder}\PY{o}{=}\PY{l+m+mi}{5}\PY{p}{,}
+        \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}U\PYZus{}}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+s2}{ein}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{ = (}\PY{l+s+si}{\PYZob{}}\PY{n}{U\PYZus{}ein}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ }\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{pm }\PY{l+s+si}{\PYZob{}}\PY{n}{s\PYZus{}U\PYZus{}ein}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{)}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+se}{\PYZob{}\PYZob{}}\PY{l+s+s2}{kV}\PY{l+s+se}{\PYZcb{}\PYZcb{}}\PY{l+s+s2}{\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Beschleunigungsspannung \PYZdl{}U\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}kV\PYZcb{}}\PY{l+s+s2}{\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Isochromatenmethode am LiF\PYZhy{}Kristall (\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta = 7.5\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}, \PYZdl{}t = 20}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlim}\PY{p}{(}\PY{l+m+mf}{19.5}\PY{p}{,} \PY{l+m+mf}{35.8}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylim}\PY{p}{(}\PY{o}{\PYZhy{}}\PY{l+m+mi}{6}\PY{p}{,} \PY{l+m+mi}{150}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper left}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{tight\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{isochromate.pdf}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{isochromate.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+lambda(7.5 deg) = 52.576 pm, Lit. U\_ein = 23.58 kV
+Linearer Fit [25..35 kV]: m = 12.16 +/- 0.17 s\^{}-1/kV, b = -285 +/- 5 s\^{}-1
+U\_ein (n=0) = 23.44 +/- 0.08 kV
+h\_III (stat) = (6.585 +/- 0.022) * 10\^{}-34 J s
+h\_III (sys)  = +/- 0.087 * 10\^{}-34 J s
+h\_III (ges)  = (6.58 +/- 0.09) * 10\^{}-34 J s  (Lit.: 6.626 * 10\^{}-34 J s)
+Abweichung zu Lit.: -0.46 sigma (-0.62 \%)
+Vergleich Schnittpunkt mit Ausläufer: U\_ein,UG = 24.71 +/- 0.11 kV -> h = (6.94
++/- 0.04) * 10\^{}-34 J s
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V255_files/V255_9_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \hypertarget{aufgabe-4-gitterkonstante-von-nacl-und-na}{%
+\subsubsection{Aufgabe 4: Gitterkonstante von NaCl und
+NA}\label{aufgabe-4-gitterkonstante-von-nacl-und-na}}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{39}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{peak\PYZus{}specs} \PY{o}{=} \PY{p}{[}
+    \PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}beta  (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+m+mf}{6.0}\PY{p}{,}  \PY{l+m+mf}{7.0}\PY{p}{,} \PY{p}{[} \PY{l+m+mf}{400.0}\PY{p}{,}  \PY{l+m+mf}{6.7}\PY{p}{,} \PY{l+m+mf}{0.12}\PY{p}{,} \PY{l+m+mf}{440.0}\PY{p}{,}   \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{,} \PY{n}{lam\PYZus{}kb\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}kb\PYZus{}mean}\PY{p}{)}\PY{p}{,}
+    \PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}alpha (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+m+mf}{7.0}\PY{p}{,}  \PY{l+m+mf}{8.2}\PY{p}{,} \PY{p}{[}\PY{l+m+mf}{1200.0}\PY{p}{,}  \PY{l+m+mf}{7.5}\PY{p}{,} \PY{l+m+mf}{0.12}\PY{p}{,} \PY{l+m+mf}{380.0}\PY{p}{,} \PY{o}{\PYZhy{}}\PY{l+m+mf}{40.0}\PY{p}{]}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{,} \PY{n}{lam\PYZus{}ka\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}ka\PYZus{}mean}\PY{p}{)}\PY{p}{,}
+    \PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}beta  (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+m+mf}{12.4}\PY{p}{,} \PY{l+m+mf}{14.0}\PY{p}{,} \PY{p}{[} \PY{l+m+mf}{100.0}\PY{p}{,} \PY{l+m+mf}{13.2}\PY{p}{,} \PY{l+m+mf}{0.12}\PY{p}{,}  \PY{l+m+mf}{75.0}\PY{p}{,}   \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{,} \PY{n}{lam\PYZus{}kb\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}kb\PYZus{}mean}\PY{p}{)}\PY{p}{,}
+    \PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{K\PYZus{}alpha (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+m+mf}{14.2}\PY{p}{,} \PY{l+m+mf}{15.8}\PY{p}{,} \PY{p}{[} \PY{l+m+mf}{300.0}\PY{p}{,} \PY{l+m+mf}{14.9}\PY{p}{,} \PY{l+m+mf}{0.12}\PY{p}{,}  \PY{l+m+mf}{70.0}\PY{p}{,}   \PY{l+m+mf}{0.0}\PY{p}{]}\PY{p}{,} \PY{l+m+mi}{2}\PY{p}{,} \PY{n}{lam\PYZus{}ka\PYZus{}mean}\PY{p}{,} \PY{n}{slam\PYZus{}ka\PYZus{}mean}\PY{p}{)}\PY{p}{,}
+\PY{p}{]}
+
+\PY{n}{a\PYZus{}vals}\PY{p}{,} \PY{n}{a\PYZus{}errs} \PY{o}{=} \PY{p}{[}\PY{p}{]}\PY{p}{,} \PY{p}{[}\PY{p}{]}
+\PY{n}{nacl\PYZus{}fits} \PY{o}{=} \PY{p}{[}\PY{p}{]}
+
+\PY{k}{for} \PY{n}{name}\PY{p}{,} \PY{n}{lo}\PY{p}{,} \PY{n}{hi}\PY{p}{,} \PY{n}{p0}\PY{p}{,} \PY{n}{n\PYZus{}ord}\PY{p}{,} \PY{n}{lam\PYZus{}m}\PY{p}{,} \PY{n}{slam\PYZus{}m} \PY{o+ow}{in} \PY{n}{peak\PYZus{}specs}\PY{p}{:}
+    \PY{n}{mask} \PY{o}{=} \PY{p}{(}\PY{n}{theta\PYZus{}4} \PY{o}{\PYZgt{}}\PY{o}{=} \PY{n}{lo}\PY{p}{)} \PY{o}{\PYZam{}} \PY{p}{(}\PY{n}{theta\PYZus{}4} \PY{o}{\PYZlt{}}\PY{o}{=} \PY{n}{hi}\PY{p}{)}
+    \PY{n}{p}\PY{p}{,} \PY{n}{cov} \PY{o}{=} \PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{gauss\PYZus{}bg}\PY{p}{,} \PY{n}{theta\PYZus{}4}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{,} \PY{n}{n\PYZus{}4}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{,} \PY{n}{p0}\PY{o}{=}\PY{n}{p0}\PY{p}{,}
+                       \PY{n}{sigma}\PY{o}{=}\PY{n}{sn\PYZus{}4}\PY{p}{[}\PY{n}{mask}\PY{p}{]}\PY{p}{,} \PY{n}{absolute\PYZus{}sigma}\PY{o}{=}\PY{k+kc}{True}\PY{p}{)}
+    \PY{n}{mu} \PY{o}{=} \PY{n}{p}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{]}
+    \PY{n}{smu} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{hypot}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{cov}\PY{p}{[}\PY{l+m+mi}{1}\PY{p}{,} \PY{l+m+mi}{1}\PY{p}{]}\PY{p}{)}\PY{p}{,} \PY{l+m+mf}{0.10}\PY{p}{)}  \PY{c+c1}{\PYZsh{} + halbe Schrittweite 0.10 deg}
+    \PY{n}{a\PYZus{}i} \PY{o}{=} \PY{n}{n\PYZus{}ord} \PY{o}{*} \PY{n}{lam\PYZus{}m} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{sin}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{mu}\PY{p}{)}\PY{p}{)}
+    \PY{n}{sa\PYZus{}i} \PY{o}{=} \PY{n}{a\PYZus{}i} \PY{o}{*} \PY{n}{np}\PY{o}{.}\PY{n}{hypot}\PY{p}{(}\PY{n}{slam\PYZus{}m} \PY{o}{/} \PY{n}{lam\PYZus{}m}\PY{p}{,} \PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{smu}\PY{p}{)} \PY{o}{/} \PY{n}{np}\PY{o}{.}\PY{n}{tan}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{deg2rad}\PY{p}{(}\PY{n}{mu}\PY{p}{)}\PY{p}{)}\PY{p}{)}
+    \PY{n}{a\PYZus{}vals}\PY{o}{.}\PY{n}{append}\PY{p}{(}\PY{n}{a\PYZus{}i}\PY{p}{)}
+    \PY{n}{a\PYZus{}errs}\PY{o}{.}\PY{n}{append}\PY{p}{(}\PY{n}{sa\PYZus{}i}\PY{p}{)}
+    \PY{n}{nacl\PYZus{}fits}\PY{o}{.}\PY{n}{append}\PY{p}{(}\PY{p}{(}\PY{n}{name}\PY{p}{,} \PY{n}{lo}\PY{p}{,} \PY{n}{hi}\PY{p}{,} \PY{n}{p}\PY{p}{,} \PY{n}{mu}\PY{p}{,} \PY{n}{smu}\PY{p}{,} \PY{n}{a\PYZus{}i}\PY{p}{,} \PY{n}{sa\PYZus{}i}\PY{p}{)}\PY{p}{)}
+    \PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+si}{\PYZob{}}\PY{n}{name}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{: theta = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{mu}\PY{p}{,}\PY{+w}{ }\PY{n}{smu}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ deg \PYZhy{}\PYZgt{} a = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{a\PYZus{}i}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{sa\PYZus{}i}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{a\PYZus{}mean}\PY{p}{,} \PY{n}{sa\PYZus{}mean} \PY{o}{=} \PY{n}{weighted\PYZus{}mean}\PY{p}{(}\PY{n}{a\PYZus{}vals}\PY{p}{,} \PY{n}{a\PYZus{}errs}\PY{p}{)}
+\PY{n}{d\PYZus{}nacl\PYZus{}mean}\PY{p}{,} \PY{n}{sd\PYZus{}nacl\PYZus{}mean} \PY{o}{=} \PY{n}{a\PYZus{}mean} \PY{o}{/} \PY{l+m+mf}{2.0}\PY{p}{,} \PY{n}{sa\PYZus{}mean} \PY{o}{/} \PY{l+m+mf}{2.0}
+\PY{n}{N\PYZus{}A\PYZus{}val} \PY{o}{=} \PY{l+m+mf}{4.0} \PY{o}{*} \PY{n}{M\PYZus{}NACL} \PY{o}{/} \PY{p}{(}\PY{n}{RHO\PYZus{}NACL} \PY{o}{*} \PY{n}{a\PYZus{}mean} \PY{o}{*}\PY{o}{*} \PY{l+m+mi}{3}\PY{p}{)}
+\PY{n}{sN\PYZus{}A\PYZus{}val} \PY{o}{=} \PY{n}{N\PYZus{}A\PYZus{}val} \PY{o}{*} \PY{l+m+mf}{3.0} \PY{o}{*} \PY{p}{(}\PY{n}{sa\PYZus{}mean} \PY{o}{/} \PY{n}{a\PYZus{}mean}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{d\PYZus{}NaCl = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{d\PYZus{}nacl\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{sd\PYZus{}nacl\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{A\PYZus{}NACL\PYZus{}LIT}\PY{o}{*}\PY{l+m+mf}{0.5e12}\PY{l+s+si}{:}\PY{l+s+s2}{.1f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{a\PYZus{}NaCl = }\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{a\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{,}\PY{+w}{ }\PY{n}{sa\PYZus{}mean}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm  (Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{A\PYZus{}NACL\PYZus{}LIT}\PY{o}{*}\PY{l+m+mf}{1e12}\PY{l+s+si}{:}\PY{l+s+s2}{.1f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm, }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Abw.: }\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{a\PYZus{}mean}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{n}{A\PYZus{}NACL\PYZus{}LIT}\PY{p}{)}\PY{o}{/}\PY{n}{sa\PYZus{}mean}\PY{l+s+si}{:}\PY{l+s+s2}{+.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{N\PYZus{}A    = (}\PY{l+s+si}{\PYZob{}}\PY{n}{round\PYZus{}pap}\PY{p}{(}\PY{n}{N\PYZus{}A\PYZus{}val}\PY{o}{*}\PY{l+m+mf}{1e\PYZhy{}23}\PY{p}{,}\PY{+w}{ }\PY{n}{sN\PYZus{}A\PYZus{}val}\PY{o}{*}\PY{l+m+mf}{1e\PYZhy{}23}\PY{p}{)}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{) * 10\PYZca{}23 mol\PYZca{}\PYZhy{}1  }\PY{l+s+s2}{\PYZdq{}}
+      \PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{(Lit.: }\PY{l+s+si}{\PYZob{}}\PY{n}{N\PYZus{}A\PYZus{}LIT}\PY{o}{*}\PY{l+m+mf}{1e\PYZhy{}23}\PY{l+s+si}{:}\PY{l+s+s2}{.3f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ * 10\PYZca{}23 mol\PYZca{}\PYZhy{}1, Abw.: }\PY{l+s+si}{\PYZob{}}\PY{p}{(}\PY{n}{N\PYZus{}A\PYZus{}val}\PY{+w}{ }\PY{o}{\PYZhy{}}\PY{+w}{ }\PY{n}{N\PYZus{}A\PYZus{}LIT}\PY{p}{)}\PY{o}{/}\PY{n}{sN\PYZus{}A\PYZus{}val}\PY{l+s+si}{:}\PY{l+s+s2}{+.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Plot Aufgabe IV: Übersicht + 4 Peak\PYZhy{}Fits}
+\PY{n}{fig}\PY{p}{,} \PY{n}{ax} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{9.5}\PY{p}{,} \PY{l+m+mf}{4.6}\PY{p}{)}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{theta\PYZus{}4}\PY{p}{,} \PY{n}{n\PYZus{}4}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{n}{sn\PYZus{}4}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{o\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{ms}\PY{o}{=}\PY{l+m+mi}{3}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.85}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{2}\PY{p}{,}
+            \PY{n}{color}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}1f4e79}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Messdaten (NaCl, \PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{Delta}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta=0.2\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}, \PYZdl{}t=5}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{colors} \PY{o}{=} \PY{p}{[}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}e67e22}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}c0392b}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}d35400}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZsh{}8e44ad}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}
+\PY{n}{labels\PYZus{}short} \PY{o}{=} \PY{p}{[}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (1. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+                \PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (2. Ord.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{]}
+\PY{k}{for} \PY{p}{(}\PY{n}{name}\PY{p}{,} \PY{n}{lo}\PY{p}{,} \PY{n}{hi}\PY{p}{,} \PY{n}{p}\PY{p}{,} \PY{n}{mu}\PY{p}{,} \PY{n}{smu}\PY{p}{,} \PY{n}{a\PYZus{}i}\PY{p}{,} \PY{n}{sa\PYZus{}i}\PY{p}{)}\PY{p}{,} \PY{n}{col}\PY{p}{,} \PY{n}{lbl} \PY{o+ow}{in} \PY{n+nb}{zip}\PY{p}{(}\PY{n}{nacl\PYZus{}fits}\PY{p}{,} \PY{n}{colors}\PY{p}{,} \PY{n}{labels\PYZus{}short}\PY{p}{)}\PY{p}{:}
+    \PY{n}{xf} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{n}{lo}\PY{p}{,} \PY{n}{hi}\PY{p}{,} \PY{l+m+mi}{150}\PY{p}{)}
+    \PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}\PY{n}{xf}\PY{p}{,} \PY{n}{gauss\PYZus{}bg}\PY{p}{(}\PY{n}{xf}\PY{p}{,} \PY{o}{*}\PY{n}{p}\PY{p}{)}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{n}{col}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{2.0}\PY{p}{,}
+            \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Fit }\PY{l+s+si}{\PYZob{}}\PY{n}{lbl}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{: \PYZdl{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{vartheta = }\PY{l+s+si}{\PYZob{}}\PY{n}{mu}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+se}{\PYZbs{}\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (1.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{6.68}\PY{p}{,} \PY{l+m+mi}{790}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{4.8}\PY{p}{,} \PY{l+m+mi}{960}\PY{p}{)}\PY{p}{,}
+            \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{9.5}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (1.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{7.49}\PY{p}{,} \PY{l+m+mi}{1570}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{9.0}\PY{p}{,} \PY{l+m+mi}{1460}\PY{p}{)}\PY{p}{,}
+            \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{9.5}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{beta\PYZdl{} (2.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{13.17}\PY{p}{,} \PY{l+m+mi}{185}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{11.5}\PY{p}{,} \PY{l+m+mi}{480}\PY{p}{)}\PY{p}{,}
+            \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{9.5}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{annotate}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZdl{}K\PYZus{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{alpha\PYZdl{} (2.)}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{xy}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{14.88}\PY{p}{,} \PY{l+m+mi}{360}\PY{p}{)}\PY{p}{,} \PY{n}{xytext}\PY{o}{=}\PY{p}{(}\PY{l+m+mf}{15.5}\PY{p}{,} \PY{l+m+mi}{620}\PY{p}{)}\PY{p}{,}
+            \PY{n}{arrowprops}\PY{o}{=}\PY{n+nb}{dict}\PY{p}{(}\PY{n}{arrowstyle}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZgt{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{lw}\PY{o}{=}\PY{l+m+mf}{0.9}\PY{p}{)}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{9.5}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Glanzwinkel \PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{vartheta\PYZdl{} [\PYZdl{}\PYZca{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{circ\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Zählrate \PYZdl{}n\PYZdl{} [\PYZdl{}}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}s\PYZcb{}}\PY{l+s+s2}{\PYZca{}}\PY{l+s+s2}{\PYZob{}}\PY{l+s+s2}{\PYZhy{}1\PYZcb{}\PYZdl{}]}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Röntgenspektrum am NaCl\PYZhy{}Kristall (\PYZdl{}U = 35}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}kV\PYZcb{}}\PY{l+s+s2}{\PYZdl{}, \PYZdl{}I = 1.0}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{,}\PY{l+s+s2}{\PYZbs{}}\PY{l+s+s2}{text}\PY{l+s+si}{\PYZob{}mA\PYZcb{}}\PY{l+s+s2}{\PYZdl{})}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlim}\PY{p}{(}\PY{l+m+mf}{2.8}\PY{p}{,} \PY{l+m+mf}{18.7}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylim}\PY{p}{(}\PY{l+m+mi}{0}\PY{p}{,} \PY{l+m+mi}{2050}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{n}{loc}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{upper right}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mf}{8.8}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{tight\PYZus{}layout}\PY{p}{(}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{nacl\PYZus{}spektrum.pdf}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{n}{os}\PY{o}{.}\PY{n}{path}\PY{o}{.}\PY{n}{join}\PY{p}{(}\PY{n}{IMG\PYZus{}DIR}\PY{p}{,} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{nacl\PYZus{}spektrum.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}\PY{p}{)}
+\PY{n}{plt}\PY{o}{.}\PY{n}{show}\PY{p}{(}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+K\_beta  (1. Ord.): theta = 6.68 +/- 0.11 deg -> a = 558 +/- 9 pm
+K\_alpha (1. Ord.): theta = 7.49 +/- 0.11 deg -> a = 560 +/- 8 pm
+K\_beta  (2. Ord.): theta = 13.17 +/- 0.11 deg -> a = 570 +/- 5 pm
+K\_alpha (2. Ord.): theta = 14.88 +/- 0.11 deg -> a = 568 +/- 5 pm
+d\_NaCl = 283.3 +/- 1.4 pm  (Lit.: 282.0 pm)
+a\_NaCl = 566.6 +/- 2.8 pm  (Lit.: 564.0 pm, Abw.: +0.95 sigma)
+N\_A    = (5.94 +/- 0.09) * 10\^{}23 mol\^{}-1  (Lit.: 6.022 * 10\^{}23 mol\^{}-1, Abw.:
+-0.97 sigma)
+    \end{Verbatim}
+
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V255_files/V255_11_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+
+    % Add a bibliography block to the postdoc

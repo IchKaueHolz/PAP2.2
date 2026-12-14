@@ -1,0 +1,365 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{longtable}
+\usepackage[version=4]{mhchem}
+
+\input{../../jupyterpackages.tex}
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title=#1,
+    fonttitle=\bfseries,
+}
+
+\newcommand{\versuch}{Versuch 255}
+\newcommand{\titel}{Röntgenspektrometer}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{01. Dezember 2026}
+\newcommand{\betreuer}{Hannah Kandels}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Versuchspartner:} & Lee-Van Maier\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+   Für die sprachliche Formulierung dieses Protokolls wurde im Abschnitt~\ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet. beim Python-Code wurde sich mit AI-Autocomplete in VS-Code beholfen. Das ist doch die Zukunft oder?
+\end{tcolorbox}
+
+\clearpage
+
+
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+Röntgenstrahlung ist kurzwellige elektromagnetische Strahlung mit Wellenlängen im Bereich von etwa $\SI{10}{\pm}$ bis $\SI{10}{\nm}$ \cite{PAPskript}. In einer Röntgenröhre werden thermisch emittierte Elektronen durch eine Hochspannung $U$ auf eine metallische Anode (hier Molybdän, $Z = 42$) beschleunigt. Beim Auftreffen auf das Anodenmaterial entstehen zwei spektral unterscheidbare Anteile: das kontinuierliche \emph{Bremsspektrum} sowie die diskreten \emph{charakteristischen Linien}.
+
+\subsection{Bremsstrahlung und Duane-Hunt-Gesetz}
+
+Werden die einfallenden Elektronen im Coulomb-Feld der Atomkerne der Anode abgebremst, strahlen sie elektromagnetische Energie in Form eines kontinuierlichen Spektrums ab. Da ein Elektron höchstens seine gesamte kinetische Energie $E_{\text{kin}} = e U$ in einem einzigen Bremsakt an ein Röntgenquant abgeben kann, existiert eine scharfe kurzwellige Grenze $\lambda_{\text{gr}}$ (\emph{Duane-Hunt-Gesetz}):
+\begin{equation}
+    E_{\max} = e U = \frac{h c}{\lambda_{\text{gr}}} \quad \Longrightarrow \quad h = \frac{e U \lambda_{\text{gr}}}{c}.
+    \label{eq:duane_hunt}
+\end{equation}
+Dabei sind $e = \SI{1.6022e-19}{\coulomb}$ die Elementarladung, $c = \SI{2.9979e8}{\m\per\s}$ die Vakuumlichtgeschwindigkeit und $h = \SI{6.6261e-34}{\joule\s}$ das Plancksche Wirkungsquantum \cite{PAPskript}.
+
+\subsection{Charakteristische Röntgenstrahlung}
+
+Besitzen die beschleunigten Elektronen genügend Energie, um Elektronen aus den innersten Schalen (z.\,B. der $K$-Schale) der Anodenatome herauszuschlagen, werden die entstehenden Leerstellen durch Elektronen aus energetisch höheren Schalen ($L$-, $M$-Schale) aufgefüllt. Die Energiedifferenz wird als diskretes Röntgenquant emittiert: Übergänge $L \to K$ erzeugen die $K_\alpha$-Linie, Übergänge $M \to K$ die $K_\beta$-Linie. Nach dem Moseley-Gesetz gilt näherungsweise
+\begin{equation}
+    E_{n \to m} = h c R_\infty (Z - A)^2 \left(\frac{1}{m^2} - \frac{1}{n^2}\right),
+    \label{eq:moseley}
+\end{equation}
+wobei $R_\infty$ die Rydberg-Konstante und $A$ eine Abschirmkonstante ist. Für Molybdän ($Z = 42$) liegen die Mittelwerte der $K$-Linien bei $\lambda_{K_\alpha} = \SI{71.1}{\pm}$ ($E = \SI{17.4}{\keV}$) und $\lambda_{K_\beta} = \SI{63.1}{\pm}$ ($E = \SI{19.6}{\keV}$) \cite{PAPskript}. Infolge der Spin-Bahn-Kopplung in der $L$-Schale besteht die $K_\alpha$-Linie eigentlich aus einem eng benachbarten Dublett ($K_{\alpha 1}$ und $K_{\alpha 2}$).
+
+\subsection{Bragg-Reflexion und Kristallstruktur}
+
+Zur Wellenlängenanalyse wird die Beugung der Röntgenstrahlung am periodischen Kristallgitter von \ce{LiF}- und \ce{NaCl}-Einkristallen genutzt. Konstruktive Interferenz der an parallelen Netzebenen mit Abstand $d$ gestreuten Wellen tritt unter dem Glanzwinkel $\vartheta$ genau dann auf, wenn die \emph{Bragg-Bedingung} erfüllt ist:
+\begin{equation}
+    2 d \sin\vartheta = n \lambda, \qquad n \in \mathbb{N}.
+    \label{eq:bragg}
+\end{equation}
+Sowohl \ce{LiF} als auch \ce{NaCl} kristallisieren in der kubisch-flächenzentrierten \ce{NaCl}-Struktur mit vier Formeleinheiten pro kubischer Elementarzelle der Kantenlänge $a = 2 d$. Für \ce{LiF} ist der Netzebenenabstand $d_{\text{LiF}} = \SI{201.4}{\pm}$ bekannt \cite{PAPskript}. Ist umgekehrt für \ce{NaCl} die Gitterkonstante $a_{\text{NaCl}} = 2 d_{\text{NaCl}}$ aus den Bragg-Winkeln bekannter Wellenlängen bestimmt worden, so lässt sich über die Molmasse $M_{\text{Mol}} = \SI{58.44}{\g\per\mol}$ und die Dichte $\rho = \SI{2.164}{\g\per\cm\cubed}$ die Avogadro-Konstante $N_A$ berechnen:
+\begin{equation}
+    N_A = 4 \frac{V_{\text{Mol}}}{a_{\text{NaCl}}^3} = \frac{4 M_{\text{Mol}}}{\rho \, a_{\text{NaCl}}^3} = \frac{1}{2} \frac{M_{\text{Mol}}}{\rho \, d_{\text{NaCl}}^3}.
+    \label{eq:avogadro}
+\end{equation}
+
+\subsection{Isochromatenmethode}
+
+Eine besonders präzise Bestimmung des Planckschen Wirkungsquantums $h$ ermöglicht die \emph{Isochromatenmethode}. Dabei wird der Glanzwinkel $\beta$ am Kristall und damit die selektierte Wellenlänge $\lambda(\beta) = 2 d \sin\beta$ konstant gehalten, während die Beschleunigungsspannung $U$ schrittweise variiert wird. Erst oberhalb der Einsatzspannung $U_{\text{ein}} = h c / (e \lambda)$ entstehen Röntgenquanten dieser Wellenlänge, und die Zählrate $n(U)$ steigt linear mit $U$ an. Da bei konstanter Wellenlänge weder wellenlängenabhängige Selbstabsorption in der Anode noch Variationen der Kristallreflektivität oder Zählrohreffizienz eingehen, ist dieses Verfahren deutlich weniger fehleranfällig als die Extrapolation der kurzwelligen Kante im Gesamtspektrum \cite{PAPskript}.
+
+
+\section{Versuchsaufbau und Durchführung}
+
+Die Messungen wurden mit einem computergesteuerten Röntgenspektrometer mit Molybdän-Röntgenröhre, Kollimator, Goniometer ($2\vartheta$ zwischen Kristall und Geigerzählrohr) sowie einem \ce{LiF}- und einem \ce{NaCl}-Einkristall durchgeführt.
+
+\includepdf[pages=1-5, scale=0.85, pagecommand={\thispagestyle{scrheadings}}]{../Messprotokoll 255.pdf}
+
+\section{Auswertung}
+
+
+\subsection{Aufgabe I: Kurzwellige Grenze des LiF-Spektrums und Beginn der 2. Ordnung}
+
+Für das \ce{LiF}-Übersichtsspektrum bei $U = \SI{35.0}{\kV}$, $I = \SI{1.0}{\mA}$ und einer Messzeit von $t = \SI{5.0}{\s}$ pro Winkelschritt ($\Delta\vartheta = \SI{0.2}{\degree}$) ist in Abbildung~\ref{fig:lif_spektrum} links das vollständige Spektrum und rechts der vergrößerte Bereich um die kurzwellige Grenze dargestellt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/lif_spektrum.pdf}
+    \caption{Links: Vollständiges \ce{LiF}-Übersichtsspektrum bei $U = \SI{35}{\kV}$ mit eingezeichneter kurzwelliger Grenze $\vartheta_{\text{gr}}$ und berechnetem Beginn des Spektrums 2.\,Ordnung $\vartheta_{\text{gr},2}$. Rechts: Vergrößerung der kurzwelligen Kante mit gewichteten Geradenanpassungen an den abfallenden Primärstrahl-Untergrund und den linearen Bremsstrahlungsanstieg.}
+    \label{fig:lif_spektrum}
+\end{figure}
+
+Im Bereich kleiner Glanzwinkel ($\vartheta \in [\SI{3.0}{\degree};\,\SI{5.4}{\degree}]$) fällt die Zählrate infolge des abnehmenden Streulichts des Primärstrahls annähernd linear ab. Ab $\vartheta = \SI{5.4}{\degree}$ bis $\SI{6.8}{\degree}$ steigt sie durch das Einsetzen der Bremsstrahlung linear an. Beide Bereiche werden mit  Geraden $n(\vartheta) = m \vartheta + b$ angepasst:
+\begin{itemize}
+    \item \textbf{Untergrund ($\SI{3.0}{\degree}\text{--}\SI{5.4}{\degree}$):} $m_{\text{UG}} = \SI{-37.0(20)}{\per\s\per\degree}$, $b_{\text{UG}} = \SI{295(9)}{\per\s}$ 
+    \item \textbf{Anstieg ($\SI{5.4}{\degree}\text{--}\SI{6.8}{\degree}$):} $m_{\text{A}} = \SI{28(4)}{\per\s\per\degree}$, $b_{\text{A}} = \SI{-52(23)}{\per\s}$
+\end{itemize}
+
+Die Fehler ergeben sich aus der Kovarianzmatrix von \texttt{scipy.optimize.curve\_fit}. Die Grenzposition $\vartheta_{\text{gr}}$ wird als Schnittpunkt der beiden Geraden bestimmt:
+
+\begin{equation}
+    \vartheta_{\text{gr}} = \frac{b_{\text{UG}} - b_{\text{A}}}{m_{\text{A}} - m_{\text{UG}}} = \SI{5.32(7)}{\degree}.
+\end{equation}
+Mit der Bragg-Gleichung~\eqref{eq:bragg} ($n = 1$, $d_{\text{LiF}} = \SI{201.4}{\pm}$) und dem Duane-Hunt-Gesetz~\eqref{eq:duane_hunt} folgen daraus die Grenzwellenlänge $\lambda_{\text{gr}}$ und das Plancksche Wirkungsquantum $h_{\text{I}}$:
+\begin{align}
+    \lambda_{\text{gr}} &= 2 d_{\text{LiF}} \sin\vartheta_{\text{gr}} = \SI{37.3(5)}{\pm}, \\
+    h_{\text{I}} &= \frac{e U \lambda_{\text{gr}}}{c} = \SI{6.98(9)e-34}{\joule\s}.
+\end{align}
+Gegenüber dem Literaturwert $h_{\text{Lit}} = \SI{6.6261e-34}{\joule\s}$ ($\lambda_{\text{gr,Lit}} = \SI{35.42}{\pm}$, $\vartheta_{\text{gr,Lit}} = \SI{5.05}{\degree}$) ergibt sich eine Abweichung von $+5.4\,\%$ ($+4.4\,\sigma$).
+
+Aus dem Einsetzen des Spektrums 1.\,Ordnung bei $\vartheta_{\text{gr}}$ berechnet sich der Winkel $\vartheta_{\text{gr},2}$, ab dem das Spektrum 2.\,Ordnung ($2 d_{\text{LiF}} \sin\vartheta_{\text{gr},2} = 2 \lambda_{\text{gr}}$) beginnt:
+\begin{equation}
+    \vartheta_{\text{gr},2} = \arcsin\bigl(2 \sin\vartheta_{\text{gr}}\bigr) = \SI{10.68(13)}{\degree}.
+\end{equation}
+Dieser Winkel liegt unmittelbar hinter der $K_\alpha$-Linie 1.\,Ordnung ($\SI{10.55}{\degree}$), weshalb das Bremskontinuum 2.\,Ordnung im weiteren Verlauf als zusätzlicher Untergrund beiträgt.
+
+\begin{resultbox}[Ergebnisse Aufgabe I (LiF-Bremsstrahlungskante)]
+    \begin{align*}
+        \vartheta_{\text{gr}} &= \SI{5.32(7)}{\degree}, & \lambda_{\text{gr}} &= \SI{37.3(5)}{\pm}, \\
+        h_{\text{I}} &= \SI{6.98(9)e-34}{\joule\s}, & \vartheta_{\text{gr},2} &= \SI{10.68(13)}{\degree}.
+    \end{align*}
+\end{resultbox}
+
+
+\subsection{Aufgabe II: Charakteristische Mo-Linien am LiF-Kristall}\label{sec:Aufg2}
+
+Die charakteristischen $K_\beta$- und $K_\alpha$-Linien in 1.\,Ordnung wurden im Feinscan ($\vartheta \in [\SI{9.0}{\degree};\,\SI{10.9}{\degree}]$, $\Delta\vartheta = \SI{0.1}{\degree}$, $t = \SI{20.0}{\s}$) vermessen und jeweils durch eine Gauß-Funktion mit linearem Untergrund angepasst. Da die Schrittweite $\Delta\vartheta = \SI{0.1}{\degree}$ in derselben Größenordnung wie die Peakbreite liegt, wird zum rein statistischen Fitfehler ($\approx \SI{0.002}{\degree}$) ein Messfehler von $\sigma_{\vartheta,\text{sys}} = \SI{0.05}{\degree}$ quadraisch addiert.
+
+Die Linien 2.\,Ordnung sind im \ce{LiF}-Übersichtsspektrum ($\Delta\vartheta = \SI{0.2}{\degree}$, $t = \SI{5.0}{\s}$) als scharfe Maxima bei $\SI{18.6}{\degree}$ ($K_\beta$) und $\SI{21.0}{\degree}$ ($K_\alpha$) erkennbar. Da sich jeder Reflex hier im Wesentlichen über einen zentralen Datenpunkt erstreckt, wird als Positionsunsicherheit die halbe Schrittweite $\sigma_\vartheta = \SI{0.10}{\degree}$ angesetzt. Beide Winkelbereiche sind in Abbildung~\ref{fig:lif_linien} dargestellt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{img/lif_linien.pdf}
+    \caption{Links: Feinscan der $K_\beta$- und $K_\alpha$-Linie in 1.\,Ordnung am \ce{LiF}-Kristall. Rechts: Ausschnitt des \ce{LiF}-Spektrums mit den Reflexen 2.\,Ordnung.}
+    \label{fig:lif_linien}
+\end{figure}
+
+Tabelle~\ref{tab:lif_linien} fasst die bestimmten Glanzwinkel, die über $\lambda = 2 d_{\text{LiF}} \sin\vartheta / n$ berechneten Wellenlängen sowie den Vergleich mit den Literaturwerten zusammen.
+
+\begin{table}[H]
+    \centering
+    \caption{Bestimmte Glanzwinkel und Wellenlängen der Mo-$K_\beta$- und $K_\alpha$-Linien am \ce{LiF}-Kristall in 1.\,und 2.\,Ordnung.}
+    \label{tab:lif_linien}
+    \begin{tabular}{lcccc}
+        \toprule
+        Linie & Ordnung $n$ & Glanzwinkel $\vartheta$ [\si{\degree}] & $\lambda_{\text{mess}}$ [\si{\pm}] & $\lambda_{\text{Lit}}$ [\si{\pm}] \\
+        \midrule
+        $K_\beta$  & 1 & \num{9.39(6)}   & \num{65.7(4)}  & \num{63.1} \\
+        $K_\alpha$ & 1 & \num{10.55(6)}  & \num{73.7(4)}  & \num{71.1} \\
+        $K_\beta$  & 2 & \num{18.60(10)} & \num{64.2(4)}  & \num{63.1} \\
+        $K_\alpha$ & 2 & \num{21.00(10)} & \num{72.2(4)}  & \num{71.1} \\
+        \midrule
+        \multicolumn{3}{l}{\textbf{Gewichteter Mittelwert $K_\beta$}}  & \num{64.96(25)} & \num{63.1} \\
+        \multicolumn{3}{l}{\textbf{Gewichteter Mittelwert $K_\alpha$}} & \num{72.91(24)} & \num{71.1} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Bemerkenswert ist das systematische Muster der Abweichungen: In 1.\,Ordnung liegen beide gemessenen Wellenlängen um rund $+\SI{2.6}{\pm}$ über dem Literaturwert, in 2.\,Ordnung hingegen nur noch um etwa $+\SI{1.1}{\pm}$ (also nahezu exakt die Hälfte). Dies entspricht einem konstanten Nullpunktsversatz des Goniometers von $\Delta\vartheta_0 \approx +\SI{0.35}{\degree}$, da sich ein Winkeloffset in der Bragg-Gleichung gemäß $\Delta\lambda \approx \frac{2 d \cos\vartheta}{n} \Delta\vartheta_0$ in 2.\,Ordnung halbiert.
+
+\paragraph{Halwertsbreite (FWHM) der $K_\alpha$-Linie (1.\,Ordnung):}
+Da die $K_\alpha$-Linie im Feinscan zwei nahezu gleich hohe Maximalwerte bei $\SI{10.5}{\degree}$ ($\SI{418.2}{\per\s}$) und $\SI{10.6}{\degree}$ ($\SI{437.1}{\per\s}$) besitzt, überschätzt eine einzelne Gauß-Funktion die Peakspitze ($\approx \SI{530}{\per\s}$) und liefert dadurch eine zu geringe Halbwertsbreite ($\text{FWHM}_{\text{Gauß}} = \SI{0.15}{\degree}$). Realistischer ist die direkte Bestimmung auf halber Höhe über dem lokalen Untergrundd:
+\begin{equation}
+    \bar{n}_{\text{UG}} \approx \SI{133}{\per\s}, n_{1/2} \approx \SI{285}{\per\s}:
+\end{equation}
+
+Es ergibt sich:
+\begin{equation}
+    \text{FWHM}(K_\alpha) = \SI{0.21(5)}{\degree}.
+\end{equation}
+Umrechnung in Wellenlängen- bzw. Energiebreite ergibt $\Delta\lambda_{\text{FWHM}} = 2 d_{\text{LiF}} \cos\vartheta \, \Delta\vartheta_{\text{FWHM}} = \SI{1.5(4)}{\pm}$ bzw. $\Delta E_{\text{FWHM}} = E_{K_\alpha} \frac{\Delta\lambda_{\text{FWHM}}}{\lambda_{K_\alpha}} = \SI{0.33(8)}{\keV}$.
+\begin{resultbox}[Ergebnisse Aufgabe II (Charakteristische Mo-Linien)]
+    \begin{align*}
+        \bar{\lambda}_{K_\beta} &= \SI{64.96(25)}{\pm}, \quad \bar{\lambda}_{K_\alpha} = \SI{72.91(24)}{\pm}, \\
+        \text{FWHM}(K_\alpha,\;1.\,\text{Ord.}) &= \SI{0.21(5)}{\degree} \;\mathrel{\widehat{=}}\; \SI{1.5(4)}{\pm} \;\mathrel{\widehat{=}}\; \SI{0.33(8)}{\keV}.
+    \end{align*}
+\end{resultbox}
+
+
+\subsection{Aufgabe III: Isochromatenmethode ($\beta = \SI{7.5}{\degree}$)}
+
+Bei festem Winkel $\beta = \SI{7.5}{\degree}$ wurde die Záhlrate $n(U)$ für Beschleunigungsspannungen von $\SI{20}{\kV}$ bis $\SI{35}{\kV}$ mit $t = \SI{20.0}{\s}$ Messzeit aufgenommen (Abbildung~\ref{fig:isochromate}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{img/isochromate.pdf}
+    \caption{Isochromatenmessung am \ce{LiF}-Kristall bei $\beta = \SI{7.5}{\degree}$. Die gewichtete Geradenanpassung im linearen Bereich $U \ge \SI{25}{\kV}$ wird auf $n = 0$ erweitert, um die Einsatzspannung $U_{\text{ein}}$ zu bestimmen.}
+    \label{fig:isochromate}
+\end{figure}
+
+Im Bereich $U \in [\SI{25}{\kV};\,\SI{35}{\kV}]$ folgen die Messwerte mit sehr guter Übereinstimmung einer Geraden:
+\begin{equation*}
+    m = \SI{12.16(17)}{\per\s\per\kV}, \qquad b = \SI{-285(5)}{\per\s}.
+\end{equation*}
+Unterhalb von $\SI{25}{\kV}$ tritt ein schwach ansteigender Ausläufer auf, der durch die endliche Winkeldivergenz des Kollimators (Photonen mit geringfügig größerem $\vartheta$ und damit niedrigerer Einsatzspannung) sowie Streustrahlung entsteht. Da der eigentliche Nulleffekt des Zählrohrs ($< \SI{0.5}{\per\s}$) gegenüber der Signalzählrate vernachlässigbar ist, wird der lineare Anstieg auf $n = 0$ extrapoliert:
+\begin{equation}
+    U_{\text{ein}} = -\frac{b}{m} = \SI{23.44(8)}{\kV}.
+\end{equation}
+Dies stimmt gut mit dem theoretischen Erwartungswert $U_{\text{ein,Lit}} = h c / (e \lambda) = \SI{23.58}{\kV}$ überein. Daraus berechnet sich das Plancksche Wirkungsquantum zu
+\begin{equation}
+    h_{\text{III}} = \frac{e \, U_{\text{ein}} \cdot 2 d_{\text{LiF}} \sin\beta}{c} = \bigl(\num{6.585} \pm \num{0.022}_{\text{stat}} \pm \num{0.087}_{\text{sys}}\bigr) \times \SI{e-34}{\joule\s} = \SI{6.58(9)e-34}{\joule\s}.
+\end{equation}
+Als systematische Unsicherheit wurde hierbei eine Winkeljustage-Unsicherheit von $\sigma_{\beta,\text{sys}} = \SI{0.1}{\degree}$ berücksichtigt. Das Ergebnis ist mit einer Abweichung von nur $-0.62\,\%$ ($-0.46\,\sigma$) voll kompatibel mit dem Literaturwert $h_{\text{Lit}} = \SI{6.6261e-34}{\joule\s}$. (Hinweis: Würde man stattdessen den Schnittpunkt mit der gestrichelt eingezeichneten Ausläufergeraden bei $U \le \SI{24}{\kV}$ bilden, ergäbe sich $U_{\text{ein,UG}} = \SI{24.71(11)}{\kV}$ bzw. $h = \SI{6.94(4)e-34}{\joule\s}$, was den Anstieg des Ausläufers jedoch fälschlich als konstanten Untergrund behandelt, ähnlich wie bei der Bestimmung der kurzwelligen Grenze in Aufgabe~I.)
+
+\begin{resultbox}[Ergebnisse Aufgabe III (Isochromatenmethode)]
+    \begin{align*}
+        U_{\text{ein}} &= \SI{23.44(8)}{\kV}, \\
+        h_{\text{III}} &= \SI{6.58(9)e-34}{\joule\s} \qquad (\text{Abweichung zu Lit.: }  -0.46\,\sigma).
+    \end{align*}
+\end{resultbox}
+
+
+\subsection{Aufgabe IV: Gitterkonstante von NaCl und Avogadro-Konstante}
+
+Abbildung~\ref{fig:nacl_spektrum} zeigt das am \ce{NaCl}-Einkristall gemessene Röntgenspektrum ($\vartheta \in [\SI{3.0}{\degree};\,\SI{18.4}{\degree}]$, $\Delta\vartheta = \SI{0.2}{\degree}$, $t = \SI{5.0}{\s}$). Alle vier charakteristischen Bragg-Reflexe ($K_\beta$ und $K_\alpha$ in 1.\,und 2.\,Ordnung) treten deutlich hervor und werden jeweils durch eine Gauß-Funktion mit linearem Untergrund angepasst. Es wird wieder mit dem statistischen Fitfehler und der halben Schrittweite ($\SI{0.10}{\degree}$) gerechnet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/nacl_spektrum.pdf}
+    \caption{Röntgenspektrum am \ce{NaCl}-Kristall bei $U = \SI{35}{\kV}$ mit Gauß-Anpassungen an alle vier charakteristischen Reflexe ($K_\beta$ und $K_\alpha$ in 1.\,und 2.\,Ordnung).}
+    \label{fig:nacl_spektrum}
+\end{figure}
+
+Unter Verwendung der in Aufgabe~II experimentell bestimmten mittleren Wellenlängen $\bar{\lambda}_{K_\beta} = \SI{64.96(25)}{\pm}$ und $\bar{\lambda}_{K_\alpha} = \SI{72.91(24)}{\pm}$ wird für jeden Reflex die Gitterkonstante $a_{\text{NaCl}} = 2 d_{\text{NaCl}} = n \lambda / \sin\vartheta$ berechnet (Tabelle~\ref{tab:nacl}).
+
+\begin{table}[H]
+    \centering
+    \caption{Bragg-Winkel der Mo-$K$-Linien am \ce{NaCl}-Kristall und daraus bestimmte Gitterkonstante $a_{\text{NaCl}} = 2 d_{\text{NaCl}}$.}
+    \label{tab:nacl}
+    \begin{tabular}{lccc}
+        \toprule
+        Linie & Ordnung $n$ & Glanzwinkel $\vartheta$ [\si{\degree}] & $a_{\text{NaCl}}$ [\si{\pm}] \\
+        \midrule
+        $K_\beta$  & 1 & \num{6.68(11)}  & \num{558(9)} \\
+        $K_\alpha$ & 1 & \num{7.49(11)}  & \num{560(8)} \\
+        $K_\beta$  & 2 & \num{13.17(11)} & \num{570(5)} \\
+        $K_\alpha$ & 2 & \num{14.88(11)} & \num{568(5)} \\
+        \midrule
+        \multicolumn{3}{l}{\textbf{Gewichteter Mittelwert $\bar{a}_{\text{NaCl}}$}} & \num{566.6(28)} \\
+        \multicolumn{3}{l}{Literaturwert $a_{\text{NaCl,Lit}}$} & \num{564.0} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Aus dem gewichteten Mittelwert $\bar{a}_{\text{NaCl}} = \SI{566.6(28)}{\pm}$ (entsprechend einem Netzebenenabstand $d_{\text{NaCl}} = \SI{283.3(14)}{\pm}$) folgt nach Gleichung~\eqref{eq:avogadro} mit $M_{\text{Mol}} = \SI{58.44}{\g\per\mol}$ und $\rho = \SI{2.164}{\g\per\cm\cubed}$ die Avogadro-Konstante:
+\begin{equation}
+    N_A = \frac{4 M_{\text{Mol}}}{\rho \, \bar{a}_{\text{NaCl}}^3} = \SI{5.94(9)e23}{\per\mol}, \qquad \frac{\sigma_{N_A}}{N_A} = 3 \frac{\sigma_a}{\bar{a}_{\text{NaCl}}}.
+\end{equation}
+Sowohl die Gitterkonstante ($+0.95\,\sigma$) als auch die Avogadro-Konstante ($-0.97\,\sigma$ gegenüber $N_{A,\text{Lit}} = \SI{6.0221e23}{\per\mol}$) stimmen innerhalb einer Standardabweichung mit den Literaturwerten überein. Da bei beiden Kristallen vermutlich eine ähnliche systematische Winkelverschiebung vorliegt, kürzt sich dieser systematische Fehler im Verhältnis $\lambda / \sin\vartheta_{\text{NaCl}}$ weitgehend heraus.
+
+\begin{resultbox}[Ergebnisse Aufgabe IV (NaCl-Kristall)]
+    \begin{align*}
+        d_{\text{NaCl}} &= \SI{283.3(14)}{\pm}, & a_{\text{NaCl}} &= \SI{566.6(28)}{\pm}, \\
+        N_A &= \SI{5.94(9)e23}{\per\mol} && (\text{Abweichung zu Lit.: } -1.4\,\%,\; -0.97\,\sigma).
+    \end{align*}
+\end{resultbox}
+
+
+\section{Zusammenfassung und Diskussion}
+
+\paragraph{Vergleich der beiden Bestimmungen von $h$:}
+Die Isochromatenmethode ($h_{\text{III}} = \SI{6.58(9)e-34}{\joule\s}$, Abweichung $-0.46\,\sigma$) liefert ein deutlich genaueres Ergebnis als die Extrapolation der kurzwelligen Grenze im \ce{LiF}-Spektrum ($h_{\text{I}} = \SI{6.98(9)e-34}{\joule\s}$, Abweichung $+4.4\,\sigma$). Die Ursachen hierfür sind physikalisch klar nachvollziehbar:
+\begin{enumerate}
+    \item Im \ce{LiF}-Übersichtsspektrum wird die Bremsstrahlungskante stark vom abfallenden Streulicht des Primärstrahls überlagert, sodass die Wahl des Fit-Intervalls und der Untergrundfunktion das Ergebnis merklich beeinflusst.
+    \item Durch die geringen Fit-Unsicherheiten der Geradenanpassungen ($\sigma_\vartheta \approx \SI{0.07}{\degree}$) wird die Grenzposition $\vartheta_{\text{gr}}$ mit einer statistischen Unsicherheit von nur $\SI{0.07}{\degree}$ bestimmt, die jedoch die systematischen Effekte (Zählrohreffizienz oder Justage) nicht berücksichtigt. Somit kommt es zu einer Unterschätzung der Gesamtunsicherheit und einer Überschätzung der Abweichung vom Literaturwert.
+    \item Bei der Isochromatenmethode bleibt die selektierte Wellenlänge konstant, sodass wellenlängenabhängige Effekte (Selbstabsorption in der Anode, Reflektivität des Kristalls, Ansprechwahrscheinlichkeit des Zählrohrs) entfallen und der lineare Anstieg über einen großen Spannungsbereich ($\SI{25}{\kV}\text{--}\SI{35}{\kV}$) sehr akkurat anpassbar ist.
+\end{enumerate}
+
+\paragraph{Systematischer Nullpunktsversatz des Goniometers:}
+Sowohl die kurzwellige Grenze in Aufgabe~I ($+0.27^\circ$) als auch die \ce{LiF}-Linien 1.\,und 2.\,Ordnung in Aufgabe~II ($+\SI{0.34}{\degree}\text{ bis }+\SI{0.38}{\degree}$) zeigen konsistent eine leichte positive Winkelverschiebung von $\Delta\vartheta_0 \approx +\SI{0.35}{\degree}$, die typischerweise auf eine nicht perfekt zentrierte Nullpunktsjustage des Kristallhalters bzw. Goniometers zurückzuführen ist.\footnote{Einmal mit Profis arbeiten\dots} Besonders aufschlussreich ist, dass sich dieser Effekt bei der Bestimmung von $a_{\text{NaCl}}$ und $N_A$ in Aufgabe~IV weitgehend kompensiert, da die experimentell bestimmten Wellenlängen aus Aufgabe~II und die am selben Goniometer gemessenen \ce{NaCl}-Winkel in die Rechnung eingehen. So werden sowohl die Gitterkonstante von \ce{NaCl} als auch die Avogadro-Konstante $N_A$ innerhalb von $1\,\sigma$ um den Literaturwert reproduziert.
+
+\begin{thebibliography}{9}
+    \bibitem{PAPskript}
+    Universität Heidelberg, Fakultät für Physik und Astronomie:
+    \emph{Physikalisches Anfängerpraktikum 2.2 -- Versuch 255: Röntgenspektrometer},
+    Versuchsanleitung, Stand 03/2024.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Jupyter Notebook}
+\input{code/V255.tex}
+
+\end{document}
