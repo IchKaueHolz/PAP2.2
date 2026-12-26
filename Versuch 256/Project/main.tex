@@ -1,0 +1,242 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{csvsimple-l3}
+\usepackage{longtable}
+\usepackage{graphicx}
+
+
+%\input{../../jupyterpackages.tex}
+
+% jupyter nbconvert --to latex 'Path'
+% enferne usepackages und begin{document} und end{document}
+% \include in main.tex mit \include{Path}
+
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{ 
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title=#1,
+    fonttitle=\bfseries,
+    %drop shadow
+}
+
+
+\newcommand{\versuch}{Versuch 256}
+\newcommand{\titel}{Röntgenfluoreszenz}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{08. Dezember 2026}
+\newcommand{\betreuer}{Hannah Kandels}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+
+
+
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+   Für die sprachliche Formulierung dieses Protokolls wurde im Abschnitt~\ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet. beim Python-Code wurde sich mit AI-Autocomplete in VS-Code beholfen.\end{tcolorbox}
+
+\clearpage
+
+
+
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+Röntgenstrahlung ist kurzwellige elektromagnetische Strahlung mit Wellenlängen im Bereich von etwa $\SI{10}{\pm}$ bis $\SI{10}{\nm}$ \cite{PAPskript}. In einer Röntgenröhre werden thermisch emittierte Elektronen durch eine Hochspannung $U$ auf eine metallische Anode Beim Auftreffen auf das Anodenmaterial entstehen zwei spektral unterscheidbare Anteile: das kontinuierliche \emph{Bremsspektrum} sowie die diskreten \emph{charakteristischen Linien}.
+
+\subsection{Bremsstrahlung und Duane-Hunt-Gesetz}
+
+Werden die einfallenden Elektronen im Coulomb-Feld der Atomkerne der Anode abgebremst, strahlen sie elektromagnetische Energie in Form eines kontinuierlichen Spektrums ab. Da ein Elektron höchstens seine gesamte kinetische Energie $E_{\text{kin}} = e U$ in einem einzigen Bremsakt an ein Röntgenquant abgeben kann, existiert eine scharfe kurzwellige Grenze $\lambda_{\text{gr}}$ (\emph{Duane-Hunt-Gesetz}):
+\begin{equation}
+    E_{\max} = e U = \frac{h c}{\lambda_{\text{gr}}} \quad \Longrightarrow \quad h = \frac{e U \lambda_{\text{gr}}}{c}.
+    \label{eq:duane_hunt}
+\end{equation}
+Dabei sind $e = \SI{1.6022e-19}{\coulomb}$ die Elementarladung, $c = \SI{2.9979e8}{\m\per\s}$ die Vakuumlichtgeschwindigkeit und $h = \SI{6.6261e-34}{\joule\s}$ das Plancksche Wirkungsquantum \cite{PAPskript}.
+
+\subsection{Charakteristische Röntgenstrahlung}
+
+Besitzen die beschleunigten Elektronen genügend Energie, um Elektronen aus den innersten Schalen (z.\,B. der $K$-Schale) der Anodenatome herauszuschlagen, werden die entstehenden Leerstellen durch Elektronen aus energetisch höheren Schalen ($L$-, $M$-Schale) aufgefüllt. Die Energiedifferenz wird als diskretes Röntgenquant emittiert: Übergänge $L \to K$ erzeugen die $K_\alpha$-Linie, Übergänge $M \to K$ die $K_\beta$-Linie. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{img/meme1.png}
+    \caption*{Hier war Platz für das erste Google Ergebnis für ``X-Ray meme''}
+    \label{fig: meme1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/Roentgenspektrum.png}
+    \caption{Röntgenspektrum\cite{PAPskript}}
+    \label{fig: Roentgenspektrum}
+\end{figure}
+
+Diese sekundäre Röntgenstrahlung wird ist für jede Anode charakteristisch und kann zur Identifikation von Elementen genutzt werden. 
+
+Nach dem Moseley-Gesetz gilt näherungsweise
+\begin{equation}
+    E_{n \to m} = h c R_\infty (Z - A)^2 \left(\frac{1}{m^2} - \frac{1}{n^2}\right),
+    \label{eq:moseley}
+\end{equation}
+wobei $R_\infty$ die Rydberg-Konstante und $A$ eine Abschirmkonstante ist. Für Molybdän ($Z = 42$) liegen die Mittelwerte der $K$-Linien bei $\lambda_{K_\alpha} = \SI{71.1}{\pm}$ ($E = \SI{17.4}{\keV}$) und $\lambda_{K_\beta} = \SI{63.1}{\pm}$ ($E = \SI{19.6}{\keV}$) \cite{PAPskript}. Aufgrund der Spin-Bahn-Kopplung, welche den Gesamtdrehimpuls $J = L + S$ mit $L = 1$ und $ S = \pm1/2 $ aufspaltet, besteht die $K_\alpha$-Linie eigentlich aus einem eng benachbarten Dublett ($K_{\alpha 1}$ und $K_{\alpha 2}$). (Abbildung~\ref{fig: Feinstruktur})
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/Feinstruktur.png}
+    \caption{Mögliche Übergänge in einem Atom mit Feinstrukturaufspaltung\cite{PAPskript}}
+    \label{fig: Feinstruktur}
+\end{figure}
+
+Mit der Rydberg-Enegrie $E_\text{R} = h c R_\infty = \SI{13.6}{\eV}$ und der Näherung $A \approx 1$ für die Abschirmkonstante ergibt sich für die Energie der $K_\alpha$-Linie
+\begin{equation}
+   \sqrt{\frac{E}{E_\text{R}}} = \left(Z - 1\right) \sqrt{\frac{3}{4}}
+\end{equation}
+
+
+\subsection{Literaturwerte}
+
+
+
+
+
+\section{Messprotokoll}
+
+\subsection{Versuchsaufbau und Aufgaben}
+\begin{comment}
+    
+\includepdf[
+    pages=-,
+    width=\textwidth,
+    height=0.95\textheight,
+    keepaspectratio,
+    pagecommand={\thispagestyle{scrheadings}},
+    pagecommand*={\thispagestyle{scrheadings}\section{Messprotokoll}\subsection{Versuchsaufbau und Aufgaben}}
+]{../Messprotokoll 34.pdf}
+
+\end{comment}
+
+\subsection{Durchführung}
+
+\section{Auswertung}
+
+\subsection{Aufgabe 1: }
+
+
+
+
+\clearpage
+
+\listoffigures
+
+
+\listoftables
+
+\begin{thebibliography}{5}
+    \bibitem{PAPskript} Dr. J.Wagner, \emph{Physikalisches Anfängerpraktikum IIb}, Stand 10/2026
+    \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
+\end{thebibliography}
+
+
+
+
+\begin{comment}
+
+\begin{table}[H]
+    \centering
+    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
+    \label{tab:parameter_messung_28}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Größe} & \textbf{Wert} \\
+        \midrule
+        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\end{comment}
+
+
+\end{document}
