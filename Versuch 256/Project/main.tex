@@ -177,7 +177,6 @@ Mit der Rydberg-Enegrie $E_\text{R} = h c R_\infty = \SI{13.6}{\eV}$ und der Nä
 
 \subsection{Halbleiterdetektor}
 Eine Methode zur Detektion von Röntgenstrahlung ist der Halbleiterdetektor. Er besteht aus einem Halbleitermaterial, das durch die Absorption von Röntgenphotonen Elektronen und Löcher erzeugt. Diese Ladungsträger werden durch ein elektrisches Feld getrennt und erzeugen einen messbaren Strom. Der Vorteil des Halbleiterdetektors ist seine hohe Energieauflösung und seine Fähigkeit, die Energie der einfallenden Röntgenstrahlung präzise zu messen.
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth]{img/Detektor.png}
@@ -295,7 +294,14 @@ Hierbei fällt zuerst auf, dass das gesamte Spektrum eine Verschiebung aufweist.
 \medskip
 Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K}_\alpha$-Linie liegt bei rund $\SI{74.96}{\keV}$ und wird mit der Röntgenröhre nicht angeregt, während die L-Linien im Bereich von etwa $\SI{8}{\keV}$ bis $\SI{15}{\keV}$ liegen. Typischerweise dominiert $\text{L}_\alpha$ (Übergang aus der M-Schale nach $\text{L}_3$), gefolgt von $\text{L}_\beta$ (Übergänge aus M- bzw.\ N-Niveaus nach $\text{L}_2$ bzw.\ $\text{L}_1$). $\text{L}_\gamma$ (v.\,a. $\text{N}_4 \to \text{L}_2$) und insbesondere $\text{L}_\ell$ ($\text{M}_1 \to \text{L}_3$) sind deutlich schwächer. In Abbildung~\ref{fig:auswertung-leg4} sind die intuitiveren Orbitalübergänge zusätzlich benannt.
 
-
+\begin{resultbox}[Ergebnis der Legierungsbestimmung]
+    \begin{itemize}
+        \item Legierung 1: Eisen, Nickel, Chrom
+        \item Legierung 2: Kupfer, Zink (Messing)
+        \item Legierung 3: Kupfer, Zink (Messing) mit höherem Kupferanteil
+        \item Legierung 4: Eisen, Nickel, Blei
+    \end{itemize}
+\end{resultbox}
 \bigskip
 \begin{figure}[H]
     \centering
@@ -305,9 +311,75 @@ Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K
 \end{figure}
 
 \subsection{Berechnung der Rydberg-Konstante und der Abschirmkonstante für K$_\alpha$-Linien}
+Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 1$ für die K$_\alpha$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\alpha$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $R_\infty$ und $A$ berechnet werden.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth,keepaspectratio]{img/K_alpha_vs_Z_fit.png}
+    \caption{Fit der K$_\alpha$-Linien}
+    \label{fig:fit-K_alpha}
+\end{figure}
+
+Mit der Wurzel der Moseley-Gleichung~\ref{eq:moseley} und den Hauptquantenzahlen $n = 2$ und $m = 1$ für K$_\alpha$ ergibt sich aus den Fitparametern:
+
+Für die Rydberg-Konstante:
+\begin{equation}
+    \sqrt{E_R} = \qty{3.72(0.06)}{\sqrt\electronvolt} \quad \Longrightarrow \quad E_R = \qty{13.9(0.4)}{\electronvolt}
+\end{equation}
+
+Für die Abschirmkonstante:
+\begin{equation}
+    A = \num{1.1(0.5)} \quad
+\end{equation}
+
+Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Konstante eine Abweichung von $0.69\sigma$ und für die Abschirmkonstante eine Abweichung von $0.30\sigma$.
+
+\begin{equation}
+   N_\sigma = \frac{\vert{}x_{\text{exp}} - x_{\text{lit}}\vert{}}{\sigma_{\text{exp}}}.
+   \label{eq:standardabweichung}
+\end{equation}
+
+\begin{resultbox}[Ergebnisse der Rydberg- und Abschirmkonstante für K$_\alpha$-Linien]
+    \begin{align*}
+        \text{Rydberg-Konstante:} \quad & E_R = \qty{13.9(0.4)}{\electronvolt} & 0.69\sigma \\
+        \text{Abschirmkonstante:} \quad & A = \num{1.1(0.5)} & 0.30\sigma
+    \end{align*}
+\end{resultbox}
+
+\subsection{Berechnung der Rydberg-Konstante und der Abschirmkonstante für K$_\beta$-Linien}
+Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 2$ (Da nun 2 Schalen dazwischen liegen) für die K$_\beta$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\beta$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $R_\infty$ und $A$ berechnet werden.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth,keepaspectratio]{img/K_beta_vs_Z_fit.png}
+    \caption{Fit der K$_\beta$-Linien}
+    \label{fig:fit-K_beta}
+\end{figure}
+
+Mit der Wurzel der Moseley-Gleichung~\ref{eq:moseley} und den Hauptquantenzahlen $n = 3$ und $m = 1$ für K$_\beta$ ergibt sich aus den Fitparametern:
+
+Für die Rydberg-Konstante:
+\begin{equation}
+    \sqrt{E_R} = \qty{3.745(0.027)}{\sqrt\electronvolt} \quad \Longrightarrow \quad E_R = \qty{14.02(20)}{\electronvolt}
+\end{equation}
+
+Für die Abschirmkonstante:
+\begin{equation}
+    A = \num{2.51(23)}
+\end{equation}
+
+Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Konstante eine Abweichung von $2.15\sigma$ und für die Abschirmkonstante eine Abweichung von $2.18\sigma$.
 
 
+\begin{resultbox}[Ergebnisse der Rydberg- und Abschirmkonstante für K$_\beta$-Linien]
+    \begin{align*}
+        \text{Rydberg-Konstante:} \quad & E_R = \qty{14.02(20)}{\electronvolt} & 2.15\sigma \\
+        \text{Abschirmkonstante:} \quad & A = \num{2.51(23)} & 2.18\sigma
+    \end{align*}
+\end{resultbox}
 
+
+\section{Diskussion}
 
 
 
