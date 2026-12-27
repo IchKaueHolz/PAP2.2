@@ -250,6 +250,7 @@ Eine Methode zur Detektion von Röntgenstrahlung ist der Halbleiterdetektor. Er 
 \subsection{Durchführung}
 Nun werden die Energiespektren für bekannte Materialien (Titan, Eisen, Nickel, Kupfer, Zink, Zirkonium, Molybdän und Silber), als auch für die unbekannten Legierungen aufgenommen. Die Messung erfolgt mit einer Röntgenröhre, die auf eine Spannung von $\SI{35}{\kV}$ eingestellt ist. Die Strahlung wird auf die Probe geleitet und anschließend mit einem Halbleiterdetektor detektiert. Die aufgenommenen Spektren werden anschließend analysiert, um die charakteristischen Linien der Elemente zu identifizieren und die Zusammensetzung der unbekannten Legierungen zu bestimmen.
 
+
 \section{Auswertung}\label{sec:Auswertung}
 \subsection{Bestimmen der Legierungen}
 Die aufgenommenen Spektren der unbekannten Legierungen werden mit den bekannten $K_\alpha$ und $K_\beta$-Linien der Elemente verglichen. Durch die Identifikation der charakteristischen Linien in den Spektren der Legierungen können die enthaltenen Elemente bestimmt werden.
@@ -277,7 +278,7 @@ Bei der ersten Legierung sind die Floureszenzlinien sehr deutlich zu erkennen. D
 
 \paragraph{Bestimmung der 2. und 3. Legierung}
 
-Hier zeigen sich bei sowohl der 2. als auch der 3. Legierung ähnliche Floureszenzspektren. Die K$_\alpha$-Linien von Kupfer und Zink sind deutlich zu erkennen. Die K$_\beta$-Linien sind ebenfalls vorhanden, jedoch etwas schwächer ausgeprägt. Somit bestehen die Legierungen 2 und 3 aus Kupfer und Zink, also Messing. Bei der 3. Legierung fällt außerdem eine verhältnismäßig höhere Internsität der K$_\alpha$(Cu)-Linie auf. Dies könnte auf eine höhere Konzentration von Kupfer in der 3. Legierung hinweisen, jedoch lässt sich kein wirklicher Schluss daraus ziehen, da die Probgeometrie und Absorptionen eine wichtige Rolle spielt. Interessanterweise sind ist die Gesamtintensität des 3. Spektrum etwas höher als die des 2. Spektrums, was auch an der dickeren Probe liegen könnte, wie sich im Foto der Legierungen in Abbildung~\ref{fig:Legierungen} erkennen lässt, jedoch ist die Sättigungsdicke für Röntgenstrahlung bereits bei \qty{10}{\micro\meter} erreicht, sodass die Intensität nicht mehr linear mit der Dicke zunimmt.
+Hier zeigen sich bei sowohl der 2. als auch der 3. Legierung ähnliche Floureszenzspektren. Die K$_\alpha$-Linien von Kupfer und Zink sind deutlich zu erkennen. Die K$_\beta$-Linien sind ebenfalls vorhanden, jedoch etwas schwächer ausgeprägt. Somit bestehen die Legierungen 2 und 3 aus Kupfer und Zink, also Messing. Bei der 3.\,Legierung fällt außerdem eine verhältnismäßig höhere Intensität der $K_\alpha(\mathrm{Cu})$-Linie sowie eine leicht höhere Gesamtintensität auf. Dies könnte auf eine höhere Kupferkonzentration hinweisen; ein quantitativer Schluss ist jedoch ohne weitere Korrekturen nicht möglich, da Probengeometrie, Positionierung im Strahl, Messdauer und Selbstabsorption die gemessene Intensität beeinflussen. Obwohl Probe 3 dicker ist (Abbildung~\ref{fig:legierungen}), erklärt dies die höhere Intensität nicht, da die Sättigungsdicke für die hier betrachtete Röntgenstrahlung typischerweise bereits im Bereich von ca.\,$10\,\mu\text{m}$ erreicht ist und beide Proben deutlich dicker sind.
 
 \begin{figure}[H]
     \centering
@@ -286,7 +287,7 @@ Hier zeigen sich bei sowohl der 2. als auch der 3. Legierung ähnliche Flouresze
     \label{fig:Legierungen}
 \end{figure}
 
-\paragraph{Bestimmung der 4. Legierung}
+\paragraph{Bestimmung der 4. Legierung:}
 
 Glücklicherweise habe ich auch die Rohdaten der 4. Legierung zufällig abgespeichert (wir haben ja probiert die Linien aus dem PSE weg zu machen). Daher konnte ich in dieser Software\footnote{799.00~€ exkl. MwSt., 950.81~€ inkl. MwSt.}, die ich dafür extra \emph{gekauft} habe, nocheinmal diesen schönen Plot erstellen. Nun sind die Materialien besser zu erkennen:\footnote{Ich habe ausversehen Kupfer drin gelassen, aber dann war diese Grafik schon Mühsam bearbeitet \dots}
 
@@ -297,7 +298,10 @@ Glücklicherweise habe ich auch die Rohdaten der 4. Legierung zufällig abgespei
     \label{fig:auswertung-leg4_2}
 \end{figure}
 
-Hierbei fällt zuerst auf, dass das gesamte Spektrum eine Verschiebung aufweist. Dies könnte auf die kleine Probengrösse zurückzuführen sein, da die Probe nicht genau in der Mitte des Strahls lag. Aus dem Spektrum lassen sich die K$_\alpha$-Linien und K$_\beta$-Linien von Eisen, Nickel, als auch die L$_\ell$, L$_\alpha$, L$_\beta$ und L$_\gamma$-Linie von Blei erkennen. Somit besteht die 4. Legierung aus Eisen, Nickel und Blei. Die höchste Intensität weist die K$_\alpha$-Linie von Nickel auf, was auf eine höhere Konzentration von Nickel in der Legierung hinweist. Auch die silbrige Erscheinung der Legierung in Abbildung~\ref{fig:Legierungen} deutet auf eine höhere Konzentration von Nickel hin.
+Hierbei fällt zuerst auf, dass das gesamte Spektrum eine leichte Verschiebung gegenüber den eingezeichneten Referenzlinien aufweist. Da dieser Effekt bei Legierung~4 reproduzierbar an verschiedenen Versuchsaufbauten auftritt (hast du gemeint), ist ein zufälliger Drift eines einzelnen Detektors unwahrscheinlich. Eine direkte Änderung der Photonenenergie durch die kleine Probengröße oder eine leicht exzentrische Position im Strahl lässt sich bei einem energiedispersiven Halbleiterdetektor physikalisch jedoch nicht direkt begründen, da dadurch die Zählrate und nicht die Energie der Photonen beeinflusst wird. Als wahrscheinliche Ursachen kommen vor allem zählratenabhängige Elektronik-Effekte wie zum Beipsiel zeitliches Überlagern zweier nahezu gleichzeitig eintreffender Detektorpulse, das den gemessenen Energieschwerpunkt leicht nach rechts verschieben oder auch Selbstabsorption im Bereich der Blei- und Übergangsmetall-Linien in Frage. Eine quantitative Analyse dieser Effekte ist jedoch nicht möglich, da ich Zählrate nicht rausgefunden habe. Dieses Gerät war halt wieder eine Blackbox \dots
+
+\medskip
+Aus dem Spektrum lassen sich nach ``Rückverschiebung'' die K$_\alpha$-Linien und K$_\beta$-Linien von Eisen, Nickel, als auch die L$_\ell$, L$_\alpha$, L$_\beta$ und L$_\gamma$-Linie von Blei erkennen. Somit besteht die 4. Legierung aus Eisen, Nickel und Blei. Die höchste Intensität weist die K$_\alpha$-Linie von Nickel auf, was auf eine höhere Konzentration von Nickel in der Legierung hinweist. Auch die silbrige Erscheinung der Legierung in Abbildung~\ref{fig:Legierungen} deutet auf eine höhere Konzentration von Nickel hin.
 
 \medskip
 Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K}_\alpha$-Linie liegt bei rund $\SI{74.96}{\keV}$ und wird mit der Röntgenröhre nicht angeregt, während die L-Linien im Bereich von etwa $\SI{8}{\keV}$ bis $\SI{15}{\keV}$ liegen. Typischerweise dominiert $\text{L}_\alpha$ (Übergang aus der M-Schale nach $\text{L}_3$), gefolgt von $\text{L}_\beta$ (Übergänge aus M- bzw.\ N-Niveaus nach $\text{L}_2$ bzw.\ $\text{L}_1$). $\text{L}_\gamma$ (v.\,a. $\text{N}_4 \to \text{L}_2$) und insbesondere $\text{L}_\ell$ ($\text{M}_1 \to \text{L}_3$) sind deutlich schwächer. In Abbildung~\ref{fig:auswertung-leg4_2} sind die intuitiveren Orbitalübergänge zusätzlich benannt.
@@ -305,17 +309,19 @@ Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K
 \begin{resultbox}[Ergebnis der Legierungsbestimmung]
     \begin{itemize}
         \item Legierung 1: Eisen, Nickel, Chrom
-        \item Legierung 2: Kupfer, Zink (Messing)
-        \item Legierung 3: Kupfer, Zink (Messing) mit höherem Kupferanteil
+        \item Legierung 2: Messing
+        \item Legierung 3: Messing
         \item Legierung 4: Eisen, Nickel, Blei
     \end{itemize}
 \end{resultbox}
 \bigskip
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth,keepaspectratio]{img/meme4.png}
-    \caption*{Eine süße Auffrischung zwischen den Aufgaben}
-    \label{fig:auswertung-leg4-orbitale}
+    \begin{tabular}{cc}
+            \includegraphics[height=0.35\textheight]{img/meme4.png} & \includegraphics[height=0.35\textheight]{img/wrapped.png}
+    \end{tabular}
+    \caption*{Eine süße Auffrischung zwischen den Aufgaben (Bin voll stolz)}
 \end{figure}
 
 \subsection{Berechnung der Rydberg-Energie und der Abschirmkonstante für K$_\alpha$-Linien}
@@ -388,7 +394,17 @@ Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung
 
 
 \section{Diskussion}
+\paragraph{Verschiebung des Spektrums der 4. Legierung}
+Da die Referenzlinien bei den übrigen Proben gut übereinstimmten und die
+Verschiebung bei Legierung~4 reproduzierbar an verschiedenen
+Versuchsaufbauten auftrat, ist ein allgemeiner Kalibrierfehler oder ein
+zufälliger Detektordrift unwahrscheinlich. Als mögliche Ursachen bleiben
+vor allem Überlagerungen eng benachbarter Linien oder die Schwerpunktlage unaufgelöster
+Blei-$L$-Multipletts sowie probenspezifische Effekte durch die deutlich
+kleinere Geometrie und die Halterung (veränderte Zählrate bzw.\,Untergrund)
+Dadurch leichte Elektronik-Effekte wie Effekte der Ausleseelektronik, beispielsweise zustandekommend durch die kleinere Probengeometrie und die damit verbundene veränderte Zählrate. Oder auch scheinbare Schwerpunktverschiebungen durch Linienüberlagerungen und Selbstabsorption im Bereich der Blei- und Übergangsmetall-Linien.
 
+\paragraph{Diksussion der Linien}
 Die Rydberg-Energie und die Abschirmkonstante für die K$_\alpha$-Linien liegen innerhalb von $1\sigma$ der Literaturwerte, was auf eine gute Übereinstimmung hinweist. Das bestätigt die Gültigkeit der Moseley-Gleichung -- mindestens für die K$_\alpha$-Linien. Die Werte für die K$_\beta$-Linien weichen jedoch um mehr als $2\sigma$ von den Literaturwerten ab. Dies deutet auf einen systematischen Fehler hin, der möglicherweise auf die geringere Intensität und die Überlappung der K$_\beta$-Linien mit anderen Linien zurückzuführen ist: Die Bestimmung der Peakpositionen von K$_\beta$-Linien ist bei Eisen und Titan so gut wie unmöglich (siehe Abb~\ref{fig:auswertung-uebersicht}). Außerdem wurde keine Standardabweichung der Linien notiert, was zu einer Unterschätzung des Gesamtfehlers führt, gleichzeitig den Fit ungewichtet macht und somit die Sigma-Abschätzung verfälscht.
 
 Auch die Annahme einer \textbf{gemeinsamen} Abschirmkonstante für alle Elemente ist eine Vereinfachung, die zu Abweichungen führt, als auch die Annahme einer mittleren Abschirmkostante in Gleichung~\ref{eq:moseley}. In Wirklichkeit variiert die Abschirmkonstante je nach Element und Elektronenkonfiguration. Eine genauere Analyse könnte die Berücksichtigung dieser Variationen beinhalten, da auch Materialien mit einer Kernladungszahl von $Z \neq 30$ in der Regression enthalten sind.
@@ -396,14 +412,6 @@ Die Abschirmkonstante $A$ wird als Fitparameter bestimmt und nicht allein aus de
 
 
 Eine weitere generelle Ungenauigkeit ist womöglich auch die Nichtbeachtung und Erkennung der Feinstrukturaufspaltung der Linien (Abbildung~\ref{fig: Feinstruktur}). Die Peaks der K$_\alpha$-Linien sind in der Praxis nicht perfekt symmetrisch, sondern bestehen aus zwei eng benachbarten Linien (K$_{\alpha 1}$ und K$_{\alpha 2}$). Dies kann zu einer leichten Verschiebung des gemessenen Peakwertes führen, insbesondere wenn die Auflösung des Detektors nicht ausreicht, um die beiden Linien klar zu trennen. Eine genauere Analyse könnte die Berücksichtigung dieser Feinstruktur beinhalten, um die Genauigkeit der Bestimmung von Rydberg-Energie und Abschirmkonstante zu verbessern.
-\begin{figure}
-    \centering
-    \begin{tabular}{cc}
-        \includegraphics[width=0.2\textheight,keepaspectratio]{img/meme5.png} & \includegraphics[width=0.45\textwidth,keepaspectratio]{img/meme6.png}\\
-        (a) & (b)
-    \end{tabular}
-    \caption*{End-memes}
-\end{figure}
 
 \clearpage
 
@@ -417,11 +425,18 @@ Eine weitere generelle Ungenauigkeit ist womöglich auch die Nichtbeachtung und 
     \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
 \end{thebibliography}
 
+\begin{figure}
+    \centering
+    \begin{tabular}{cc}
+        \includegraphics[height=0.3\textheight,keepaspectratio]{img/meme5.png} & \includegraphics[height=0.3\textheight,keepaspectratio]{img/meme6.png}\\
+        (a) & (b)
+    \end{tabular}
+    \caption*{End-memes}
+\end{figure}
 
 
 
 \appendix
-\section*{Anhang: Jupyter Notebook}
 
 \include{code/V256.tex}
 
