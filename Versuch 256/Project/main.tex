@@ -30,7 +30,7 @@
 \usepackage{graphicx}
 
 
-%\input{../../jupyterpackages.tex}
+\input{../../jupyterpackages.tex}
 
 % jupyter nbconvert --to latex 'Path'
 % enferne usepackages und begin{document} und end{document}
@@ -125,7 +125,13 @@
 
 \section{Grundlagen und Theorie}\label{sec:Grundlagen}
 
-Röntgenstrahlung ist kurzwellige elektromagnetische Strahlung mit Wellenlängen im Bereich von etwa $\SI{10}{\pm}$ bis $\SI{10}{\nm}$ \cite{PAPskript}. In einer Röntgenröhre werden thermisch emittierte Elektronen durch eine Hochspannung $U$ auf eine metallische Anode Beim Auftreffen auf das Anodenmaterial entstehen zwei spektral unterscheidbare Anteile: das kontinuierliche \emph{Bremsspektrum} sowie die diskreten \emph{charakteristischen Linien}.
+Röntgenstrahlung ist kurzwellige elektromagnetische Strahlung mit
+Wellenlängen im Bereich von etwa \SI{10}{\pico\metre} bis
+\SI{10}{\nano\metre} \cite{PAPskript}. In einer Röntgenröhre werden
+thermisch emittierte Elektronen durch eine Hochspannung $U$ auf eine
+metallische Anode beschleunigt. Beim Auftreffen auf das Anodenmaterial
+entstehen zwei spektral unterscheidbare Anteile: das kontinuierliche
+\emph{Bremsspektrum} sowie die diskreten \emph{charakteristischen Linien}.
 
 \subsection{Bremsstrahlung und Duane-Hunt-Gesetz}
 
@@ -161,7 +167,9 @@ Nach dem Moseley-Gesetz gilt näherungsweise
     E_{n \to m} = h c R_\infty (Z - A)^2 \left(\frac{1}{m^2} - \frac{1}{n^2}\right),
     \label{eq:moseley}
 \end{equation}
-wobei $R_\infty$ die Rydberg-Konstante und $A$ eine Abschirmkonstante ist. Für Molybdän ($Z = 42$) liegen die Mittelwerte der $K$-Linien bei $\lambda_{K_\alpha} = \SI{71.1}{\pm}$ ($E = \SI{17.4}{\keV}$) und $\lambda_{K_\beta} = \SI{63.1}{\pm}$ ($E = \SI{19.6}{\keV}$) \cite{PAPskript}. Aufgrund der Spin-Bahn-Kopplung, welche den Gesamtdrehimpuls $J = L + S$ mit $L = 1$ und $ S = \pm1/2 $ aufspaltet, besteht die $K_\alpha$-Linie eigentlich aus einem eng benachbarten Dublett ($K_{\alpha 1}$ und $K_{\alpha 2}$). (Abbildung~\ref{fig: Feinstruktur})
+wobei $R_\infty$ die Rydberg-Konstante und $A$ eine Abschirmkonstante ist. Für Molybdän ($Z = 42$) liegen die Mittelwerte der $K$-Linien bei $\lambda_{K_\alpha} = \SI{71.1}{\pico\metre}$
+($E = \SI{17.4}{\keV}$) und $\lambda_{K_\beta} = \SI{63.1}{\pico\metre}$
+($E = \SI{19.6}{\keV}$) \cite{PAPskript}. Aufgrund der Spin-Bahn-Kopplung, welche den Gesamtdrehimpuls $J = L + S$ mit $L = 1$ und $ S = \pm1/2 $ aufspaltet, besteht die $K_\alpha$-Linie eigentlich aus einem eng benachbarten Dublett ($K_{\alpha 1}$ und $K_{\alpha 2}$). (Abbildung~\ref{fig: Feinstruktur})
 
 \begin{figure}[H]
     \centering
@@ -240,7 +248,7 @@ Eine Methode zur Detektion von Röntgenstrahlung ist der Halbleiterdetektor. Er 
 
 
 \subsection{Durchführung}
-Nun werden die Energiespektren für bekannte Materialien (Titan, Eisen, Nickel, Kupfer, Zink, Zirkonium, Molybdän und Silber), als auch für die unbekannten Legierungen aufgenommen. Die Messung erfolgt mit einer Röntgenröhre, die auf eine Spannung von $\SI{35}{\kV}$ eingestellt ist. Die Strahlung wird durch die Probe geleitet und anschließend mit einem Halbleiterdetektor detektiert. Die aufgenommenen Spektren werden anschließend analysiert, um die charakteristischen Linien der Elemente zu identifizieren und die Zusammensetzung der unbekannten Legierungen zu bestimmen.
+Nun werden die Energiespektren für bekannte Materialien (Titan, Eisen, Nickel, Kupfer, Zink, Zirkonium, Molybdän und Silber), als auch für die unbekannten Legierungen aufgenommen. Die Messung erfolgt mit einer Röntgenröhre, die auf eine Spannung von $\SI{35}{\kV}$ eingestellt ist. Die Strahlung wird auf die Probe geleitet und anschließend mit einem Halbleiterdetektor detektiert. Die aufgenommenen Spektren werden anschließend analysiert, um die charakteristischen Linien der Elemente zu identifizieren und die Zusammensetzung der unbekannten Legierungen zu bestimmen.
 
 \section{Auswertung}\label{sec:Auswertung}
 \subsection{Bestimmen der Legierungen}
@@ -251,7 +259,7 @@ Die aufgenommenen Spektren der unbekannten Legierungen werden mit den bekannten 
     \centering
     \includegraphics[height=0.3\textheight,keepaspectratio]{img/leg1.png}
     \caption{Röntgenspektrum von Legierung Nr. 1}
-    \label{fig:auswertung-leg1}
+
 \end{figure}
 
 Bei der ersten Legierung sind die Floureszenzlinien sehr deutlich zu erkennen. Die $K_\alpha$-Linien von Eisen,Nickel und Chrom sind klar zu erkennen. Die $K_\beta$-Linien sind ebenfalls vorhanden, jedoch etwas schwächer ausgeprägt. Somit besteht die erste Legierung aus Eisen, Nickel und Chrom.
@@ -269,7 +277,7 @@ Bei der ersten Legierung sind die Floureszenzlinien sehr deutlich zu erkennen. D
 
 \paragraph{Bestimmung der 2. und 3. Legierung}
 
-Hier zeigen sich bei sowohl der 2. als auch der 3. Legierung ähnliche Floureszenzspektren. Die K$_\alpha$-Linien von Kupfer und Zink sind deutlich zu erkennen. Die K$_\beta$-Linien sind ebenfalls vorhanden, jedoch etwas schwächer ausgeprägt. Somit bestehen die Legierungen 2 und 3 aus Kupfer und Zink, also Messing. Bei der 3. Legierung fällt außerdem eine verhältnismäßig höhere Internsität der K$_\alpha$(Cu)-Linie auf. Dies weist auf eine höhere Konzentration von Kupfer in der 3. Legierung hin. Interessanterweise sind ist die Gesamtintensität des 3. Spektrum etwas höher als die des 2. Spektrums, was auch an der dickeren Probe liegen könnte, wie sich im Foto der Legierungen in Abbildung~\ref{fig:Legierungen} erkennen lässt.
+Hier zeigen sich bei sowohl der 2. als auch der 3. Legierung ähnliche Floureszenzspektren. Die K$_\alpha$-Linien von Kupfer und Zink sind deutlich zu erkennen. Die K$_\beta$-Linien sind ebenfalls vorhanden, jedoch etwas schwächer ausgeprägt. Somit bestehen die Legierungen 2 und 3 aus Kupfer und Zink, also Messing. Bei der 3. Legierung fällt außerdem eine verhältnismäßig höhere Internsität der K$_\alpha$(Cu)-Linie auf. Dies könnte auf eine höhere Konzentration von Kupfer in der 3. Legierung hinweisen, jedoch lässt sich kein wirklicher Schluss daraus ziehen, da die Probgeometrie und Absorptionen eine wichtige Rolle spielt. Interessanterweise sind ist die Gesamtintensität des 3. Spektrum etwas höher als die des 2. Spektrums, was auch an der dickeren Probe liegen könnte, wie sich im Foto der Legierungen in Abbildung~\ref{fig:Legierungen} erkennen lässt, jedoch ist die Sättigungsdicke für Röntgenstrahlung bereits bei \qty{10}{\micro\meter} erreicht, sodass die Intensität nicht mehr linear mit der Dicke zunimmt.
 
 \begin{figure}[H]
     \centering
@@ -286,13 +294,13 @@ Glücklicherweise habe ich auch die Rohdaten der 4. Legierung zufällig abgespei
     \centering
     \includegraphics[width=0.8\textwidth,keepaspectratio]{img/leg4_2.png}
     \caption{Röntgenspektrum von Legierung Nr. 4}
-    \label{fig:auswertung-leg4}
+    \label{fig:auswertung-leg4_2}
 \end{figure}
 
 Hierbei fällt zuerst auf, dass das gesamte Spektrum eine Verschiebung aufweist. Dies könnte auf die kleine Probengrösse zurückzuführen sein, da die Probe nicht genau in der Mitte des Strahls lag. Aus dem Spektrum lassen sich die K$_\alpha$-Linien und K$_\beta$-Linien von Eisen, Nickel, als auch die L$_\ell$, L$_\alpha$, L$_\beta$ und L$_\gamma$-Linie von Blei erkennen. Somit besteht die 4. Legierung aus Eisen, Nickel und Blei. Die höchste Intensität weist die K$_\alpha$-Linie von Nickel auf, was auf eine höhere Konzentration von Nickel in der Legierung hinweist. Auch die silbrige Erscheinung der Legierung in Abbildung~\ref{fig:Legierungen} deutet auf eine höhere Konzentration von Nickel hin.
 
 \medskip
-Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K}_\alpha$-Linie liegt bei rund $\SI{74.96}{\keV}$ und wird mit der Röntgenröhre nicht angeregt, während die L-Linien im Bereich von etwa $\SI{8}{\keV}$ bis $\SI{15}{\keV}$ liegen. Typischerweise dominiert $\text{L}_\alpha$ (Übergang aus der M-Schale nach $\text{L}_3$), gefolgt von $\text{L}_\beta$ (Übergänge aus M- bzw.\ N-Niveaus nach $\text{L}_2$ bzw.\ $\text{L}_1$). $\text{L}_\gamma$ (v.\,a. $\text{N}_4 \to \text{L}_2$) und insbesondere $\text{L}_\ell$ ($\text{M}_1 \to \text{L}_3$) sind deutlich schwächer. In Abbildung~\ref{fig:auswertung-leg4} sind die intuitiveren Orbitalübergänge zusätzlich benannt.
+Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K}_\alpha$-Linie liegt bei rund $\SI{74.96}{\keV}$ und wird mit der Röntgenröhre nicht angeregt, während die L-Linien im Bereich von etwa $\SI{8}{\keV}$ bis $\SI{15}{\keV}$ liegen. Typischerweise dominiert $\text{L}_\alpha$ (Übergang aus der M-Schale nach $\text{L}_3$), gefolgt von $\text{L}_\beta$ (Übergänge aus M- bzw.\ N-Niveaus nach $\text{L}_2$ bzw.\ $\text{L}_1$). $\text{L}_\gamma$ (v.\,a. $\text{N}_4 \to \text{L}_2$) und insbesondere $\text{L}_\ell$ ($\text{M}_1 \to \text{L}_3$) sind deutlich schwächer. In Abbildung~\ref{fig:auswertung-leg4_2} sind die intuitiveren Orbitalübergänge zusätzlich benannt.
 
 \begin{resultbox}[Ergebnis der Legierungsbestimmung]
     \begin{itemize}
@@ -310,8 +318,8 @@ Dass bei Blei vor allem die L-Serie sichtbar ist, passt zum Aufbau: Die $\text{K
     \label{fig:auswertung-leg4-orbitale}
 \end{figure}
 
-\subsection{Berechnung der Rydberg-Konstante und der Abschirmkonstante für K$_\alpha$-Linien}
-Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 1$ für die K$_\alpha$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\alpha$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $R_\infty$ und $A$ berechnet werden.
+\subsection{Berechnung der Rydberg-Energie und der Abschirmkonstante für K$_\alpha$-Linien}
+Nun wird die Rydberg-Energie $E_R$ und die Abschirmkonstante $A = 1$ für die K$_\alpha$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\alpha$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $E_R$ und $A$ berechnet werden.
 
 \begin{figure}
     \centering
@@ -322,7 +330,7 @@ Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 1$ für
 
 Mit der Wurzel der Moseley-Gleichung~\ref{eq:moseley} und den Hauptquantenzahlen $n = 2$ und $m = 1$ für K$_\alpha$ ergibt sich aus den Fitparametern:
 
-Für die Rydberg-Konstante:
+Für die Rydberg-Energie:
 \begin{equation}
     \sqrt{E_R} = \qty{3.72(0.06)}{\sqrt\electronvolt} \quad \Longrightarrow \quad E_R = \qty{13.9(0.4)}{\electronvolt}
 \end{equation}
@@ -332,22 +340,22 @@ Für die Abschirmkonstante:
     A = \num{1.1(0.5)} \quad
 \end{equation}
 
-Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Konstante eine Abweichung von $0.69\sigma$ und für die Abschirmkonstante eine Abweichung von $0.30\sigma$.
+Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Energie eine Abweichung von $0.69\sigma$ und für die Abschirmkonstante eine Abweichung von $0.30\sigma$.
 
 \begin{equation}
    N_\sigma = \frac{\vert{}x_{\text{exp}} - x_{\text{lit}}\vert{}}{\sigma_{\text{exp}}}.
    \label{eq:standardabweichung}
 \end{equation}
 
-\begin{resultbox}[Ergebnisse der Rydberg- und Abschirmkonstante für K$_\alpha$-Linien]
+\begin{resultbox}[Ergebnisse der Rydbergenergie und Abschirmkonstante für K$_\alpha$-Linien]
     \begin{align*}
-        \text{Rydberg-Konstante:} \quad & E_R = \qty{13.9(0.4)}{\electronvolt} & 0.69\sigma \\
+        \text{Rydberg-Energie:} \quad & E_R = \qty{13.9(0.4)}{\electronvolt} & 0.69\sigma \\
         \text{Abschirmkonstante:} \quad & A = \num{1.1(0.5)} & 0.30\sigma
     \end{align*}
 \end{resultbox}
 
-\subsection{Berechnung der Rydberg-Konstante und der Abschirmkonstante für K$_\beta$-Linien}
-Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 2$ (Da nun 2 Schalen dazwischen liegen) für die K$_\beta$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\beta$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $R_\infty$ und $A$ berechnet werden.
+\subsection{Berechnung der Rydberg-Energie und der Abschirmkonstante für K$_\beta$-Linien}
+Nun wird die Rydberg-Energie $E_R$ und die Abschirmkonstante $A$ für die K$_\beta$-Linien der Elemente bestimmt. Dazu werden die bekannten Energien der K$_\beta$-Linien der Elemente gegen ihre Kernladungszahl $Z$ aufgetragen und eine lineare Regression mit Gleichung~\ref{eq:moseley} durchgeführt. Aus der Steigung und dem Achsenabschnitt der Regressionsgeraden können dann $E_R$ und $A$ berechnet werden.
 
 \begin{figure}
     \centering
@@ -358,7 +366,7 @@ Nun wird die Rydberg-Konstante $R_\infty$ und die Abschirmkonstante $A = 2$ (Da 
 
 Mit der Wurzel der Moseley-Gleichung~\ref{eq:moseley} und den Hauptquantenzahlen $n = 3$ und $m = 1$ für K$_\beta$ ergibt sich aus den Fitparametern:
 
-Für die Rydberg-Konstante:
+Für die Rydberg-Energie:
 \begin{equation}
     \sqrt{E_R} = \qty{3.745(0.027)}{\sqrt\electronvolt} \quad \Longrightarrow \quad E_R = \qty{14.02(20)}{\electronvolt}
 \end{equation}
@@ -368,12 +376,12 @@ Für die Abschirmkonstante:
     A = \num{2.51(23)}
 \end{equation}
 
-Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Konstante eine Abweichung von $2.15\sigma$ und für die Abschirmkonstante eine Abweichung von $2.18\sigma$.
+Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Energie eine Abweichung von $2.15\sigma$ und für die Abschirmkonstante eine Abweichung von $2.18\sigma$.
 
 
-\begin{resultbox}[Ergebnisse der Rydberg- und Abschirmkonstante für K$_\beta$-Linien]
+\begin{resultbox}[Ergebnisse der Rydbergenergie und Abschirmkonstante für K$_\beta$-Linien]
     \begin{align*}
-        \text{Rydberg-Konstante:} \quad & E_R = \qty{14.02(20)}{\electronvolt} & 2.15\sigma \\
+        \text{Rydberg-Energie:} \quad & E_R = \qty{14.02(20)}{\electronvolt} & 2.15\sigma \\
         \text{Abschirmkonstante:} \quad & A = \num{2.51(23)} & 2.18\sigma
     \end{align*}
 \end{resultbox}
@@ -381,9 +389,21 @@ Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung
 
 \section{Diskussion}
 
+Die Rydberg-Energie und die Abschirmkonstante für die K$_\alpha$-Linien liegen innerhalb von $1\sigma$ der Literaturwerte, was auf eine gute Übereinstimmung hinweist. Das bestätigt die Gültigkeit der Moseley-Gleichung -- mindestens für die K$_\alpha$-Linien. Die Werte für die K$_\beta$-Linien weichen jedoch um mehr als $2\sigma$ von den Literaturwerten ab. Dies deutet auf einen systematischen Fehler hin, der möglicherweise auf die geringere Intensität und die Überlappung der K$_\beta$-Linien mit anderen Linien zurückzuführen ist: Die Bestimmung der Peakpositionen von K$_\beta$-Linien ist bei Eisen und Titan so gut wie unmöglich (siehe Abb~\ref{fig:auswertung-uebersicht}). Außerdem wurde keine Standardabweichung der Linien notiert, was zu einer Unterschätzung des Gesamtfehlers führt, gleichzeitig den Fit ungewichtet macht und somit die Sigma-Abschätzung verfälscht.
+
+Auch die Annahme einer \textbf{gemeinsamen} Abschirmkonstante für alle Elemente ist eine Vereinfachung, die zu Abweichungen führt, als auch die Annahme einer mittleren Abschirmkostante in Gleichung~\ref{eq:moseley}. In Wirklichkeit variiert die Abschirmkonstante je nach Element und Elektronenkonfiguration. Eine genauere Analyse könnte die Berücksichtigung dieser Variationen beinhalten, da auch Materialien mit einer Kernladungszahl von $Z \neq 30$ in der Regression enthalten sind.
+Die Abschirmkonstante $A$ wird als Fitparameter bestimmt und nicht allein aus der Anzahl der beteiligten Schalen festgelegt. Der gefittete Wert ist $A=\num{2.51(23)}$. Der Vergleich mit einem Literaturwert muss auf derselben Definition des Moseley-Modells beruhen.
 
 
-
+Eine weitere generelle Ungenauigkeit ist womöglich auch die Nichtbeachtung und Erkennung der Feinstrukturaufspaltung der Linien (Abbildung~\ref{fig: Feinstruktur}). Die Peaks der K$_\alpha$-Linien sind in der Praxis nicht perfekt symmetrisch, sondern bestehen aus zwei eng benachbarten Linien (K$_{\alpha 1}$ und K$_{\alpha 2}$). Dies kann zu einer leichten Verschiebung des gemessenen Peakwertes führen, insbesondere wenn die Auflösung des Detektors nicht ausreicht, um die beiden Linien klar zu trennen. Eine genauere Analyse könnte die Berücksichtigung dieser Feinstruktur beinhalten, um die Genauigkeit der Bestimmung von Rydberg-Energie und Abschirmkonstante zu verbessern.
+\begin{figure}
+    \centering
+    \begin{tabular}{cc}
+        \includegraphics[width=0.2\textheight,keepaspectratio]{img/meme5.png} & \includegraphics[width=0.45\textwidth,keepaspectratio]{img/meme6.png}\\
+        (a) & (b)
+    \end{tabular}
+    \caption*{End-memes}
+\end{figure}
 
 \clearpage
 
@@ -400,21 +420,9 @@ Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung
 
 
 
-\begin{comment}
+\appendix
+\section*{Anhang: Jupyter Notebook}
 
-\begin{table}[H]
-    \centering
-    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
-    \label{tab:parameter_messung_28}
-    \begin{tabular}{ll}
-        \toprule
-        \textbf{Größe} & \textbf{Wert} \\
-        \midrule
-        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-\end{comment}
-
+\include{code/V256.tex}
 
 \end{document}

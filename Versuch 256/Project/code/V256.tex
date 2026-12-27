@@ -1,0 +1,251 @@
+
+
+    
+    \section{Versuch 256}\label{versuch-256}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{63}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{k+kn}{import} \PY{n+nn}{numpy} \PY{k}{as} \PY{n+nn}{np}
+\PY{k+kn}{import} \PY{n+nn}{matplotlib}\PY{n+nn}{.}\PY{n+nn}{pyplot} \PY{k}{as} \PY{n+nn}{plt}
+\PY{k+kn}{from} \PY{n+nn}{scipy}\PY{n+nn}{.}\PY{n+nn}{optimize} \PY{k+kn}{import} \PY{n}{curve\PYZus{}fit}
+
+\PY{n}{plt}\PY{o}{.}\PY{n}{rcParams}\PY{o}{.}\PY{n}{update}\PY{p}{(}\PY{p}{\PYZob{}}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{font.size}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{11}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{11}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.titlesize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{12}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{legend.fontsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mf}{9.5}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{xtick.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{10}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{ytick.labelsize}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{10}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{figure.dpi}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{150}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{savefig.dpi}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mi}{300}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{axes.grid}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{k+kc}{True}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{grid.alpha}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+m+mf}{0.3}\PY{p}{,}
+    \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{grid.linestyle}\PY{l+s+s2}{\PYZdq{}}\PY{p}{:} \PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{\PYZhy{}\PYZhy{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,}
+\PY{p}{\PYZcb{}}\PY{p}{)}
+
+\PY{n}{E\PYZus{}R\PYZus{}lit} \PY{o}{=} \PY{l+m+mf}{13.6}  \PY{c+c1}{\PYZsh{} eV}
+\PY{n}{A\PYZus{}lit} \PY{o}{=} \PY{l+m+mf}{1.0}  \PY{c+c1}{\PYZsh{} dimensionless}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \subsection{\texorpdfstring{1. Teil:
+\(K_\alpha\)}{1. Teil: K\_\textbackslash alpha}}\label{teil-k_alpha}
+
+Eintragen der Werte und Anzeigen Reihenfolge: Titan, Eisen, Nickel,
+Kupfer, Zink, Zirkonium, MolybdÃ¤n und Silber
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{64}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{Z} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mi}{22}\PY{p}{,} \PY{l+m+mi}{26}\PY{p}{,} \PY{l+m+mi}{28}\PY{p}{,} \PY{l+m+mi}{29}\PY{p}{,} \PY{l+m+mi}{30}\PY{p}{,} \PY{l+m+mi}{40}\PY{p}{,} \PY{l+m+mi}{42}\PY{p}{,} \PY{l+m+mi}{47}\PY{p}{]}\PY{p}{)}
+\PY{n}{K\PYZus{}alpha} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mf}{4.79}\PY{p}{,} \PY{l+m+mf}{6.4}\PY{p}{,} \PY{l+m+mf}{7.33}\PY{p}{,} \PY{l+m+mf}{7.92}\PY{p}{,} \PY{l+m+mf}{8.50}\PY{p}{,} \PY{l+m+mf}{15.83}\PY{p}{,} \PY{l+m+mf}{17.48}\PY{p}{,} \PY{l+m+mf}{21.91}\PY{p}{]}\PY{p}{)} \PY{o}{*} \PY{l+m+mf}{1e3} \PY{c+c1}{\PYZsh{} eV}
+\PY{n}{sqrt\PYZus{}K\PYZus{}alpha}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{K\PYZus{}alpha}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Kein Fehler aufgeschrieben upsi}
+
+\PY{n}{fig}\PY{p}{,} \PY{n}{ax} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mi}{8}\PY{p}{,} \PY{l+m+mi}{6}\PY{p}{)}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{Z}\PY{p}{,} \PY{n}{sqrt\PYZus{}K\PYZus{}alpha}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{.}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messwerte}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{blue}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{ecolor}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{lightgray}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mi}{2}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{4}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Kernladungszahl Z}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{E\PYZus{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{alpha\PYZcb{}/}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+si}{\PYZob{}eV\PYZcb{}}\PY{l+s+s1}{\PYZdl{} }\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{14}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{E\PYZus{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{alpha\PYZcb{}\PYZdl{}}\PY{l+s+s1}{\PYZsq{}} \PY{o}{+} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{ als Funktion von Z}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+            \begin{tcolorbox}[breakable, size=fbox, boxrule=.5pt, pad at break*=1mm, opacityfill=0]
+\prompt{Out}{outcolor}{64}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+Text(0.5, 1.0, '\$\textbackslash{}\textbackslash{}sqrt\{E\_\textbackslash{}\textbackslash{}alpha\}\$ als Funktion von Z')
+\end{Verbatim}
+\end{tcolorbox}
+        
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V256_files/V256_3_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{Fitten}\label{fitten}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{65}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{n1}\PY{o}{=}\PY{l+m+mi}{1}
+\PY{n}{n2}\PY{o}{=}\PY{l+m+mi}{2}
+\PY{c+c1}{\PYZsh{} Hauptquantenzahl n1=1, n2=2 fuer K\PYZus{}alpha Linie}
+
+\PY{k}{def} \PY{n+nf}{fit\PYZus{}func}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{sqrt\PYZus{}Er}\PY{p}{,} \PY{n}{sig12}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{sqrt\PYZus{}Er}\PY{o}{*}\PY{p}{(}\PY{n}{x}\PY{o}{\PYZhy{}}\PY{n}{sig12}\PY{p}{)}\PY{o}{*}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{n1}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{n2}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{popt}\PY{p}{,} \PY{n}{pcov}\PY{o}{=}\PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{fit\PYZus{}func}\PY{p}{,} \PY{n}{Z}\PY{p}{,} \PY{n}{sqrt\PYZus{}K\PYZus{}alpha}\PY{p}{)}
+
+\PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{p}{,} \PY{n}{sig12\PYZus{}fit} \PY{o}{=} \PY{n}{popt}
+\PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}\PY{p}{,} \PY{n}{sig12\PYZus{}fit\PYZus{}err} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{diag}\PY{p}{(}\PY{n}{pcov}\PY{p}{)}\PY{p}{)}
+
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Fitparameter: sqrt\PYZus{}Er=}\PY{l+s+si}{\PYZob{}}\PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, sig12=}\PY{l+s+si}{\PYZob{}}\PY{n}{sig12\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{sig12\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{x\PYZus{}fit} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mi}{20}\PY{p}{,} \PY{l+m+mi}{50}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+
+\PY{k}{if} \PY{n}{ax}\PY{o}{.}\PY{n}{get\PYZus{}legend}\PY{p}{(}\PY{p}{)}\PY{p}{:}
+    \PY{n}{ax}\PY{o}{.}\PY{n}{get\PYZus{}legend}\PY{p}{(}\PY{p}{)}\PY{o}{.}\PY{n}{remove}\PY{p}{(}\PY{p}{)}
+    
+\PY{c+c1}{\PYZsh{}muss man machen dass sich nicht die fits ansammeln}
+
+
+
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}
+    \PY{n}{x\PYZus{}fit}\PY{p}{,}
+    \PY{n}{fit\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}fit}\PY{p}{,} \PY{o}{*}\PY{n}{popt}\PY{p}{)}\PY{p}{,}
+    \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{r\PYZhy{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,}
+    \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Fit: \PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+si}{\PYZob{}E\PYZus{}R\PYZcb{}}\PY{l+s+s1}{=}\PY{l+s+si}{\PYZpc{}.4f}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{,}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{mathrm}\PY{l+s+si}{\PYZob{}eV\PYZcb{}}\PY{l+s+s1}{\PYZcb{}\PYZdl{}, \PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sigma\PYZus{}}\PY{l+s+si}{\PYZob{}12\PYZcb{}}\PY{l+s+s1}{=}\PY{l+s+si}{\PYZpc{}.4f}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZsq{}} \PY{o}{\PYZpc{}} \PY{n+nb}{tuple}\PY{p}{(}\PY{n}{popt}\PY{p}{)}
+\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+
+
+\PY{n}{E\PYZus{}R\PYZus{}fit} \PY{o}{=} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}
+\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err} \PY{o}{=} \PY{l+m+mi}{2} \PY{o}{*} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit} \PY{o}{*} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}
+
+\PY{n}{sdev\PYZus{}Er} \PY{o}{=} \PY{p}{(}\PY{n}{E\PYZus{}R\PYZus{}fit} \PY{o}{\PYZhy{}} \PY{n}{E\PYZus{}R\PYZus{}lit}\PY{p}{)}\PY{o}{/}\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err}
+\PY{n}{sdev\PYZus{}A} \PY{o}{=} \PY{p}{(}\PY{n}{sig12\PYZus{}fit} \PY{o}{\PYZhy{}} \PY{n}{A\PYZus{}lit}\PY{p}{)}\PY{o}{/}\PY{n}{sig12\PYZus{}fit\PYZus{}err}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Rydberg\PYZhy{}Konstante: E\PYZus{}R=}\PY{l+s+si}{\PYZob{}}\PY{n}{E\PYZus{}R\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ eV, sigma: }\PY{l+s+si}{\PYZob{}}\PY{n}{sdev\PYZus{}Er}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Abschirmkonstante sigma: }\PY{l+s+si}{\PYZob{}}\PY{n}{sdev\PYZus{}A}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{fig}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{../img/K\PYZus{}alpha\PYZus{}vs\PYZus{}Z\PYZus{}fit.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n+nb}{format}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{p}{)}
+
+
+\PY{n}{fig}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Fitparameter: sqrt\_Er=3.7241 pm 0.0524, sig12=1.1391 pm 0.4631
+Rydberg-Konstante: E\_R=13.8693 pm 0.3903 eV, sigma: 0.69 sigma
+Abschirmkonstante sigma: 0.30 sigma
+
+    \end{Verbatim}
+ 
+            
+\prompt{Out}{outcolor}{65}{}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V256_files/V256_5_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+
+    \subsection{\texorpdfstring{1. Teil:
+\(K_\beta\)}{1. Teil: K\_\textbackslash beta}}\label{teil-k_beta}
+
+Eintragen der Werte und Anzeigen Reihenfolge: Eisen, Nickel, Kupfer,
+Zink, Zirkonium, MolybdÃ¤n und Silber
+
+Titan keine beta linie sichtbar
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{66}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{Z} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mi}{26}\PY{p}{,} \PY{l+m+mi}{28}\PY{p}{,} \PY{l+m+mi}{29}\PY{p}{,} \PY{l+m+mi}{30}\PY{p}{,} \PY{l+m+mi}{40}\PY{p}{,} \PY{l+m+mi}{42}\PY{p}{,} \PY{l+m+mi}{47}\PY{p}{]}\PY{p}{)}
+\PY{n}{K\PYZus{}beta} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{array}\PY{p}{(}\PY{p}{[}\PY{l+m+mf}{6.95}\PY{p}{,} \PY{l+m+mf}{8.08}\PY{p}{,} \PY{l+m+mf}{8.68}\PY{p}{,} \PY{l+m+mf}{9.36}\PY{p}{,} \PY{l+m+mf}{17.7}\PY{p}{,} \PY{l+m+mf}{19.53}\PY{p}{,} \PY{l+m+mf}{24.51}\PY{p}{]}\PY{p}{)} \PY{o}{*} \PY{l+m+mf}{1e3} \PY{c+c1}{\PYZsh{} eV}
+\PY{n}{sqrt\PYZus{}K\PYZus{}beta}\PY{o}{=}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{K\PYZus{}beta}\PY{p}{)}
+
+\PY{c+c1}{\PYZsh{} Kein Fehler aufgeschrieben upsi}
+
+\PY{n}{fig}\PY{p}{,} \PY{n}{ax} \PY{o}{=} \PY{n}{plt}\PY{o}{.}\PY{n}{subplots}\PY{p}{(}\PY{n}{figsize}\PY{o}{=}\PY{p}{(}\PY{l+m+mi}{8}\PY{p}{,} \PY{l+m+mi}{6}\PY{p}{)}\PY{p}{)}
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{errorbar}\PY{p}{(}\PY{n}{Z}\PY{p}{,} \PY{n}{sqrt\PYZus{}K\PYZus{}beta}\PY{p}{,} \PY{n}{yerr}\PY{o}{=}\PY{l+m+mf}{0.0}\PY{p}{,} \PY{n}{fmt}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{.}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{label}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Messwerte}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{color}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{blue}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{ecolor}\PY{o}{=}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{lightgray}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{elinewidth}\PY{o}{=}\PY{l+m+mi}{2}\PY{p}{,} \PY{n}{capsize}\PY{o}{=}\PY{l+m+mi}{4}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}xlabel}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Kernladungszahl Z}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}ylabel}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{E\PYZus{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{beta\PYZcb{}/}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+si}{\PYZob{}eV\PYZcb{}}\PY{l+s+s1}{\PYZdl{} }\PY{l+s+s1}{\PYZsq{}}\PY{p}{,} \PY{n}{fontsize}\PY{o}{=}\PY{l+m+mi}{14}\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{set\PYZus{}title}\PY{p}{(}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{E\PYZus{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{beta\PYZcb{}\PYZdl{}}\PY{l+s+s1}{\PYZsq{}} \PY{o}{+} \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{ als Funktion von Z}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\end{Verbatim}
+\end{tcolorbox}
+
+            \begin{tcolorbox}[breakable, size=fbox, boxrule=.5pt, pad at break*=1mm, opacityfill=0]
+\prompt{Out}{outcolor}{66}{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+Text(0.5, 1.0, '\$\textbackslash{}\textbackslash{}sqrt\{E\_\textbackslash{}\textbackslash{}beta\}\$ als Funktion von Z')
+\end{Verbatim}
+\end{tcolorbox}
+        
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V256_files/V256_7_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
+    \paragraph{beta fitten}\label{beta-fitten}
+
+    \begin{tcolorbox}[breakable, size=fbox, boxrule=1pt, pad at break*=1mm,colback=cellbackground, colframe=cellborder]
+\prompt{In}{incolor}{ }{\boxspacing}
+\begin{Verbatim}[commandchars=\\\{\}]
+\PY{n}{n1}\PY{o}{=}\PY{l+m+mi}{1}
+\PY{n}{n2}\PY{o}{=}\PY{l+m+mi}{3}
+\PY{c+c1}{\PYZsh{} Hauptquantenzahl n1=1, n2=3 fuer K\PYZus{}beta Linie}
+
+\PY{k}{def} \PY{n+nf}{fit\PYZus{}func}\PY{p}{(}\PY{n}{x}\PY{p}{,} \PY{n}{sqrt\PYZus{}Er}\PY{p}{,} \PY{n}{sig12}\PY{p}{)}\PY{p}{:}
+    \PY{k}{return} \PY{n}{sqrt\PYZus{}Er}\PY{o}{*}\PY{p}{(}\PY{n}{x}\PY{o}{\PYZhy{}}\PY{n}{sig12}\PY{p}{)}\PY{o}{*}\PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{n1}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{o}{\PYZhy{}}\PY{l+m+mi}{1}\PY{o}{/}\PY{n}{n2}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}\PY{p}{)}
+\PY{n}{popt}\PY{p}{,} \PY{n}{pcov}\PY{o}{=}\PY{n}{curve\PYZus{}fit}\PY{p}{(}\PY{n}{fit\PYZus{}func}\PY{p}{,} \PY{n}{Z}\PY{p}{,} \PY{n}{sqrt\PYZus{}K\PYZus{}beta}\PY{p}{)}
+
+\PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{p}{,} \PY{n}{sig12\PYZus{}fit} \PY{o}{=} \PY{n}{popt}
+\PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}\PY{p}{,} \PY{n}{sig12\PYZus{}fit\PYZus{}err} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{sqrt}\PY{p}{(}\PY{n}{np}\PY{o}{.}\PY{n}{diag}\PY{p}{(}\PY{n}{pcov}\PY{p}{)}\PY{p}{)}
+
+
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Fitparameter: sqrt\PYZus{}Er=}\PY{l+s+si}{\PYZob{}}\PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{, sig12=}\PY{l+s+si}{\PYZob{}}\PY{n}{sig12\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{sig12\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{x\PYZus{}fit} \PY{o}{=} \PY{n}{np}\PY{o}{.}\PY{n}{linspace}\PY{p}{(}\PY{l+m+mi}{20}\PY{p}{,} \PY{l+m+mi}{50}\PY{p}{,} \PY{l+m+mi}{100}\PY{p}{)}
+
+\PY{k}{if} \PY{n}{ax}\PY{o}{.}\PY{n}{get\PYZus{}legend}\PY{p}{(}\PY{p}{)}\PY{p}{:}
+    \PY{n}{ax}\PY{o}{.}\PY{n}{get\PYZus{}legend}\PY{p}{(}\PY{p}{)}\PY{o}{.}\PY{n}{remove}\PY{p}{(}\PY{p}{)}
+    
+\PY{c+c1}{\PYZsh{}muss man machen dass sich nicht die fits ansammeln}
+
+
+
+
+\PY{n}{ax}\PY{o}{.}\PY{n}{plot}\PY{p}{(}
+    \PY{n}{x\PYZus{}fit}\PY{p}{,}
+    \PY{n}{fit\PYZus{}func}\PY{p}{(}\PY{n}{x\PYZus{}fit}\PY{p}{,} \PY{o}{*}\PY{n}{popt}\PY{p}{)}\PY{p}{,}
+    \PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{r\PYZhy{}}\PY{l+s+s1}{\PYZsq{}}\PY{p}{,}
+    \PY{n}{label}\PY{o}{=}\PY{l+s+sa}{r}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{Fit: \PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+si}{\PYZob{}E\PYZus{}R\PYZcb{}}\PY{l+s+s1}{=}\PY{l+s+si}{\PYZpc{}.4f}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{,}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sqrt}\PY{l+s+s1}{\PYZob{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{mathrm}\PY{l+s+si}{\PYZob{}eV\PYZcb{}}\PY{l+s+s1}{\PYZcb{}\PYZdl{}, \PYZdl{}}\PY{l+s+s1}{\PYZbs{}}\PY{l+s+s1}{sigma\PYZus{}}\PY{l+s+si}{\PYZob{}12\PYZcb{}}\PY{l+s+s1}{=}\PY{l+s+si}{\PYZpc{}.4f}\PY{l+s+s1}{\PYZdl{}}\PY{l+s+s1}{\PYZsq{}} \PY{o}{\PYZpc{}} \PY{n+nb}{tuple}\PY{p}{(}\PY{n}{popt}\PY{p}{)}
+\PY{p}{)}
+\PY{n}{ax}\PY{o}{.}\PY{n}{legend}\PY{p}{(}\PY{p}{)}
+
+
+\PY{n}{E\PYZus{}R\PYZus{}fit} \PY{o}{=} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit}\PY{o}{*}\PY{o}{*}\PY{l+m+mi}{2}
+\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err} \PY{o}{=} \PY{l+m+mi}{2} \PY{o}{*} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit} \PY{o}{*} \PY{n}{sqrt\PYZus{}Er\PYZus{}fit\PYZus{}err}
+
+\PY{n}{sdev\PYZus{}Er} \PY{o}{=} \PY{p}{(}\PY{n}{E\PYZus{}R\PYZus{}fit} \PY{o}{\PYZhy{}} \PY{n}{E\PYZus{}R\PYZus{}lit}\PY{p}{)}\PY{o}{/}\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err}
+\PY{n}{sdev\PYZus{}A} \PY{o}{=} \PY{p}{(}\PY{n}{sig12\PYZus{}fit} \PY{o}{\PYZhy{}} \PY{n}{A\PYZus{}lit}\PY{p}{)}\PY{o}{/}\PY{n}{sig12\PYZus{}fit\PYZus{}err}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+s1}{\PYZsq{}}\PY{l+s+s1}{===== Aus Kbeta\PYZhy{}Linie =====}\PY{l+s+s1}{\PYZsq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Rydberg\PYZhy{}Konstante: E\PYZus{}R=}\PY{l+s+si}{\PYZob{}}\PY{n}{E\PYZus{}R\PYZus{}fit}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ pm }\PY{l+s+si}{\PYZob{}}\PY{n}{E\PYZus{}R\PYZus{}fit\PYZus{}err}\PY{l+s+si}{:}\PY{l+s+s2}{.4f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ eV, sigma: }\PY{l+s+si}{\PYZob{}}\PY{n}{sdev\PYZus{}Er}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+\PY{n+nb}{print}\PY{p}{(}\PY{l+s+sa}{f}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{Abschirmkonstante sigma: }\PY{l+s+si}{\PYZob{}}\PY{n}{sdev\PYZus{}A}\PY{l+s+si}{:}\PY{l+s+s2}{.2f}\PY{l+s+si}{\PYZcb{}}\PY{l+s+s2}{ sigma}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n}{fig}\PY{o}{.}\PY{n}{savefig}\PY{p}{(}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{../img/K\PYZus{}beta\PYZus{}vs\PYZus{}Z\PYZus{}fit.png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{,} \PY{n+nb}{format}\PY{o}{=}\PY{l+s+s2}{\PYZdq{}}\PY{l+s+s2}{png}\PY{l+s+s2}{\PYZdq{}}\PY{p}{)}
+
+\PY{n+nb}{print}\PY{p}{(}\PY{p}{)}
+
+
+\PY{n}{fig}
+\end{Verbatim}
+\end{tcolorbox}
+
+    \begin{Verbatim}[commandchars=\\\{\}]
+Fitparameter: sqrt\_Er=3.7449 pm 0.0263, sig12=2.5053 pm 0.2319
+===== Aus Kbeta-Linie =====
+Rydberg-Konstante: E\_R=14.0243 pm 0.1973 eV, sigma: 2.15 sigma
+Abschirmkonstante sigma: 2.18 sigma
+
+    \end{Verbatim}
+ 
+            
+\prompt{Out}{outcolor}{ }{}
+    
+    \begin{center}
+    \adjustimage{max size={0.9\linewidth}{0.9\paperheight}}{code/V256_files/V256_9_1.png}
+    \end{center}
+    { \hspace*{\fill} \\}
+    
