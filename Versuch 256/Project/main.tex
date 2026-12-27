@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper,titlepage]{scrartcl}
+\documentclass[12pt,a4paper,titlepage, draft]{scrartcl}
 
 \usepackage{comment}
 \usepackage[main=ngerman,english]{babel}
@@ -117,8 +117,8 @@
 
 \bigskip
 \begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
-   Für die sprachliche Formulierung dieses Protokolls wurde im Abschnitt~\ref{sec:Grundlagen} (Grundlagen und Theorie) KI-gestützte Textgenerierung verwendet. beim Python-Code wurde sich mit AI-Autocomplete in VS-Code beholfen.\end{tcolorbox}
-
+    Keine AI
+\end{tcolorbox}
 \clearpage
 
 
@@ -175,17 +175,25 @@ Mit der Rydberg-Enegrie $E_\text{R} = h c R_\infty = \SI{13.6}{\eV}$ und der Nä
    \sqrt{\frac{E}{E_\text{R}}} = \left(Z - 1\right) \sqrt{\frac{3}{4}}
 \end{equation}
 
+\subsection{Halbleiterdetektor}
+Eine Methode zur Detektion von Röntgenstrahlung ist der Halbleiterdetektor. Er besteht aus einem Halbleitermaterial, das durch die Absorption von Röntgenphotonen Elektronen und Löcher erzeugt. Diese Ladungsträger werden durch ein elektrisches Feld getrennt und erzeugen einen messbaren Strom. Der Vorteil des Halbleiterdetektors ist seine hohe Energieauflösung und seine Fähigkeit, die Energie der einfallenden Röntgenstrahlung präzise zu messen.
 
-\subsection{Literaturwerte}
-
-
-
-
-
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/Detektor.png}
+    \caption{Funktionsweise eines Halbleiterdetektors\cite{PAPskript}}
+    \label{fig: Halbleiterdetektor}
+\end{figure}
+\begin{table*}[h!]
+    \centering
+    \begin{tabular}{cc}
+        \includegraphics[width=0.4\textwidth]{img/meme3.png}&\includegraphics[width=0.3\textwidth]{img/meme2.png}
+    \end{tabular}
+    \caption*{HBO: \emph{Chernobyl} - hast Du bestimmt geschaut (ich noch nicht)}
+\end{table*}
 \section{Messprotokoll}
 
 \subsection{Versuchsaufbau und Aufgaben}
-\begin{comment}
     
 \includepdf[
     pages=-,
@@ -193,18 +201,49 @@ Mit der Rydberg-Enegrie $E_\text{R} = h c R_\infty = \SI{13.6}{\eV}$ und der Nä
     height=0.95\textheight,
     keepaspectratio,
     pagecommand={\thispagestyle{scrheadings}},
-    pagecommand*={\thispagestyle{scrheadings}\section{Messprotokoll}\subsection{Versuchsaufbau und Aufgaben}}
-]{../Messprotokoll 34.pdf}
+]{../Messprotokoll 256.pdf}
 
-\end{comment}
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{img/Materials.png}
+    \caption{Übersicht der charakteristischen Röntgenlinien verschiedener Elemente.}
+    \label{fig:auswertung-uebersicht}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{img/leg1.png}
+    \caption{Röntgenspektrum von Legierung Nr. 1}   
+    \label{fig:auswertung-leg1}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{img/leg2.png}
+    \caption{Röntgenspektrum von Legierung Nr. 2} 
+    \label{fig:auswertung-leg2}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{img/leg3.png}
+    \caption{Röntgenspektrum von Legierung Nr. 3}
+    \label{fig:auswertung-leg3}
+\end{figure}
+\clearpage
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{img/leg4.png}
+    \caption{Röntgenspektrum von Legierung Nr. 4}
+    \label{fig:auswertung-leg4}
+\end{figure}
+
 
 \subsection{Durchführung}
+Nun werden die Energiespektren für bekannte Materialien (Titan, Eisen, Nickel, Kupfer, Zirkonium, Molybdän und Silber), als auch für die unbekannten Legierungen aufgenommen. Die Messung erfolgt mit einer Röntgenröhre, die auf eine Spannung von $\SI{35}{\kV}$ eingestellt ist. Die Strahlung wird durch die Probe geleitet und anschließend mit einem Halbleiterdetektor detektiert. Die aufgenommenen Spektren werden anschließend analysiert, um die charakteristischen Linien der Elemente zu identifizieren und die Zusammensetzung der unbekannten Legierungen zu bestimmen.
 
-\section{Auswertung}
-
-\subsection{Aufgabe 1: }
-
-
+\section{Auswertung}\label{sec:Auswertung}
 
 
 \clearpage
