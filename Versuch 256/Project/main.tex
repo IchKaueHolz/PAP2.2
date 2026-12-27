@@ -382,13 +382,13 @@ Für die Abschirmkonstante:
     A = \num{2.51(23)}
 \end{equation}
 
-Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Energie eine Abweichung von $2.15\sigma$ und für die Abschirmkonstante eine Abweichung von $2.18\sigma$.
+Mit der Formel für die Standardabweichung (Gleichung~\ref{eq:standardabweichung}) ergibt sich für die Rydberg-Energie eine Abweichung von $2.15\sigma$. Eine Abweichung für die Abschirmkonstante kann nicht angegeben werden, da kein Literaturwert existiert.
 
 
 \begin{resultbox}[Ergebnisse der Rydbergenergie und Abschirmkonstante für K$_\beta$-Linien]
     \begin{align*}
         \text{Rydberg-Energie:} \quad & E_R = \qty{14.02(20)}{\electronvolt} & 2.15\sigma \\
-        \text{Abschirmkonstante:} \quad & A = \num{2.51(23)} & 2.18\sigma
+        \text{Abschirmkonstante:} \quad & A = \num{2.51(23)}
     \end{align*}
 \end{resultbox}
 
@@ -408,8 +408,7 @@ Dadurch leichte Elektronik-Effekte wie Effekte der Ausleseelektronik, beispielsw
 Die Rydberg-Energie und die Abschirmkonstante für die K$_\alpha$-Linien liegen innerhalb von $1\sigma$ der Literaturwerte, was auf eine gute Übereinstimmung hinweist. Das bestätigt die Gültigkeit der Moseley-Gleichung -- mindestens für die K$_\alpha$-Linien. Die Werte für die K$_\beta$-Linien weichen jedoch um mehr als $2\sigma$ von den Literaturwerten ab. Dies deutet auf einen systematischen Fehler hin, der möglicherweise auf die geringere Intensität und die Überlappung der K$_\beta$-Linien mit anderen Linien zurückzuführen ist: Die Bestimmung der Peakpositionen von K$_\beta$-Linien ist bei Eisen und Titan so gut wie unmöglich (siehe Abb~\ref{fig:auswertung-uebersicht}). Außerdem wurde keine Standardabweichung der Linien notiert, was zu einer Unterschätzung des Gesamtfehlers führt, gleichzeitig den Fit ungewichtet macht und somit die Sigma-Abschätzung verfälscht.
 
 Auch die Annahme einer \textbf{gemeinsamen} Abschirmkonstante für alle Elemente ist eine Vereinfachung, die zu Abweichungen führt, als auch die Annahme einer mittleren Abschirmkostante in Gleichung~\ref{eq:moseley}. In Wirklichkeit variiert die Abschirmkonstante je nach Element und Elektronenkonfiguration. Eine genauere Analyse könnte die Berücksichtigung dieser Variationen beinhalten, da auch Materialien mit einer Kernladungszahl von $Z \neq 30$ in der Regression enthalten sind.
-Die Abschirmkonstante $A$ wird als Fitparameter bestimmt und nicht allein aus der Anzahl der beteiligten Schalen festgelegt. Der gefittete Wert ist $A=\num{2.51(23)}$. Der Vergleich mit einem Literaturwert muss auf derselben Definition des Moseley-Modells beruhen.
-
+Die Abschirmkonstante $A$ wird als Fitparameter bestimmt und kann nicht allein aus der Anzahl der beteiligten Schalen festgelegt werden. Somit gibt es kein Literaturwert für $A$ -- bestimmt mithilfe K$_\beta$. Der Vergleich mit einem Literaturwert muss auf derselben Definition des Moseley-Modells beruhen.
 
 Eine weitere generelle Ungenauigkeit ist womöglich auch die Nichtbeachtung und Erkennung der Feinstrukturaufspaltung der Linien (Abbildung~\ref{fig: Feinstruktur}). Die Peaks der K$_\alpha$-Linien sind in der Praxis nicht perfekt symmetrisch, sondern bestehen aus zwei eng benachbarten Linien (K$_{\alpha 1}$ und K$_{\alpha 2}$). Dies kann zu einer leichten Verschiebung des gemessenen Peakwertes führen, insbesondere wenn die Auflösung des Detektors nicht ausreicht, um die beiden Linien klar zu trennen. Eine genauere Analyse könnte die Berücksichtigung dieser Feinstruktur beinhalten, um die Genauigkeit der Bestimmung von Rydberg-Energie und Abschirmkonstante zu verbessern.
 
