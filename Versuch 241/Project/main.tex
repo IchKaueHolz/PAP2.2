@@ -498,6 +498,137 @@ Für den kombinierten Mittelwert wurden die drei unabhängigen statistischen Abl
 \end{equation}
 Im Vergleich der drei Resonanzkurven zeigt sich eine monotone Verschiebung von $f_R$ zu höheren Frequenzen mit steigendem Widerstand $R$ ($\SI{3.65}{kHz} \to \SI{3.80}{kHz} \to \SI{3.98}{kHz}$; Gesamtdifferenz $1.17\,\sigma$). Dies deutet auf einen systematischen Effekt nicht-idealer Bauteile hin, beispielsweise auf eine stromabhängige Induktivität der realen Spule sowie auf Verluste des Kondensators (vgl.\ Aufgabe~V). Am genauesten lässt sich die Resonanzfrequenz bei $R = \SI{47}{\ohm}$ ablesen, da dort die Dämpfung am geringsten und die Güte $Q = \omega_R / \Delta\omega$ am größten ist, wodurch sich der schmalste und ausgeprägteste Resonanzpeak ergibt.
 
+\subsection{Aufgabe V: Verluste im Serienschwingkreis}
+
+In einem realen Serienschwingkreis treten zusätzliche Verluste (u.\,a.\ ohmscher Drahtwiderstand, Skineffekt, Wirbelstrom- und Hystereseverluste im Spulenkern) auf, die durch einen in Reihe geschalteten Verlustwiderstand $R_V$ beschrieben werden. Dieser wurde auf zwei unabhängige Weisen bestimmt:
+\begin{enumerate}
+    \item \textbf{Aus der \SI{3}{dB}-Bandbreite} ($\Delta\omega = 2\pi\,\Delta f$) mit dem Mittelwert $\bar{L}_1 = \SI{37.27(437)}{mH}$ aus Aufgabe~IV:
+    \begin{equation}
+        R + R_V = 2\pi\,\Delta f\,\bar{L}_1, \qquad
+        R_{V,1} = 2\pi\,\Delta f\,\bar{L}_1 - R.
+    \end{equation}
+    \item \textbf{Aus dem Resonanzmaximum} (Spannungsteiler aus $R$ und $R_V$) mit $U_E = \SI{0.67(1)}{V}$ und $\sigma_{U_A} = \SI{0.01}{V}$:
+    \begin{equation}
+        R + R_V = R\,\frac{U_E}{U_A}, \qquad
+        R_{V,2} = R\!\left(\frac{U_E}{U_A} - 1\right).
+    \end{equation}
+\end{enumerate}
+Alle Unsicherheiten wurden per Gaußscher Fehlerfortpflanzung (inkl.\ \SI{5}{\percent} Widerstandstoleranz) berechnet und konservativ nach DIN~1333 aufgerundet (Tab.~\ref{tab:a5_verluste}, Abb.~\ref{fig:a5_verluste}).
+
+\begin{table}[H]
+    \centering
+    \caption{Gesamt- und Verlustwiderstände des Serienschwingkreises aus der \SI{3}{dB}-Bandbreite ($R_{V,1}$) und dem Resonanz-Spannungsteiler ($R_{V,2}$).}
+    \label{tab:a5_verluste}
+    \begin{tabular}{cccccc}
+        \toprule
+        $R$ / \si{\ohm} & $R+R_V$ (3\,dB) / \si{\ohm} & $R_{V,1}$ / \si{\ohm} & $R+R_V$ ($U_A/U_E$) / \si{\ohm} & $R_{V,2}$ / \si{\ohm} & Abw. / $\sigma$ \\
+        \midrule
+        1000 & $1140 \pm 150$ & $140 \pm 160$ & $1100 \pm 70$ & $98 \pm 25$ & 0.28 \\
+        220  & $300 \pm 60$   & $80 \pm 60$   & $314 \pm 18$  & $94 \pm 10$ & 0.15 \\
+        47   & $130 \pm 50$   & $80 \pm 50$   & $137 \pm 10$  & $90 \pm 8$  & 0.21 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{img/a5_verlustwiderstand.png}
+    \caption{Vergleich des ermittelten Verlustwiderstands $R_V$ aus der \SI{3}{dB}-Bandbreite und der Spannungsteiler-Methode für die drei eingesetzten Widerstände $R$.}
+    \label{fig:a5_verluste}
+\end{figure}
+
+Beide Methoden stimmen für alle drei Widerstände innerhalb von höchstens $0.28\,\sigma$ sehr gut überein. Die Spannungsteiler-Methode liefert dabei deutlich kleinere Unsicherheiten, da weder die mit ca.\ \SI{12}{\percent} behaftete Induktivität $\bar{L}_1$ noch die relativ ungenaue Bandbreite $\Delta f$ eingehen. Bei der \SI{3}{dB}-Methode wächst die Unsicherheit für $R = \SI{1}{k\ohm}$ auf $\pm\SI{160}{\ohm}$ an, da $R_{V,1}$ hier als Differenz zweier großer, ähnlich großer Zahlen ($1140\,\Omega - 1000\,\Omega$) berechnet wird und zudem die Resonanzflanken deutlich flacher verlaufen.
+
+Die Werte der Spannungsteiler-Methode liegen innerhalb von $1\,\sigma$ noch miteinander im Einklang, deuten jedoch tendenziell auf einen leichten Anstieg von $R_V$ mit $R$ bzw.\ $f_R$ hin ($90 \to 94 \to 98\,\Omega$). Physikalisch ist $R_V$ nicht konstant, da sowohl frequenzabhängige Verluste (Skineffekt, Wirbelstrom-, Hysterese- und dielektrische Verluste steigen mit $f_R$) als auch stromabhängige, nichtlineare Magnetisierungsverluste im Spulenkern auftreten.
+
+Die in Aufgabe~IV beobachtete Abhängigkeit der Resonanzfrequenz $f_R$ vom ohmschen Widerstand $R$ lässt sich qualitativ über Verluste des Kondensators erklären: Modelliert man diese als parallelen Verlustwiderstand $R_P$ zu $C$, wird der Realteil der Gesamtimpedanz frequenzabhängig, $R_{\mathrm{eff}}(\omega) = R + R_L + \frac{R_P}{1 + (\omega C R_P)^2}$, und nimmt mit steigendem $\omega$ ab. Dadurch verschiebt sich das Minimum von $|Z(\omega)|$ (und damit das Maximum von $|U_R|$) mit zunehmendem $R$ zu höheren Frequenzen; ergänzend kann eine stromabhängige Spuleninduktivität $L(I)$ beitragen.
+
+\subsection{Aufgabe VI: Induktivität $L_1$ aus der Resonanzüberhöhung an der Spule}
+
+Für den Serienschwingkreis mit $C = \SI{47}{nF} \pm \SI{10}{\percent}$, $R = \SI{220}{\ohm}$ und reduzierter Eingangsamplitude $U_{\mathrm{in}} = \SI{0.9}{V_{pp}}$ wurden die Frequenzgänge über allen drei Bauelementen gemeinsam aufgenommen (Abb.~\ref{fig:a6_ueberhoehung}). Die abgelesenen Resonanzfrequenzen lauten:
+\begin{equation}
+    f_C = \SI{3.61(20)}{kHz}, \qquad
+    f_R = \SI{3.77(20)}{kHz}, \qquad
+    f_L = \SI{3.82(20)}{kHz}.
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{img/a5_resonanzueberhoehung.png}
+    \caption{Frequenzgänge des Serienschwingkreises ($C = \SI{47}{nF}$, $R = \SI{220}{\ohm}$, $U_{\mathrm{in}} = \SI{0.9}{V_{pp}}$) bei Abgriff über dem Kondensator (rot), dem Widerstand (schwarz) und der Spule (blau).}
+    \label{fig:a6_ueberhoehung}
+\end{figure}
+
+Da das Maximum der Spulenspannung $|U_L(\omega)|$ gegenüber $\omega_R$ zu höheren Frequenzen verschoben ist, muss zur Bestimmung von $L_1$ die reale Dämpfung $\delta = \frac{R + R_V}{2L_1}$ berücksichtigt werden. Mit dem Gesamtwiderstand $R_{\mathrm{ges}} = R + R_{V,2} = \SI{313.6(177)}{\ohm}$ aus Aufgabe~V ergibt sich aus der exakten Ableitung von Gl.~(51) der Versuchsanleitung:
+\begin{equation}
+    L_1 = \frac{1}{\omega_L^2 C} + \frac{R_{\mathrm{ges}}^2 C}{2}
+    = (39.24 \pm 3.88\,\text{unabh.} \pm 3.46\,\text{syst.})\,\mathrm{mH}
+    = \SI{39(6)}{mH},
+\end{equation}
+konservativ nach DIN~1333 aufgerundet. Die Näherungsbeziehung $\omega_L = \sqrt{\omega_R^2 + 2\delta^2}$ (Skript-Gl.~55) liefert praktisch identisch $L_1 = \SI{39.12}{mH} \to \SI{39(6)}{mH}$. (Ohne Berücksichtigung von $R_V$ erhielte man $\SI{38.07}{mH}$, ohne jegliche Dämpfungskorrektur $\SI{36.93}{mH}$.) Dieser Wert stimmt innerhalb von $0.29\,\sigma$ (bzw.\ $0.44\,\sigma$ bei alleiniger Betrachtung der unabhängigen Fehleranteile wegen des identischen Kondensators) sehr gut mit $\bar{L}_1 = \SI{37(5)}{mH}$ aus Aufgabe~IV überein.
+
+Die gemessene Reihenfolge $f_C < f_R < f_L$ entspricht der theoretischen Erwartung nach den Gleichungen~(54) und~(55) der Versuchsanleitung: Da $|U_C(\omega)| = |I(\omega)|/(\omega C)$ mit $1/\omega$ abnimmt, verschiebt sich das Maximum von $U_C$ zu kleineren Frequenzen; umgekehrt führt der Faktor $\omega$ in $|U_L(\omega)| = |I(\omega)|\,\omega L$ zu einer Verschiebung von $f_L$ zu größeren Frequenzen. Die Einbeziehung von $R_V$ in $\delta = (R + R_V)/(2L_1)$ ist erforderlich, da $R_V \approx \SI{94}{\ohm}$ einen wesentlichen Teil der Gesamtdämpfung ausmacht.
+
+Die Reduktion der Eingangsamplitude auf $\SI{0.9}{V_{pp}}$ verhindert, dass die überhöhten Spannungen an Spule und Kondensator den Messbereich des \emph{Circuit Analyzers} überschreiten und im Diagramm abgeschnitten werden. In Abb.~\ref{fig:a6_ueberhoehung} ist die Resonanzüberhöhung unmittelbar daran erkennbar, dass die Maxima von $U_C$ und $U_L$ das asymptotische Niveau der Eingangsspannung (linkes Plateau von $U_C$ bzw.\ rechtes Plateau von $U_L$) um etwa \SI{4.5}{dB} übersteigen.
+
+\subsection{Aufgabe VII: Freie gedämpfte Schwingung}
+
+Der Serienschwingkreis ($C = \SI{47}{nF} \pm \SI{10}{\percent}$, $R = \SI{47}{\ohm} \pm \SI{5}{\percent}$, $L_1$) wurde durch ein niederfrequentes Rechtecksignal zu freien gedämpften Schwingungen angeregt (Abb.~\ref{fig:a7_oszillogramm}). Zur Bestimmung des logarithmischen Dekrements $\Lambda$ wurde ein gewichteter Exponential-Fit $A(n) = A_0 e^{-\Lambda (n-1)}$ an die sechs gemessenen Amplitudenmaxima $A_1$ bis $A_6$ ($\sigma_A = \SI{0.03}{V}$) angepasst (Abb.~\ref{fig:a7_fit}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a6_gedaempfte_schwingung.png}
+        \caption{Freie gedämpfte Schwingung über $L_1$ (blau) und Rechteckanregung (rot).}
+        \label{fig:a7_oszillogramm}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a7_dekrement_fit.png}
+        \caption{Exponentieller Fit an die Amplitudenmaxima $A_1$ bis $A_6$.}
+        \label{fig:a7_fit}
+    \end{subfigure}
+    \caption{Auswertung der freien gedämpften Schwingung des Serienschwingkreises bei $R = \SI{47}{\ohm}$.}
+    \label{fig:a7_gesamt}
+\end{figure}
+
+Der Fit liefert $\Lambda = 0.461 \pm 0.029$ bei hervorragender Anpassungsgüte ($\chi^2/\mathrm{dof} = 0.063/4$). Aus der über fünf Perioden gemessenen Zeit $T_5 = \SI{1.30(5)}{ms}$ (die Ableseunsicherheit wurde konservativ aus der $\SI{0.2}{ms/div}$-Zeitskala abgeschätzt, da sie im Protokoll nicht vermerkt war) folgt die Periodendauer $T = \SI{0.260(10)}{ms}$. Damit ergeben sich nach DIN~1333:
+\begin{align}
+    \delta &= \frac{\Lambda}{T} = \SI{1770(130)}{\per\second}, \\
+    R + R_V &= 2\bar{L}_1\delta = \SI{132(19)}{\ohm}, \\
+    f_f &= \frac{1}{T} = \SI{3.85(15)}{kHz}, \\
+    f_R &= \frac{1}{2\pi}\sqrt{(2\pi f_f)^2 + \delta^2} = \SI{3.86(15)}{kHz}.
+\end{align}
+Der Gesamtwiderstand stimmt hervorragend mit den Ergebnissen aus Aufgabe~V bei $R = \SI{47}{\ohm}$ überein ($0.11\,\sigma$ zu Methode~1 mit $\SI{130(50)}{\ohm}$ bzw.\ $0.23\,\sigma$ zu Methode~2 mit $\SI{137(10)}{\ohm}$). Ebenso ist die berechnete Resonanzfrequenz $f_R$ innerhalb von $0.83\,\sigma$ mit dem direkt gemessenen Wert aus Aufgabe~IV ($\SI{3.65(20)}{kHz}$) verträglich. Freie gedämpfte Frequenz $f_f$ und Resonanzfrequenz $f_R$ unterscheiden sich praktisch nicht (ca.\ \SI{0.27}{\percent}), da aufgrund des kleinen Widerstands eine schwache Dämpfung ($\delta \ll \omega_f$) vorliegt.
+
+Die Bestimmung von $\Lambda$ über einen gewichteten Fit an alle sechs Maxima ist der einfachen Mittelung der fünf Einzelverhältnisse $\Lambda_i = \ln(A_i/A_{i+1})$ deutlich überlegen: Letztere bildet eine Teleskopsumme, in der sich $A_2$ bis $A_5$ exakt herauskürzen, sodass nur $A_1$ und der relativ ungenaueste Wert $A_6$ ($\approx \SI{38}{\percent}$ relativer Fehler) eingehen ($\Lambda = 0.470 \pm 0.075$). Der gewichtete Fit nutzt hingegen die Information aller sechs Messpunkte entsprechend ihrer Unsicherheit.
+
+Für eine saubere Messung muss die Frequenz des anregenden Rechtecksignals deutlich kleiner als $f_R$ gewählt werden, damit die Schwingung vollständig abklingen kann und sich aufeinanderfolgende Anregungen nicht überlagern. Die leichte anfängliche Welligkeit auf der roten Eingangsspannung $U_E$ (Abb.~\ref{fig:a7_oszillogramm}) lässt sich auf eine geringe Belastung des realen Impedanzwandlers durch den hohen Anfangsstrom zurückführen. Durch Erhöhen des Widerstands mit dem \SI{5}{k\ohm}-Potentiometer konnte qualitativ zudem der Übergang zum aperiodischen Grenzfall beobachtet werden (vgl.\ Messprotokoll, Abb.~2.12.1).
+
+\subsection{Aufgabe VIII: Parallelschwingkreis}
+
+Für den Parallelschwingkreis ($C = \SI{47}{nF}$, $L_1$) in Reihe mit $R = \SI{1}{k\ohm}$ wurde bei $U_E = \SI{10}{V_{pp}}$ der Frequenzgang über $R$ im Bereich \SI{100}{Hz} bis \SI{100}{kHz} aufgenommen (Abb.~\ref{fig:a8_parallel}). Die abgelesene Sperrfrequenz im Minimum beträgt
+\begin{equation}
+    f_{P,\mathrm{exp}} = \SI{3.63(15)}{kHz}.
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{img/a7_parallelschwingkreis.png}
+    \caption{Frequenzgang des Parallelschwingkreises in Reihe mit $R = \SI{1}{k\ohm}$ (Bandsperr-Charakteristik bei Abgriff über $R$).}
+    \label{fig:a8_parallel}
+\end{figure}
+
+Aus dem Mittelwert $\bar{L}_1 = \SI{37.27}{mH}$ (Aufgabe~IV) und $C = \SI{47}{nF}$ folgt der theoretische Erwartungswert
+\begin{equation}
+    f_{P,\mathrm{theo}} = \frac{1}{2\pi\sqrt{\bar{L}_1 C}} = \SI{3.80(12)}{kHz}.
+\end{equation}
+Dabei darf die \SI{10}{\percent}-Toleranz von $C$ \emph{nicht} erneut in die Unsicherheit eingerechnet werden: Da $\bar{L}_1 \propto 1/(\bar{f}_R^2 C)$ mit demselben Kondensator $C$ bestimmt wurde, kürzt sich $C$ im Produkt $\bar{L}_1 C$ algebraisch exakt heraus, sodass ausschließlich der statistische Fehler von $\bar{L}_1$ beiträgt. Die Abweichung beträgt $0.91\,\sigma$ (direkt verglichen mit der bei $R = \SI{47}{\ohm}$ gemessenen Resonanzfrequenz $f_R = \SI{3.65(20)}{kHz}$ aus Aufgabe~IV sogar nur $0.08\,\sigma$).
+
+Dass die Spannung im Resonanzminimum nicht vollständig auf \SI{0}{V} abfällt, liegt neben der endlichen Frequenzschrittweite (\SI{10}{\percent}) vor allem am realen Spulenverlustwiderstand $R_V \approx \SI{90}{\ohm}$, der die Resonanzimpedanz des Parallelkreises auf einen endlichen Maximalwert $Z_{P,\max} \approx L_1 / (C R_V) \approx \SI{8.8}{k\ohm}$ begrenzt. Ebenso erklärt $R_V$ den sichtbaren Höhenunterschied der beiden Plateaus: Bei tiefen Frequenzen (\SI{100}{Hz}) fließt der Strom praktisch vollständig durch die verlustbehaftete Spule, sodass sich ein ohmscher Spannungsteiler $U_R / U_E \approx R / (R + R_V) \approx 0.92$ einstellt, während bei hohen Frequenzen (\SI{100}{kHz}) der Kondensator den Parallelkreis nahezu verlustfrei kurzschließt.
+
 
 
 
