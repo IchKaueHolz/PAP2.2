@@ -117,7 +117,7 @@
 
 \bigskip
 \begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
-    Für die erstellung dieses Protkolls wurde mein eigenes KI-Tool verwendet, welches die Plots sowie die Tabellen aus dem handschriftlichen Protokoll automatisch in LaTeX-Code umwandelt. Die Denkarbeit für Auswertung habe ich geleistet und die KI hat mir beim Programmieren geholfen.
+    Für die erstellung dieses Protkolls wurde mein Tool verwendet, welches die Plots sowie die Tabellen aus dem handschriftlichen Protokoll automatisch in LaTeX-Code umwandelt. Die Denkarbeit für Auswertung habe ich geleistet und die KI hat mir beim Programmieren geholfen.
 \end{tcolorbox}
 
 \clearpage
@@ -126,8 +126,6 @@
 
 
 \section{Grundlagen und Theorie}\label{sec:Grundlagen}
-
-\subsection{Einleitung}\label{sec:Einleitung}
 
 Passive elektronische Schaltungen aus ohmschen Widerständen ($R$), Kondensatoren ($C$) und Spulen ($L$) bilden die Grundlage zahlreicher Anwendungen in der Mess- und Nachrichtentechnik, etwa für Zeitkonstanten- und Signalformungsschaltungen, Frequenzfilter oder Resonanzkreise. Ziel dieses Versuchs ist es, das Verhalten von RC-, LC- und RLC-Gliedern sowohl im Zeitbereich als auch im Frequenzbereich quantitativ zu untersuchen. Dazu werden die Zeitkonstante eines RC-Glieds, seine Wirkung als Integrator und Differentiator, die Frequenz- und Phasengänge von Hoch- und Tiefpassfiltern, die Resonanzeigenschaften und realen Verluste eines Serienschwingkreises, die Bandsperrcharakteristik eines Parallelschwingkreises sowie der praktische Einsatz verschiedener Filter zur Trennung überlagerter Signale experimentell bestimmt.
 
@@ -173,7 +171,7 @@ Bei $\omega = \omega_g$ (Gl.~\eqref{eq:rc_grenzfrequenz}) ist gemäß Gl.~\eqref
 
 \subsection{RC-Glied als Integrator und Differentiator}
 
-Wird ein RC-Tiefpass im Bereich $\tau \gg T$ (mit der Periodendauer $T$ des Eingangssignals) betrieben, gilt $U_A \ll U_E$. Aus der Strombilanz $C\,\frac{\mathrm{d}U_A}{\mathrm{d}t} = \frac{U_E - U_A}{R}$ folgt dann näherungsweise
+Wird ein RC-Tiefpass im Bereich $\tau \gg T$ (also $f \gg f_g$) betrieben, gilt $U_A \ll U_E$. Aus der Strombilanz $C\,\frac{\mathrm{d}U_A}{\mathrm{d}t} = \frac{U_E - U_A}{R}$ folgt dann näherungsweise
 \begin{equation}
     U_A(t) \approx \frac{1}{RC} \int U_E(t)\,\mathrm{d}t \qquad (\tau \gg T,\; U_A \ll U_E). \label{eq:rc_integrator}
 \end{equation}
@@ -255,7 +253,7 @@ Der Aufbau besteht aus einem PC-gesteuerten Funktionsgenerator mit Zweikanal-Spe
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.72\textwidth]{img/aufbau.jpg}
-    \caption{Fotografie des Versuchsaufbaus mit Steckbrett, Messgeräten und Impedanzwandler (Messprotokoll S.~1).}
+    \caption{Versuchsaufbau mit Steckbrett, Messgeräten und Impedanzwandler (Messprotokoll S.~1).}
     \label{fig:aufbau}
 \end{figure}
 
