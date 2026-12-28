@@ -1,0 +1,536 @@
+\documentclass[12pt,a4paper,titlepage]{scrartcl}
+
+\usepackage{comment}
+\usepackage[main=ngerman,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=3cm,head=29pt,foot=25pt}
+\setlength{\footheight}{25pt}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\usepackage{siunitx}
+\sisetup{locale=US, separate-uncertainty=true, per-mode=fraction}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[automark]{scrlayer-scrpage}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{pdfpages}
+\usepackage{csvsimple-l3}
+\usepackage{longtable}
+\usepackage{graphicx}
+
+
+%\input{../../jupyterpackages.tex}
+
+% jupyter nbconvert --to latex 'Path'
+% enferne usepackages und begin{document} und end{document}
+% \include in main.tex mit \include{Path}
+
+
+\newcommand{\pdfabbildung}[2]{%
+    \refstepcounter{figure}%
+    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#1}%
+    \label{#2}%
+}
+
+\newcommand{\pdftabelle}[2]{%
+    \refstepcounter{table}%
+    \addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}%
+    \label{#2}%
+}
+
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black, citecolor=blue!60!black}
+
+\clearpairofpagestyles
+
+\chead{%
+    \versuch\hfill\autor\\
+    \rule{\textwidth}{0.2pt}%
+}
+\cfoot{%
+    \rule{\textwidth}{0.2pt}\\[-0.5ex]
+    \pagemark\ 
+}
+\addtokomafont{pagefoot}{\small}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{resultbox}[1][]{ 
+    enhanced,
+    colback=black!4!white,
+    colframe=black!65!black,
+    boxrule=0.8pt,
+    arc=0.0mm,
+    title=#1,
+    fonttitle=\bfseries,
+    %drop shadow
+}
+
+
+\newcommand{\versuch}{Versuch 241}
+\newcommand{\titel}{Wechselstromeigenschaften von RLC-Gliedern}
+\newcommand{\praktikum}{Physikalisches Anfängerpraktikum 2.2}
+\newcommand{\autor}{Jonathan Gießen}
+\newcommand{\gruppe}{Gruppe 2}
+\newcommand{\datum}{15. Dezember 2026}
+\newcommand{\betreuer}{Mark Woweries}
+
+\begin{document}
+
+\pagestyle{scrheadings}
+
+\begin{titlepage}
+
+
+
+    \centering
+    \vspace*{4cm}
+    {\large Universität Heidelberg\par}
+    {\small Fakultät für Physik und Astronomie\par}
+    {\Large \praktikum\par}
+    \vspace{0.8cm}
+    {\LARGE \bfseries \versuch\ -- \titel\par}
+    \vspace{1.5cm}
+
+    \begin{tabular}{ll}
+        \textbf{Autor:} & \autor\\
+        \textbf{Gruppe:} & \gruppe\\
+        \textbf{Betreuer:} & \betreuer\\
+        \textbf{Versuchsdatum:} & \datum\\
+    \end{tabular}
+
+    \vfill
+    \hrulefill\
+\end{titlepage}
+
+\tableofcontents
+
+\bigskip
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
+    Für die sprachliche Formulierung dieses Protokolls wurde in der Einleitung \ref{sec:Einleitung} KI-gestützte Textgenerierung verwendet. 
+\end{tcolorbox}
+
+\clearpage
+
+
+\section{Einleitung}\label{sec:Einleitung}
+
+Passive elektronische Schaltungen aus ohmschen Widerständen ($R$), Kondensatoren ($C$) und Spulen ($L$) bilden die Grundlage zahlreicher Anwendungen in der Mess- und Nachrichtentechnik – von Zeitkonstanten- und Signalformungsschaltungen über Frequenzfilter bis hin zu Resonanzkreisen. Ziel dieses Versuchs ist es, das Verhalten von RC-, LC- und RLC-Gliedern sowohl im Zeitbereich als auch im Frequenzbereich quantitativ zu untersuchen. Dazu werden die Zeitkonstante eines RC-Glieds, seine Wirkung als Integrator und Differentiator, die Frequenz- und Phasengänge von Hoch- und Tiefpassfiltern, die Resonanzeigenschaften und realen Verluste eines Serienschwingkreises, die Bandsperrcharakteristik eines Parallelschwingkreises sowie der praktische Einsatz verschiedener Filter zur Trennung überlagerter Signale experimentell bestimmt.
+
+\section{Grundlagen und Theorie}\label{sec:Grundlagen}
+
+Die folgenden theoretischen Grundlagen orientieren sich an der Versuchsanleitung \cite{PAPskript}.
+
+\subsection{RC-Glied im Zeitbereich}
+
+Wird eine Reihenschaltung aus Widerstand $R$ und Kondensator $C$ über einen Schalter zum Zeitpunkt $t = 0$ an eine Gleichspannung $U_E$ angelegt, liefert die Kirchhoffsche Maschenregel $U_E = U_C + R I$ mit $I = C\,\dot{U}_C$ die inhomogene Differentialgleichung erster Ordnung
+\begin{equation}
+    U_E = U_C + \tau\,\dot{U}_C, \qquad \tau = R C.
+\end{equation}
+Mit der Anfangsbedingung $U_C(0) = 0$ ergeben sich für den Ladevorgang die Kondensatorspannung, die Widerstandsspannung und der Ladestrom zu
+\begin{equation}
+    U_C(t) = U_E\bigl(1 - e^{-t/\tau}\bigr), \qquad
+    U_R(t) = U_E\,e^{-t/\tau}, \qquad
+    I(t) = \frac{U_E}{R}\,e^{-t/\tau}.
+\end{equation}
+Nach der Zeitkonstanten $\tau$ ist $U_C$ auf $1 - e^{-1} \approx \SI{63}{\percent}$ des Endwerts angestiegen bzw. $U_R$ und $I$ auf $e^{-1} \approx \SI{37}{\percent}$ abgefallen. Bei Anregung mit einer Rechteckspannung erfolgen Lade- und Entladevorgang jeweils mit derselben Zeitkonstante $\tau$. Aus der experimentell leicht zugänglichen Halbwertszeit $T_{1/2}$, bei der $U_C(T_{1/2}) = U_E / 2$ gilt, folgt
+\begin{equation}
+    \tau = \frac{T_{1/2}}{\ln 2}.
+\end{equation}
+
+\subsection{Komplexe Impedanzen und RC-Filter}
+
+Für eine harmonische Wechselspannung $U(t) = U_0 e^{i\omega t}$ mit der Kreisfrequenz $\omega = 2\pi f$ wird das Verhältnis von Spannung zu Strom als komplexe Impedanz $Z = U(t)/I(t)$ definiert. Für die drei idealen passiven Bauelemente gilt:
+\begin{equation}
+    Z_R = R, \qquad
+    Z_C = \frac{1}{i\omega C} = -\frac{i}{\omega C}, \qquad
+    Z_L = i\omega L.
+\end{equation}
+Bei einem RC-Glied entsteht daraus ein frequenzabhängiger Spannungsteiler mit Phasenverschiebung $\varphi$ zwischen Eingangs- und Ausgangsspannung. Beim \textbf{Tiefpass} (Abgriff über $C$) bzw. beim \textbf{Hochpass} (Abgriff über $R$) gelten Betrag und Phase:
+\begin{align}
+    \text{Tiefpass:}\quad
+    \left|\frac{U_C}{U_E}\right| &= \frac{1}{\sqrt{1 + (\omega R C)^2}}, &
+    \tan\varphi &= -\omega R C, \\
+    \text{Hochpass:}\quad
+    \left|\frac{U_R}{U_E}\right| &= \frac{1}{\sqrt{1 + \bigl(1/(\omega R C)\bigr)^2}}, &
+    \tan\varphi &= \frac{1}{\omega R C}.
+\end{align}
+Die Grenzfrequenz ist definiert durch
+\begin{equation}
+    \omega_g = 2\pi f_g = \frac{1}{RC} = \frac{1}{\tau}.
+\end{equation}
+Bei $\omega = \omega_g$ ist die Ausgangsamplitude auf $1/\sqrt{2}$ ihres Maximalwerts abgefallen (entsprechend $\SI{-3}{dB}$), und die Phasenverschiebung beträgt $\varphi = \SI{-45}{\degree}$ (Tiefpass) bzw. $\varphi = \SI{+45}{\degree}$ (Hochpass). Im doppeltlogarithmischen Bode-Diagramm nähern sich die Frequenzgänge im Sperrbereich einer Geraden mit einer Steigung von $\SI{-20}{dB/Dek.}$ (Tiefpass) bzw. $\SI{+20}{dB/Dek.}$ (Hochpass); der Schnittpunkt beider Asymptoten liegt bei $f_g$.
+
+\subsection{RC-Glied als Integrator und Differentiator}
+
+Wird ein RC-Tiefpass im Bereich $\tau \gg T$ (mit der Periodendauer $T$ des Eingangssignals) betrieben, gilt $U_A \ll U_E$. Aus der Strombilanz $C\,\frac{\mathrm{d}U_A}{\mathrm{d}t} = \frac{U_E - U_A}{R}$ folgt dann näherungsweise
+\begin{equation}
+    U_A(t) \approx \frac{1}{RC} \int U_E(t)\,\mathrm{d}t \qquad (\tau \gg T,\; U_A \ll U_E).
+\end{equation}
+Analog liefert der RC-Hochpass im Grenzfall $\tau \ll T$ (ebenfalls $U_A \ll U_E$) näherungsweise die zeitliche Ableitung des Eingangssignals:
+\begin{equation}
+    U_A(t) \approx RC\,\frac{\mathrm{d}U_E(t)}{\mathrm{d}t} \qquad (\tau \ll T,\; U_A \ll U_E).
+\end{equation}
+
+\subsection{Freier gedämpfter RLC-Serienschwingkreis}
+
+Eine Reihenschaltung aus Widerstand $R$, Spule $L$ und Kondensator $C$ genügt nach der Kirchhoffschen Maschenregel der homogenen Differentialgleichung zweiter Ordnung
+\begin{equation}
+    L\,\frac{\mathrm{d}^2 I}{\mathrm{d}t^2} + R\,\frac{\mathrm{d}I}{\mathrm{d}t} + \frac{1}{C}\,I = 0.
+\end{equation}
+Mit der Eigenkreisfrequenz $\omega_0 = 1/\sqrt{LC}$ und der Dämpfungskonstante $\delta = R/(2L)$ unterscheidet man den Schwingfall ($\delta < \omega_0$), den aperiodischen Grenzfall ($\delta = \omega_0$) und den Kriechfall ($\delta > \omega_0$). Im Schwingfall ergibt sich eine exponentiell gedämpfte harmonische Schwingung $I(t) = I_0 e^{-\delta t} e^{i(\omega_f t + \varphi)}$ mit der gegenüber $\omega_0$ reduzierten Kreisfrequenz
+\begin{equation}
+    \omega_f = \sqrt{\frac{1}{LC} - \frac{R^2}{4L^2}} = \sqrt{\omega_0^2 - \delta^2}.
+\end{equation}
+Aus dem Verhältnis zweier aufeinanderfolgender Amplitudenmaxima $A_n$ und $A_{n+1}$ im Abstand einer Periodendauer $T$ lässt sich das logarithmische Dekrement bestimmen:
+\begin{equation}
+    \Lambda = \ln\!\left(\frac{A_n}{A_{n+1}}\right) = \delta T = \frac{R + R_V}{2L}\,T,
+\end{equation}
+wobei $R_V$ zusätzliche reale Verlustwiderstände (z.\,B. ohmscher Spulenwiderstand, Skineffekt, Kernverluste) berücksichtigt.
+
+\subsection{Erzwungener RLC-Serienschwingkreis und Parallelschwingkreis}
+
+Wird ein RLC-Serienschwingkreis sinusförmig angeregt, beträgt seine Gesamtimpedanz
+\begin{equation}
+    Z_g = R + i\!\left(\omega L - \frac{1}{\omega C}\right).
+\end{equation}
+Bei der Resonanzfrequenz
+\begin{equation}
+    \omega_R = 2\pi f_R = \frac{1}{\sqrt{LC}}
+\end{equation}
+kompensieren sich die Blindwiderstände von Spule und Kondensator, sodass $Z_g = R$ minimal und der Strom maximal ist. Die Spannungen über den einzelnen Bauteilen lauten:
+\begin{equation}
+    |U_R| = \frac{R}{|Z_g|}\,U_0, \qquad
+    |U_C| = \frac{1/(\omega C)}{|Z_g|}\,U_0, \qquad
+    |U_L| = \frac{\omega L}{|Z_g|}\,U_0.
+\end{equation}
+Der Abgriff über $R$ zeigt eine Bandpass-Charakteristik mit der \SI{-3}{dB}-Bandbreite und Güte
+\begin{equation}
+    \Delta\omega = 2\pi\,\Delta f = \frac{R + R_V}{L} = 2\delta, \qquad
+    Q = \frac{\omega_R}{\Delta\omega}.
+\end{equation}
+Bei realen Verlusten $R_V$ wirkt der Serienschwingkreis im Resonanzfall als ohmscher Spannungsteiler, sodass für die über $R$ gemessene Ausgangsamplitude gilt:
+\begin{equation}
+    U_A = \frac{R}{R + R_V}\,U_E.
+\end{equation}
+Über Kondensator und Spule kann im Resonanzfall eine \emph{Resonanzüberhöhung} ($|U_C|, |U_L| > |U_E|$) auftreten, ohne die Kirchhoffsche Maschenregel zu verletzen, da $U_L$ und $U_C$ um $\pi$ phasenverschoben sind und sich in der Summe kompensieren. Die zugehörigen Amplitudenmaxima liegen leicht verschoben bei
+\begin{equation}
+    \omega_C = \sqrt{\omega_R^2 - 2\delta^2}, \qquad
+    \omega_L = \sqrt{\omega_R^2 + 2\delta^2}.
+\end{equation}
+Ein idealer LC-\textbf{Parallelschwingkreis} besitzt die Impedanz
+\begin{equation}
+    Z_P = \left|\frac{1}{\omega L - 1/(\omega C)}\right|,
+\end{equation}
+die bei $\omega_0 = 1/\sqrt{LC}$ divergiert (Isolatorverhalten). In Reihe mit einem ohmschen Widerstand $R$ wirkt die Anordnung bei Abgriff über $R$ als \textbf{Bandsperre}.
+
+\subsection{Effektivwert und Dezibel}
+
+Zur Beschreibung periodischer Wechselspannungen wird der Effektivwert (RMS) verwendet; für eine Sinusspannung $U(t) = \hat{U}\sin(\omega t)$ gilt $U_{\mathrm{eff}} = \hat{U}/\sqrt{2}$. Spannungsverhältnisse werden häufig logarithmisch in Dezibel ($\mathrm{dB}$) angegeben:
+\begin{equation}
+    L_U[\mathrm{dB}] = 20\log_{10}\!\left(\frac{U_A}{U_E}\right), \qquad
+    L_U[\mathrm{dBV}] = 20\log_{10}\!\left(\frac{U}{\SI{1}{V_{rms}}}\right).
+\end{equation}
+
+\subsection{Literaturwerte}
+
+Gemäß der Versuchsanleitung \cite{PAPskript} betragen die Bauteiltoleranzen der verwendeten Widerstände \SI{5}{\percent} und die der Kondensatoren \SI{10}{\percent}.
+
+\section{Messprotokoll}
+
+\subsection{Versuchsaufbau und Aufgaben}
+
+Der Aufbau besteht aus einem PC-gesteuerten Funktionsgenerator mit Zweikanal-Speicheroszilloskop (inkl.\ \emph{Circuit Analyzer} und \emph{Spectrum Analyzer}), einem Impedanzwandler zur Entkopplung der Schaltung vom Generator-Innenwiderstand, einem Steckbrett sowie verschiedenen Widerständen, Spulen, Kondensatoren, einem Potentiometer (\SI{5}{k\ohm}), einer Diode, NF-Verstärker, Kopfhörern und Antennenzubehör (Abb.~\ref{fig:aufbau}). In sämtlichen Schaltungen wurden die schwarzen Masseanschlüsse aller BNC-/Bananenkabel am selben Knoten zusammengeführt, da die Gerätemassen intern galvanisch verbunden sind. Das vollständige handschriftliche Messprotokoll ist im Anschluss eingebunden.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{img/aufbau.jpg}
+    \caption{Fotografie des Versuchsaufbaus mit Steckbrett, Messgeräten und Impedanzwandler.}
+    \label{fig:aufbau}
+\end{figure}
+
+\includepdf[
+    pages=-,
+    width=\textwidth,
+    height=0.92\textheight,
+    keepaspectratio,
+    pagecommand={\thispagestyle{scrheadings}}
+]{../Messprotokoll 241.pdf}
+
+\subsection{Durchführung}
+
+\begin{itemize}
+    \item \textbf{Aufgabe 1 (Zeitkonstante RC-Glied):} An einem RC-Glied wurde eine Rechteckspannung ($\SI{1}{V_{pp}}$) angelegt und für die Kombinationen $(\SI{470}{nF}, \SI{1}{k\ohm})$, $(\SI{4.7}{nF}, \SI{10}{k\ohm})$ und $(\SI{47}{nF}, \SI{1}{k\ohm})$ die Halbwertszeit $T_{1/2}$ von $U_C$ per Cursor bestimmt. Anschließend wurden $R$ und $C$ für $(\SI{47}{nF}, \SI{1}{k\ohm})$ vertauscht, um die Halbwertszeit des Stromverlaufs über $U_R$ zu messen; beide Signalformen wurden gespeichert.
+    \item \textbf{Aufgabe 2 (Integrator und Differentiator):} Am Integrator (Tiefpass, $C = \SI{47}{nF}$, variables Potentiometer, $f = \SI{10}{kHz}$, $U = \SI{10}{V_{pp}}$) wurden Rechteck-, Sägezahn- (\texttt{ramp\_dn}) und Sinussignal untersucht. Am Differentiator (Hochpass, $C = \SI{47}{nF}$, $f = \SI{1.5}{kHz}$, $U = \SI{4}{V_{pp}}$) wurden Dreieck-, Rechteck- und Gauß-Signal aufgenommen.
+    \item \textbf{Aufgabe 3 (Frequenz- und Phasengang RC-Glied):} Mit dem \emph{Circuit Analyzer} ($U_E = \SI{2}{V_{pp}}$ Sinus, \SI{1}{kHz} bis \SI{100}{kHz}) wurden Amplituden- und Phasengänge von Tief- und Hochpass ($C = \SI{47}{nF}$, $R = \SI{1}{k\ohm}$) aufgenommen und die Grenzfrequenzen über \texttt{f \& dV} (\SI{-3}{dB}) sowie \texttt{f \& p} ($\pm\SI{45}{\degree}$) ausgelesen.
+    \item \textbf{Aufgabe 4 (Serienschwingkreis):} Für $C = \SI{47}{nF}$, $L_1$ und drei Widerstände ($R = \SI{1}{k\ohm}$, $\SI{220}{\ohm}$, $\SI{47}{\ohm}$) wurde der Frequenzgang über $R$ im Bereich \SI{1}{kHz} bis \SI{10}{kHz} gemessen und jeweils $f_R$, die \SI{3}{dB}-Bandbreite $\Delta f$ sowie $V_{\mathrm{rms}}(f_R)$ bestimmt. Zusätzlich wurde $U_{\mathrm{in}} = \SI{0.67}{V_{rms}}$ am Oszilloskop abgelesen.
+    \item \textbf{Aufgabe 5 (Resonanzüberhöhung):} Bei $C = \SI{47}{nF}$, $R = \SI{220}{\ohm}$, $L_1$ und $U_{\mathrm{in}} = \SI{0.9}{V_{pp}}$ wurden die Frequenzgänge über $R$, $C$ und $L_1$ gemeinsam aufgenommen und die jeweiligen Resonanzmaxima bestimmt.
+    \item \textbf{Aufgabe 6 (Freie gedämpfte Schwingung):} Der Serienschwingkreis ($C = \SI{47}{nF}$, $R = \SI{47}{\ohm}$, $L_1$) wurde mit einer niederfrequenten Rechteckspannung angeregt und die abklingende Schwingung über $L_1$ aufgezeichnet (Amplituden $A_1$ bis $A_6$ sowie $T_5$). Mit dem \SI{5}{k\ohm}-Potentiometer wurde zudem der aperiodische Grenzfall beobachtet.
+    \item \textbf{Aufgabe 7 (Parallelschwingkreis):} Am Parallelschwingkreis ($C = \SI{47}{nF}$, $L_1$) in Reihe mit $R = \SI{1}{k\ohm}$ wurde bei $U_E = \SI{10}{V_{pp}}$ der Frequenzgang über $R$ von \SI{100}{Hz} bis \SI{100}{kHz} aufgenommen und die Sperrfrequenz bestimmt.
+    \item \textbf{Aufgabe 8 (Anwendung von Filtern):} Eine Überlagerung aus drei Signalen ($\SI{100}{Hz}$, $\SI{3.6}{kHz}$, $\SI{8}{kHz}$; $\SI{5}{V_{pp}}$) wurde zunächst ungefiltert und anschließend nach Durchlauf eines RC-Hochpasses, RC-Tiefpasses, LC-Tiefpasses sowie zweier RLC-Bandpässe ($\SI{1}{k\ohm}$ und $\SI{47}{\ohm}$) im Zeit- und Frequenzbereich (bis \SI{12}{kHz}) untersucht.
+\end{itemize}
+\emph{Hinweis:} Aufgabe~9 (AM-Empfänger) wurde nicht protokolliert und entfällt in der Auswertung.
+
+\section{Auswertung}
+
+\subsection{Aufgabe I: Bestimmung der Zeitkonstante eines RC-Glieds}
+
+Zur Bestimmung der Zeitkonstante $\tau$ eines RC-Glieds wurde eine Rechteckspannung mit einer Amplitude von \SI{1}{V_{pp}} angelegt und die Halbwertszeit $T_{1/2}$ des Lade- bzw. Entladevorgangs mithilfe der Cursor-Funktionen des Speicheroszilloskops gemessen. Aus der Halbwertszeit folgt die experimentelle Zeitkonstante gemäß
+\begin{equation}
+    \tau_{\mathrm{exp}} = \frac{T_{1/2}}{\ln 2}, \qquad
+    \sigma_{\tau,\mathrm{exp}} = \frac{\sigma_{T_{1/2}}}{\ln 2}.
+\end{equation}
+Als theoretischer Vergleichswert gilt $\tau_{\mathrm{theo}} = R \cdot C$. Mit den angegebenen Bauteiltoleranzen von $\sigma_R / R = \SI{5}{\percent}$ und $\sigma_C / C = \SI{10}{\percent}$ ergibt sich über Gaußsche Fehlerfortpflanzung
+\begin{equation}
+    \sigma_{\tau,\mathrm{theo}} = \tau_{\mathrm{theo}} \sqrt{\left(\frac{\sigma_R}{R}\right)^2 + \left(\frac{\sigma_C}{C}\right)^2}.
+\end{equation}
+Für die Messung des Stromverlaufs ($I = U_R / R$) wurden Widerstand und Kondensator vertauscht, sodass $U_R$ an Kanal~1 abgegriffen werden konnte. Im zugehörigen Oszillogramm (Abb.~\ref{fig:a1_ur}) liegt der Messcursor bei $\Delta t = \SI{34.00}{\micro\second}$ tatsächlich bei \SI{50}{\percent} der Peakhöhe, sodass es sich um die Halbwertszeit $T_{1/2}$ handelt. Für die Kondensatorspannung $U_C$ bei $C = \SI{47}{nF}$ und $R = \SI{1}{k\ohm}$ wurde der tabellierte Wert $T_{1/2} = \SI{34(3)}{\micro\second}$ übernommen (Anmerkung: im Screenshot in Abb.~\ref{fig:a1_uc} zeigt der Cursor abweichend $\Delta t = \SI{29.00}{\micro\second}$). Die eingestellten Rechteckfrequenzen $f$ wurden im Messprotokoll nicht notiert.
+
+\begin{table}[H]
+    \centering
+    \caption{Gemessene Halbwertszeiten $T_{1/2}$, experimentell bestimmte Zeitkonstanten $\tau_{\mathrm{exp}}$ sowie theoretische Erwartungswerte $\tau_{\mathrm{theo}}$ für die untersuchten RC-Kombinationen.}
+    \label{tab:a1_zeitkonstante}
+    \begin{tabular}{lcccccc}
+        \toprule
+        Signal & $C$ / \si{nF} & $R$ / \si{k\ohm}  & $T_{1/2}$ / \si{\micro\second} & $\tau_{\mathrm{exp}}$ / \si{\micro\second} & $\tau_{\mathrm{theo}}$ / \si{\micro\second} & Abw. / $\sigma$ \\
+        \midrule
+        $U_C$ & 470 & 1  & $320 \pm 30$ & $460 \pm 50$ & $470 \pm 60$ & 0.12 \\
+        $U_C$ & 4.7 & 10 & $34 \pm 3$   & $49 \pm 5$   & $47 \pm 6$   & 0.30 \\
+        $U_C$ & 47  & 1  & $34 \pm 3$   & $49 \pm 5$   & $47 \pm 6$   & 0.30 \\
+        $U_R$ & 47  & 1  & $34 \pm 3$   & $49 \pm 5$   & $47 \pm 6$   & 0.30 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a1_uc_47nF_1k.png}
+        \caption{Spannungsverlauf $U_C(t)$ am Kondensator.}
+        \label{fig:a1_uc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a1_ur_47nF_1k.png}
+        \caption{Spannungsverlauf $U_R(t) \propto I(t)$ am Widerstand.}
+        \label{fig:a1_ur}
+    \end{subfigure}
+    \caption{Oszillogramme des Ladevorgangs für $C = \SI{47}{nF}$ und $R = \SI{1}{k\ohm}$ (blau: Eingangsspannung $U_E$, rot: Ausgangsspannung).}
+    \label{fig:a1_oszillogramme}
+\end{figure}
+
+Alle experimentell bestimmten Zeitkonstanten stimmen innerhalb von höchstens $0.30\,\sigma$ sehr gut mit den theoretischen Werten überein (Tab.~\ref{tab:a1_zeitkonstante}). Ebenso stimmt die aus dem Stromverlauf ($U_R$) ermittelte Zeitkonstante mit der aus dem Spannungsverlauf am Kondensator ($U_C$) überein, wie es Gleichung~(4) und~(6) der Versuchsanleitung erwarten lassen. Die relativen Ableseunsicherheiten von $T_{1/2}$ ($\approx \SI{8.8}{\percent}$ bis \SI{9.4}{\percent}) und die kombinierte relative Bauteiltoleranz ($\sqrt{5^2 + 10^2}\,\si{\percent} \approx \SI{11.2}{\percent}$, dominiert durch die \SI{10}{\percent}-Toleranz der Kondensatoren) liegen dabei in derselben Größenordnung.
+
+Damit die Halbwertszeit zuverlässig abgelesen werden kann, muss die Frequenz des Rechtecksignals so niedrig gewählt werden, dass der Lade- bzw. Entladevorgang innerhalb einer Halbperiode praktisch vollständig abgeschlossen ist ($T/2 \gtrsim 5\tau$ bis $7\tau$). Andernfalls fehlt der asymptotische Endwert ($U_E$ bzw. \SI{0}{V}), sodass die abgelesene Halbwertszeit systematisch verfälscht wird.
+
+Für die Messung von $U_R$ mussten Widerstand und Kondensator auf dem Steckbrett vertauscht werden, da alle Masseanschlüsse des Oszilloskops und des Funktionsgenerators galvanisch miteinander verbunden sind. Würde Kanal~1 ohne Vertauschen vor $R$ gegen Masse abgegriffen, läge die Summe $U_R + U_C = U_E$ an; ein direkter Abgriff parallel zu $R$ würde hingegen den Kondensator $C$ über die gemeinsame Masse kurzschließen.
+
+\subsection{Aufgabe II: RC-Glied als Integrator und Differentiator}
+
+Ein RC-Tiefpass wirkt im Bereich $\tau \gg T$ (entsprechend $f \gg f_g$ und $U_A \ll U_E$) näherungsweise als Integrator gemäß $U_A \approx \frac{1}{RC} \int U_E\,\mathrm{d}t$. Im Versuch wurde dies mit $C = \SI{47}{nF}$, einem variablen Widerstand $R$, einer Frequenz von $f = \SI{10}{kHz}$ und einer Eingangsamplitude von $U_E = \SI{10}{V_{pp}}$ für ein Rechteck-, ein Sägezahn- (\texttt{ramp\_dn}) sowie ein Sinussignal untersucht (Abb.~\ref{fig:a2_integrator}; anstelle des im Skript genannten Signals \texttt{saw1.lib} wurde hier ein Sinussignal aufgenommen).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_int_rechteck.png}
+        \caption{Rechteck $\to$ Dreieck.}
+        \label{fig:a2_int_rechteck}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_int_saegezahn.png}
+        \caption{Sägezahn $\to$ Parabelstücke.}
+        \label{fig:a2_int_saegezahn}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_int_sinus.png}
+        \caption{Sinus $\to$ $-\cos$.}
+        \label{fig:a2_int_sinus}
+    \end{subfigure}
+    \caption{Oszillogramme des RC-Tiefpasses als Integrator (blau: Eingangssignal $U_E$, rot: Ausgangssignal $U_A$).}
+    \label{fig:a2_integrator}
+\end{figure}
+
+Die beobachteten Ausgangssignale entsprechen den erwarteten Stammfunktionen: Das Rechtecksignal wird zu einem Dreiecksignal integriert (lineare Steigung bzw. Gefälle entsprechend dem konstanten positiven bzw. negativen Eingangssignal mit Umkehrpunkten an den Flanken). Aus dem linear fallenden Sägezahn entstehen nach unten geöffnete Parabelstücke mit einem Maximum beim Nulldurchgang des Eingangssignals und Knicken an den Sprungstellen. Das Sinussignal wird mit korrektem Vorzeichen und einer Phasenverschiebung von nahezu \SI{-90}{\degree} zu einem negativen Kosinus integriert.
+
+Umgekehrt verhält sich ein RC-Hochpass für $\tau \ll T$ ($f \ll f_g$, $U_A \ll U_E$) näherungsweise als Differentiator gemäß $U_A \approx RC\,\frac{\mathrm{d}U_E}{\mathrm{d}t}$. Diese Schaltung wurde mit $C = \SI{47}{nF}$, $f = \SI{1.5}{kHz}$ und $U_E = \SI{4}{V_{pp}}$ für ein Dreieck-, ein Rechteck- und ein Gauß-Signal getestet (Abb.~\ref{fig:a2_differentiator}; der jeweils eingestellte Potentiometerwert $R$ wurde im Messprotokoll nicht notiert und ist als TODO markiert).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_diff_dreieck.png}
+        \caption{Dreieck $\to$ Rechteck.}
+        \label{fig:a2_diff_dreieck}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_diff_rechteck.png}
+        \caption{Rechteck $\to$ Nadelimpulse.}
+        \label{fig:a2_diff_rechteck}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a2_diff_gauss.png}
+        \caption{Gauß-Puls $\to$ bipolarer Puls.}
+        \label{fig:a2_diff_gauss}
+    \end{subfigure}
+    \caption{Oszillogramme des RC-Hochpasses als Differentiator (blau: Eingangssignal $U_E$, rot: Ausgangssignal $U_A$).}
+    \label{fig:a2_differentiator}
+\end{figure}
+
+Auch beim Differentiator stimmen die Signalformen mit der mathematischen Erwartung überein: Das Dreiecksignal wird aufgrund der abschnittsweise konstanten positiven und negativen Steigung in ein Rechtecksignal überführt (mit leicht abgerundeten Übergängen). Der Gauß-Puls liefert die charakteristische antisymmetrische, bipolare Ableitung ($\propto -t\,e^{-t^2/(2\sigma^2)}$) mit positivem Maximum auf der steigenden Flanke, Nulldurchgang beim Maximum des Eingangspulses und negativem Minimum auf der fallenden Flanke.
+
+Für eine möglichst exakte Integration (Tiefpass) ist ein \emph{großer} Widerstand $R$ erforderlich, da dann $\tau = RC \gg T$ bzw. die Grenzfrequenz $f_g = 1/(2\pi RC)$ möglichst klein wird. Für die Differentiation (Hochpass) muss $R$ hingegen möglichst \emph{klein} gewählt werden ($\tau \ll T$, großes $f_g$). In beiden Fällen geht eine bessere Annäherung jedoch unvermeidlich mit einer immer kleineren Ausgangsamplitude $U_A$ einher, da die Schaltung jeweils weiter im Sperrbereich des Filters betrieben wird.
+
+An den steilen Flanken des Rechtecksignals (Abb.~\ref{fig:a2_diff_rechteck}) entstehen anstelle unendlich hoher Dirac-Impulse endliche, exponentiell abklingende Spannungsspitzen. Dies liegt einerseits an der endlichen Flankensteilheit des Funktionsgenerators und der Bauteile; vor allem aber bricht an einer Unstetigkeit die Näherung $U_A \ll U_E$ zusammen, da ein idealer Sprung beliebig hohe Frequenzanteile enthält. Da sich die Spannung $U_C$ am Kondensator nicht sprunghaft ändern kann, fällt im Moment der Flanke die gesamte Sprungspannung $\Delta U_E$ über dem Widerstand $R$ ab und klingt anschließend exponentiell mit der Zeitkonstante $\tau = RC$ wieder ab.
+
+\subsection{Aufgabe III: Frequenz- und Phasengang eines RC-Glieds}
+
+Für das RC-Glied mit $R = \SI{1}{k\ohm} \pm \SI{5}{\percent}$ und $C = \SI{47}{nF} \pm \SI{10}{\percent}$ wurden Tiefpass- und Hochpassverhalten mithilfe des \emph{Circuit Analyzers} ($U_E = \SI{2}{V_{pp}}$ Sinus, Bereich \SI{1}{kHz} bis \SI{100}{kHz}) aufgenommen. Die Grenzfrequenz lässt sich nach drei Methoden bestimmen: über den $-3\,\mathrm{dB}$-Abfall im Amplitudengang (Cursor \texttt{f \& dV}), über die Phasenverschiebung von $\varphi = \pm \SI{45}{\degree}$ (Cursor \texttt{f \& p}) sowie als Schnittpunkt der beiden Asymptoten im doppeltlogarithmischen Bode-Diagramm (Abb.~\ref{fig:a3_bode}). Der theoretische Erwartungswert beträgt
+\begin{equation}
+    f_{g,\mathrm{theo}} = \frac{1}{2\pi R C} = \SI{3.4(4)}{kHz}.
+\end{equation}
+Für die graphische Bestimmung der Asymptoten wurden beim Tiefpass das linke Plateau ($f \le \SI{1.2}{kHz}$, $-3.7\,\mathrm{dBV}$) und die abfallende Flanke ($f \ge \SI{15}{kHz}$, Steigung $-20.1\,\mathrm{dB/Dek.}$) verwendet; beim Hochpass entsprechend die ansteigende Flanke ($f \le \SI{1.5}{kHz}$, Steigung $+15.9\,\mathrm{dB/Dek.}$) und das rechte Plateau ($f \ge \SI{30}{kHz}$, $-3.3\,\mathrm{dBV}$).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a3_tiefpass_asymptoten.png}
+        \caption{Tiefpass mit Asymptoten ($f_g = \SI{3.4(3)}{kHz}$).}
+        \label{fig:a3_tp}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/a3_hochpass_asymptoten.png}
+        \caption{Hochpass mit Asymptoten ($f_g = \SI{4.3(5)}{kHz}$).}
+        \label{fig:a3_hp}
+    \end{subfigure}
+    \caption{Gemessene Frequenz- (durchgezogen) und Phasengänge (gestrichelt) des RC-Glieds mit eingezeichneten Asymptoten (rot gestrichelt) und deren Schnittpunkt.}
+    \label{fig:a3_bode}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Vergleich der Grenzfrequenzen $f_g$ aus den drei Auswertungsmethoden mit dem Theoriewert $f_{g,\mathrm{theo}} = \SI{3.4(4)}{kHz}$.}
+    \label{tab:a3_grenzfrequenzen}
+    \begin{tabular}{llcc}
+        \toprule
+        Filter & Methode & $f_g$ / \si{kHz} & Abw. zu Theorie / $\sigma$ \\
+        \midrule
+        Tiefpass & Cursor (\SI{-3}{dB})     & $3.5 \pm 0.3$ & 0.24 \\
+        Tiefpass & Phase (\SI{-45}{\degree}) & $3.4 \pm 0.3$ & 0.03 \\
+        Tiefpass & Asymptoten                & $3.4 \pm 0.3$ & 0.04 \\
+        \midrule
+        Hochpass & Cursor (\SI{-3}{dB})     & $3.4 \pm 0.3$ & 0.03 \\
+        Hochpass & Phase (\SI{+45}{\degree}) & $3.1 \pm 0.3$ & 0.59 \\
+        Hochpass & Asymptoten                & $4.3 \pm 0.5$ & 1.43 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Beim Tiefpass stimmen alle drei Methoden innerhalb von höchstens $0.24\,\sigma$ hervorragend miteinander und mit der Theorie überein (Tab.~\ref{tab:a3_grenzfrequenzen}). Die gemessene Flankensteigung von $-20.1\,\mathrm{dB/Dek.}$ bestätigt zudem exakt das erwartete $1/f$-Verhalten eines Filters erster Ordnung.
+
+Beim Hochpass sind der $-3\,\mathrm{dB}$-Wert ($0.03\,\sigma$) und der Phasenwert ($0.59\,\sigma$) ebenfalls gut mit der Theorie verträglich. Lediglich der Asymptoten-Schnittpunkt fällt mit $\SI{4.3(5)}{kHz}$ ($1.43\,\sigma$) systematisch zu hoch aus, da die Flankensteigung mit $+15.9\,\mathrm{dB/Dek.}$ deutlich flacher ist als der theoretische Wert von $+20\,\mathrm{dB/Dek.}$ (bei Einschränkung auf $f \le \SI{1.3}{kHz}$ ergibt sich bereits $+17.4\,\mathrm{dB/Dek.}$ und $\SI{3.83}{kHz}$). Ursache ist die zu hoch gewählte Startfrequenz von \SI{1}{kHz} anstelle der im Skript vorgegebenen \SI{100}{Hz}: Bei \SI{1}{kHz} befindet sich der Hochpass bereits im gekrümmten Übergangsbereich nahe $f_g$ und nicht mehr im reinen Sperrbereich. Beim Tiefpass wirkt sich dies weit weniger stark aus, da das Plateau bei \SI{1}{kHz} erst geringfügig abgefallen ist.
+
+Die Option \emph{Automatic Voltage Scale} im \emph{Circuit Analyzer} ist notwendig, weil die Ausgangsamplitude $U_A$ im Sperrbereich über mehrere Größenordnungen abfällt. Ohne automatische Anpassung des Messbereichs würde das Signal an die Auflösungsgrenze des Oszilloskops stoßen und signifikant verrauscht bzw. quantisiert werden; die logarithmische dB-Skala stellt den großen Dynamikbereich übersichtlich dar und überführt das asymptotische Filterverhalten in Geraden.
+
+\subsection{Aufgabe IV: Induktivität $L_1$ des Serienschwingkreises}
+
+Aus den gemessenen Resonanzfrequenzen $f_R$ des RLC-Serienschwingkreises (Abb.~\ref{fig:a4_serien}) und der bekannten Kapazität $C = \SI{47}{nF} \pm \SI{10}{\percent}$ lässt sich die Induktivität $L_1$ der Spule über die Thomsonsche Schwingungsformel bestimmen:
+\begin{equation}
+    L_1 = \frac{1}{(2\pi f_R)^2 C}.
+\end{equation}
+Die Unsicherheit setzt sich aus dem statistischen Ablesefehler von $f_R$ und der systematischen, für alle drei Messungen vollständig korrelierten Bauteiltoleranz von $C$ zusammen:
+\begin{equation}
+    \sigma_{L,\mathrm{stat}} = 2 L_1 \frac{\sigma_{f_R}}{f_R}, \qquad
+    \sigma_{L,\mathrm{syst}} = L_1 \frac{\sigma_C}{C}, \qquad
+    \sigma_{L,\mathrm{ges}} = \sqrt{\sigma_{L,\mathrm{stat}}^2 + \sigma_{L,\mathrm{syst}}^2}.
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{img/a4_serienschwingkreis.png}
+    \caption{Frequenzgänge des RLC-Serienschwingkreises bei Abgriff über $R$ für drei verschiedene Widerstände (das Software-Label \texttt{200;Ohm} entspricht dem tatsächlich eingesetzten Widerstand $R_2 = \SI{220}{\ohm}$).}
+    \label{fig:a4_serien}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Resonanzfrequenzen $f_R$ und daraus berechnete Induktivitäten $L_1$ des Serienschwingkreises ($C = \SI{47}{nF} \pm \SI{10}{\percent}$).}
+    \label{tab:a4_induktivitaet}
+    \begin{tabular}{cccccc}
+        \toprule
+        $R$ / \si{\ohm} & $f_R$ / \si{kHz} & $L_1$ / \si{mH} & $\sigma_{L,\mathrm{stat}}$ / \si{mH} & $\sigma_{L,\mathrm{syst}}$ / \si{mH} & $L_1 \pm \sigma_{L,\mathrm{ges}}$ / \si{mH} \\
+        \midrule
+        1000 & $3.98 \pm 0.20$ & 34.02 & 3.42 & 3.40 & $34 \pm 5$ \\
+        220  & $3.80 \pm 0.20$ & 37.32 & 3.93 & 3.73 & $37 \pm 6$ \\
+        47   & $3.65 \pm 0.20$ & 40.45 & 4.43 & 4.05 & $40 \pm 7$ \\
+        \midrule
+        Mittelwert & $3.81 \pm 0.12$ & 37.27 & 2.28 & 3.73 & $37 \pm 5$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Für den kombinierten Mittelwert wurden die drei unabhängigen statistischen Ablesefehler gemäß $\sigma_{\bar{L},\mathrm{stat}} = \frac{1}{3}\sqrt{\sum_i \sigma_{L,\mathrm{stat},i}^2}$ zusammengefasst. Die \SI{10}{\percent}-Toleranz von $C$ darf hingegen \emph{nicht} um $1/\sqrt{3}$ reduziert werden, da alle drei Messungen mit demselben Kondensator durchgeführt wurden und dieser systematische Fehler daher zu \SI{100}{\percent} korreliert ist. Als Gesamtergebnis ergibt sich (konservativ nach DIN~1333 aufgerundet)
+\begin{equation}
+    \bar{L}_1 = (37.27 \pm 2.28\,\text{stat.} \pm 3.73\,\text{syst.})\,\mathrm{mH} = \SI{37(5)}{mH}.
+\end{equation}
+Im Vergleich der drei Resonanzkurven zeigt sich eine monotone Verschiebung von $f_R$ zu höheren Frequenzen mit steigendem Widerstand $R$ ($\SI{3.65}{kHz} \to \SI{3.80}{kHz} \to \SI{3.98}{kHz}$; Gesamtdifferenz $1.17\,\sigma$). Dies deutet auf einen systematischen Effekt nicht-idealer Bauteile hin, beispielsweise auf eine stromabhängige Induktivität der realen Spule sowie auf Verluste des Kondensators (vgl.\ Aufgabe~V). Am genauesten lässt sich die Resonanzfrequenz bei $R = \SI{47}{\ohm}$ ablesen, da dort die Dämpfung am geringsten und die Güte $Q = \omega_R / \Delta\omega$ am größten ist, wodurch sich der schmalste und ausgeprägteste Resonanzpeak ergibt.
+
+
+
+
+\clearpage
+
+\listoffigures
+
+
+\listoftables
+
+\begin{thebibliography}{5}
+    \bibitem{PAPskript} Dr. J.Wagner, \emph{Physikalisches Anfängerpraktikum IIb}, Stand 10/2026
+    \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
+\end{thebibliography}
+
+
+
+
+\begin{comment}
+
+\begin{table}[H]
+    \centering
+    \caption{Mess- und Geräteparameter für die exemplarische Berechnung (Messung 28).}
+    \label{tab:parameter_messung_28}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Größe} & \textbf{Wert} \\
+        \midrule
+        Fallstrecke & $s_1 = 10\,\text{Skt} = 5.00 \cdot 10^{-4}\,\text{m}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\end{comment}
+
+
+\end{document}
