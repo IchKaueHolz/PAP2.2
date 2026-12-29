@@ -30,7 +30,7 @@
 \usepackage{graphicx}
 
 
-%\input{../../jupyterpackages.tex}
+\input{../../jupyterpackages.tex}
 
 % jupyter nbconvert --to latex 'Path'
 % enferne usepackages und begin{document} und end{document}
@@ -121,7 +121,8 @@
 
 \bigskip
 \begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=KI-Hinweis]
-    Für die erstellung dieses Protkolls wurde mein Tool verwendet, welches die Plots sowie die Tabellen aus dem handschriftlichen Protokoll automatisch in LaTeX-Code umwandelt. Die Denkarbeit für Auswertung habe ich geleistet und die KI hat mir beim Programmieren geholfen.
+    Für die erstellung dieses Protkolls wurde KI-OCR für das Einlesen der Daten verwendet. Beim Abschnitt Durchführung~\ref{sec:Durchführung} wurden einzelne KI-Zusammenfassungen der 27-seitigen Anleitung verwendet.
+    Die Arbeit für die Auswertung habe ich selbst geleistet und die KI hat mir beim Programmieren und überprüfen meiner Gedanken geholfen. 
 \end{tcolorbox}
 
 \begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.8pt,arc=0.01mm,title=Skript-Version]
@@ -313,7 +314,7 @@ Der Aufbau besteht aus einem PC-gesteuerten Funktionsgenerator mit Zweikanal-Spe
     pagecommand={\thispagestyle{scrheadings}}
 ]{../Messprotokoll 241.pdf}
 
-\subsection{Durchführung}
+\subsection{Durchführung}\label{sec:Durchführung}
 
 \begin{itemize}
     \item \textbf{Aufgabe 1 (Zeitkonstante RC-Glied):} An einem RC-Glied (Abb.~\ref{fig:mp_a1_schaltplan}) wurde eine Rechteckspannung ($\SI{1}{V_{pp}}$) angelegt und für die Kombinationen $(\SI{470}{nF}, \SI{1}{k\ohm})$, $(\SI{4.7}{nF}, \SI{10}{k\ohm})$ und $(\SI{47}{nF}, \SI{1}{k\ohm})$ die Halbwertszeit $T_{1/2}$ von $U_C$ per Cursor bestimmt (Tab.~\ref{tab:mp_a1}). Anschließend wurden $R$ und $C$ für $(\SI{47}{nF}, \SI{1}{k\ohm})$ vertauscht, um die Halbwertszeit des Stromverlaufs über $U_R$ zu messen; beide Signalformen wurden gespeichert (Abb.~\ref{fig:mp_a1_uc} und~\ref{fig:mp_a1_ur}).
@@ -869,5 +870,11 @@ Die experimentell untersuchten Eigenschaften passiver RC-, LC- und RLC-Schaltung
     \bibitem{PAPskript} Dr. J.Wagner, \emph{Physikalisches Anfängerpraktikum IIb}, Stand 10/2026
     \bibitem{ilberg1988physikalisches} W. Ilberg, M. Krötzsch, \emph{Physikalisches Praktikum für Anfänger}, BSB B. G. Teubner Verlagsgesellschaft, Leipzig (1985).
 \end{thebibliography}
+
+
+
+\appendix
+
+\include{code/V241.tex}
 
 \end{document}
